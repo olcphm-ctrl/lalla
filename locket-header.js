@@ -1,20 +1,28 @@
 /**
- * locket-header.js  v4.1
- * Locket — RevenueCat request header patch
+ * locket-header.js  v6.0
+ * Locket — strip conditional-cache headers (RevenueCat + Firebase Remote Config)
  *
+ * Author : loc
  * GitHub : olcphm-ctrl/lalla
+ *
+ * Vi sao: RevenueCat / Google tra 304 khi ETag (If-None-Match) con khop -> body rong.
+ * Xoa 4 header dieu kien o request de server luon tra 200 kem body day du.
  */
 
-var headers = $request.headers;
+(function () {
+    var headers = ($request && $request.headers) || {};
+    var STRIP = [
+        "if-none-match",
+        "if-modified-since",
+        "x-revenuecat-etag",
+        "x-goog-if-none-match"
+    ];
 
-var key = Object.keys(headers).find(function (k) {
-    return k.toLowerCase() === "x-revenuecat-etag";
-});
+    Object.keys(headers).forEach(function (k) {
+        if (STRIP.indexOf(k.toLowerCase()) !== -1) {
+            delete headers[k];
+        }
+    });
 
-if (key) {
-    headers[key] = "";
-} else {
-    headers["X-RevenueCat-ETag"] = "";
-}
-
-$done({ headers: headers });
+    $done({ headers: headers });
+})();
