@@ -146,6 +146,24 @@ try {
     }
     Write-Host ("  copied {0} files" -f $files.Count)
 
+    # Prune tracked files that are no longer in the local inventory (replaced
+    # 160px PNGs, removed tools). Root-level upstream scripts (youtube/spot/...)
+    # are left alone; the managed dirs below are authoritative from $files.
+    $managed = @('assets/filters', 'src', 'tools', 'api', 'server')
+    $keep = @{}
+    foreach ($f in $files) { $keep[$f] = $true }
+    $removed = 0
+    foreach ($m in $managed) {
+        $mdir = Join-Path $work ($m -replace '/', '\')
+        if (-not (Test-Path $mdir)) { continue }
+        Get-ChildItem $mdir -File -Recurse | ForEach-Object {
+            $rel = ($_.FullName.Substring($work.Length + 1) -replace '\\', '/')
+            if ($rel -like 'server/node_modules/*' -or $rel -like 'server/.hd-cache/*') { return }
+            if (-not $keep.ContainsKey($rel)) { Remove-Item $_.FullName -Force; $removed++ }
+        }
+    }
+    Write-Host ("  pruned {0} stale files not in the local inventory" -f $removed)
+
     Push-Location $work
     try {
         $null = Git-Run @('add', '-A')
