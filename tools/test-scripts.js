@@ -621,7 +621,7 @@ async function runFilterSuite() {
   check('filter req: frame overlay composited over photo (near-opaque cell)', opaqueMinA >= 180 && colorDist(outFrameRgb, frameRgb) <= 30, 'frame[' + opaqueFx + ',' + opaqueFy + '] a' + opaqueMinA + '=' + frameRgb.join(',') + ' out=' + outFrameRgb.join(','));
 
   // ------------------------------------------------------- 2) frame cache
-  const cacheKey = 'lf8f:' + singleMeta[0];
+  const cacheKey = 'lf9f:' + singleMeta[0];
   const cachedFrameB64 = r1.store.get(cacheKey);
   const cachedFrameBytes = cachedFrameB64 ? new Uint8Array(Buffer.from(cachedFrameB64, 'base64')) : new Uint8Array(0);
   const singleFrameFileBytes = fs.readFileSync(path.join(ROOT, 'assets', 'filters', singleMeta[0]));
@@ -671,7 +671,7 @@ async function runFilterSuite() {
   const stripPhotos = [PHOTO_RED, PHOTO_GREEN, PHOTO_BLUE, PHOTO_YELLOW, PHOTO_RED];
   function sessionSnap(map) {
     const o = {};
-    for (const [k, v] of map) if (k.indexOf('lf8f:') !== 0 && v) o[k] = v;
+    for (const [k, v] of map) if (k.indexOf('lf9f:') !== 0 && v) o[k] = v;
     return o;
   }
   const stripRuns = [];
@@ -815,7 +815,7 @@ async function runFilterSuite() {
   check('failure: frame HTTP 404 -> mock 200', JSON.parse(rFailF404.done.response.body).frame === 'mock');
   const badFrameStore = new Map();
   const rBadFrame = await runFilter({ body: { imageUrl: PHOTO_BASE + 'bad-frame.jpg', filterId: singleId }, photoBytes: PHOTO_RED, frameBytes: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), store: badFrameStore });
-  check('failure: non-PNG frame bytes -> mock 200 and not cached', JSON.parse(rBadFrame.done.response.body).frame === 'mock' && ![...badFrameStore.keys()].some(k => k.indexOf('lf8f:') === 0 && badFrameStore.get(k)));
+  check('failure: non-PNG frame bytes -> mock 200 and not cached', JSON.parse(rBadFrame.done.response.body).frame === 'mock' && ![...badFrameStore.keys()].some(k => k.indexOf('lf9f:') === 0 && badFrameStore.get(k)));
   const gifBytes = new Uint8Array(32);
   gifBytes[0] = 0x47; gifBytes[1] = 0x49; gifBytes[2] = 0x46; gifBytes[3] = 0x38; gifBytes[4] = 0x39; gifBytes[5] = 0x61;
   const rBadPhoto = await runFilter({ body: { imageUrl: PHOTO_BASE + 'gif.jpg', filterId: singleId }, photoBytes: gifBytes });

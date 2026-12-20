@@ -3017,7 +3017,7 @@ UPNG.encode.alphaMul = function(img, roundA) {
   }
 
   function fetchFrameBytes(file) {
-    var key = 'lf8f:' + file;
+    var key = 'lf9f:' + file;
     var cached = psRead(key);
     if (cached) {
       var cb = b64decode(cached);
