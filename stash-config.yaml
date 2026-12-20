@@ -1,5 +1,6 @@
-# Stash config — bộ locket-*.js v8.0 (Gold ổn định + photobooth ghép khung ngay trên điện thoại)
-# v8.0: locket-filter.js tải khung PNG HD 1024x1024 từ raw.githubusercontent.com/assets/filters/hd/
+# Stash config — bộ locket-*.js v9.0 (Gold ổn định + photobooth ghép khung ngay trên điện thoại)
+# v9.0: locket-filter.js tải khung PNG HD 1024x1024 từ raw.githubusercontent.com/assets/filters/hd/ (khung mềm
+# được upscale bằng Real-ESRGAN), xuất JPEG quality 88; picker/preview trong app cũng dùng ảnh HD.
 # rồi ghép bằng codec JS chạy trong Stash — KHÔNG cần PC, KHÔNG cần server LAN, KHÔNG cần chung WiFi với máy tính.
 # Bỏ 4 nhóm filter (Photobooth Idol, Bìa Tạp Chí & Check-in, Màu Pro LUT, Filter Màu & Retro)
 # -> còn 414 filter / 16 nhóm. Script lấy từ raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/<tên>.js
@@ -152,7 +153,7 @@ http:
       binary-mode: false
       timeout: 15
 
-    # ---------------- Locket Gold v7 ----------------
+    # ---------------- Locket Gold v9 ----------------
     # Request: xoá 4 header điều kiện (ETag/If-Modified) cho RevenueCat + Remote Config + Locket API
     - match: '^https?:\/\/(?:api\.(?:revenuecat\.com|rc-backup\.com)|rev\.cat|firebaseremoteconfig\.googleapis\.com|firebaseremoteconfigrealtime\.googleapis\.com|firebaseremoteconfig\.google\.com|www\.remoteconfig\.googleapis\.com|(?:api\.)?locketcamera\.com|locket\.camera|[a-z0-9.-]+\.cloudfunctions\.net|firebasestorage\.googleapis\.com|storage\.googleapis\.com)\/'
       name: revenuecat_request_header

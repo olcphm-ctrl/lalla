@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Publish the lalla v7.0 Stash bundle to GitHub (olcphm-ctrl/lalla).
+    Publish the lalla v9.0 Stash bundle to GitHub (olcphm-ctrl/lalla).
 
 .DESCRIPTION
     Clones the repo into a throwaway directory, copies every local artifact
@@ -179,14 +179,14 @@ try {
                 Write-Host ("  assets/filters/*.png: {0} files" -f @($stagedPaths | Where-Object { $_ -match '^assets/filters/' }).Count)
             }
             else {
-                $msg = "locket v8.0: khung HD 1024px (hd/*.png) cho 414 filter, offline`n`n" +
-                       "locket-filter.js: v8 (hd/ 1024px frames, frameCacheMax 700000, fast 1:1 composite, `$persistentStore sess/thumb/frame cache)`n" +
-                       "assets/filters/hd: 414 PNG 1024x1024 (215 native HD + 199 upscale lanczos+unsharp, tools/gen-hd.js)`n" +
-                       "locket-rc.js: 414 filter / 16 nhom / 414 picker (bo Photobooth Idol, Bia Tap Chi, Mau Pro LUT, Filter Mau & Retro)`n" +
+                $msg = "locket v9.0: khung HD 1024px cho 414 filter (Real-ESRGAN khung mem) + JPEG q88 + picker/preview HD`n`n" +
+                       "locket-filter.js: v9 (hd/ 1024px frames, JPEG quality 88 min 74 cap 380000B, frameCacheMax 700000, fast 1:1 composite, `$persistentStore sess/thumb/frame cache)`n" +
+                       "assets/filters/hd: 414 PNG 1024x1024 (215 native HD downscale + 199 upscale + 23 native <1024 upscale bang Real-ESRGAN anime, tools/gen-hd.js)`n" +
+                       "locket-rc.js: picker/preview/overlay dung anh HD 1024px (assets/filters/hd/), 414 filter / 16 nhom / 414 picker`n" +
+                       "tools/gen-hd.js: --esrgan (realesrgan-ncnn-vulkan, x4plus-anime / animevideov3-x2), --only id1,id2, tach alpha premult`n" +
                        "stash-config.yaml: 14 scripts, 30 mitm hosts, Locket rules before googleapis`n" +
-                       "src/filter-policy.json + tools/policy.js: dropGroups + frameBase dung chung`n" +
                        "tools/templates/locket-filter.js.tpl + tools/vendor/*: template + codec nhung`n" +
-                       "tools: check-config, test-scripts, gen-rc, gen-filter, gen-geo, policy, deploy, push`n" +
+                       "tools: check-config, test-scripts, gen-rc, gen-filter, gen-hd, gen-geo, policy, deploy, push`n" +
                        "assets/filters: 577 PNG (520 base + 57 live; app van hien picker cho 414 filter kept)"
                 $log = Git-Run (@('-c', 'user.name=olcphm-ctrl', '-c', 'user.email=284846791+olcphm-ctrl@users.noreply.github.com') +
                                 @('commit', '-m', $msg))

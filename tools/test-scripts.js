@@ -1,4 +1,4 @@
-// test-scripts.js — chạy toàn bộ script trong VM giả lập Stash, kiểm tra payload v7.0
+// test-scripts.js — chạy toàn bộ script trong VM giả lập Stash, kiểm tra payload v9.0
 // Usage: node tools/test-scripts.js
 'use strict';
 const fs = require('fs');
@@ -159,13 +159,14 @@ function run(src, ctx, timeout) {
   check('rc: camera_video_recording 60s/1080p/h265', (() => { const v = JSON.parse(e.camera_video_recording); return v.default.maximum_duration === 60000 && v.default.size === 1080 && v.default.video_codec === 'h265' && v.gold.maximum_duration === 60000; })());
   check('rc: streak_config infinite', (() => { const s = JSON.parse(e.streak_config); return s.minimum_recovery_count === 0 && s.streak_visualization === true && s.streak_visualization_style === 'gradient'; })());
 
-  // camera_filter_config + celebrity_filter_config (v7: 414 filter / 16 group / 414 picker)
+  // camera_filter_config + celebrity_filter_config (v9: 414 filter / 16 group / 414 picker)
   const cam = JSON.parse(e.camera_filter_config);
   check('rc: camera_filter_config 414 remote filters', Array.isArray(cam.remoteFilters) && cam.remoteFilters.length === 414, cam.remoteFilters && cam.remoteFilters.length);
   check('rc: camera_filter_config 414 picker ids + 16 sheet groups', Array.isArray(cam.pickerFilters) && cam.pickerFilters.length === 414 && cam.picker_filters.length === 414 && cam.sheetFilters.length === 16 && cam.sheet_filters.length === 16);
   const byId = {};
   for (const f of cam.remoteFilters) byId[f.id] = f;
   check('rc: remote filter URLs point to raw GitHub assets', cam.remoteFilters.every(f => f.imageUrl.indexOf('https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/assets/filters/') === 0 && /\?v=/.test(f.imageUrl)));
+  check('rc: picker/preview/overlay URLs use hd/ 1024px frames', cam.remoteFilters.every(f => f.imageUrl.indexOf('https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/assets/filters/hd/') === 0 && /\.png\?v=/.test(f.imageUrl) && f.iconUrl === f.imageUrl && f.overlayImageUrl === f.imageUrl && f.icon && f.icon.url === f.imageUrl));
   check('rc: caption pb_khung2_khi_tinh_iu_den -> 1 / single_1', byId.pb_khung2_khi_tinh_iu_den && byId.pb_khung2_khi_tinh_iu_den.slots === 1 && byId.pb_khung2_khi_tinh_iu_den.layout === 'single_1');
   check('rc: geo override pb_4cut_tet_clipboard -> 2 / multi_2', byId.pb_4cut_tet_clipboard && byId.pb_4cut_tet_clipboard.slots === 2 && byId.pb_4cut_tet_clipboard.layout === 'multi_2');
   check('rc: geo override pb_khung1_han_toan -> 1 / single_1', byId.pb_khung1_han_toan && byId.pb_khung1_han_toan.slots === 1 && byId.pb_khung1_han_toan.layout === 'single_1');
@@ -319,7 +320,7 @@ async function runFilterSuite() {
   check('filter: frameBase = raw GitHub assets', frameBase === policyJson.frameBase && frameBase === 'https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/assets/filters/', frameBase);
   check('filter: no LAN / signature / Buffer.from leftovers', !src.includes('192.168.1.7') && !src.includes('X-Lalla-Filter-Sig') && !src.includes('Buffer.from') && !src.includes('$httpClient.post'));
   check('filter: codecs bundled (jpeg-js + pako + UPNG)', src.includes('The input is not a PNG file') && src.includes('maxResolutionInMP') && src.includes('function decode(jpegData') && src.includes('function encode(imgData'));
-  check('filter: offline config values', FCFG.version === 8 && FCFG.size === 1024 && FCFG.quality === 80 && FCFG.minQuality === 62 && FCFG.maxJpegBytes === 280000 && FCFG.frameCacheMax === 700000 && FCFG.thumbSide === 720 && FCFG.thumbQuality === 72 && FCFG.sessionTtlMin === 60 && FCFG.photoTimeoutSec === 10 && FCFG.frameTimeoutSec === 8 && FCFG.scriptBudgetSec === 27 && FCFG.maxPhotoMP === 32, JSON.stringify(FCFG));
+  check('filter: offline config values', FCFG.version === 9 && FCFG.size === 1024 && FCFG.quality === 88 && FCFG.minQuality === 74 && FCFG.maxJpegBytes === 380000 && FCFG.frameCacheMax === 700000 && FCFG.thumbSide === 720 && FCFG.thumbQuality === 80 && FCFG.sessionTtlMin === 60 && FCFG.photoTimeoutSec === 10 && FCFG.frameTimeoutSec === 8 && FCFG.scriptBudgetSec === 27 && FCFG.maxPhotoMP === 32, JSON.stringify(FCFG));
 
   const catIds = Object.keys(CAT);
   const dropIds = Object.keys(DROPPED);
@@ -578,7 +579,7 @@ async function runFilterSuite() {
     b1.result.outputUrl, b1.result.output_url, b1.result.url, b1.result.imageUrl, b1.result.image_url,
     b1.result.data.outputUrl, b1.result.data.output_url, b1.result.data.url, b1.result.data.imageUrl, b1.result.data.image_url
   ];
-  check('filter req: single body shape + 10 url copies + gold flags', b1.ok === true && b1.frame === 'burned' && b1.width === 1024 && b1.height === 1024 && typeof url1 === 'string' && url1.indexOf('data:image/jpeg;base64,') === 0 && copies.every(u => u === url1) && b1.result.status === 200 && b1.result.is_gold === true && b1.result.is_locked === false && b1.result.unlocked === true && b1.result.requires_gold === false && b1.result.requires_subscription === false && b1.error === undefined && d1.response.body.length < 3600000, 'body=' + d1.response.body.length + 'B');
+  check('filter req: single body shape + 10 url copies + gold flags', b1.ok === true && b1.frame === 'burned' && b1.width === 1024 && b1.height === 1024 && typeof url1 === 'string' && url1.indexOf('data:image/jpeg;base64,') === 0 && copies.every(u => u === url1) && b1.result.status === 200 && b1.result.is_gold === true && b1.result.is_locked === false && b1.result.unlocked === true && b1.result.requires_gold === false && b1.result.requires_subscription === false && b1.error === undefined && d1.response.body.length < 5600000, 'body=' + d1.response.body.length + 'B');
   const callUrls1 = r1.calls.map(c => c.url).sort();
   const expUrls1 = [quadUrl, frameBase + singleMeta[0]].sort();
   check('filter req: fetches photo + frame (binary-mode, timeouts 10/8)', r1.calls.length === 2 && JSON.stringify(callUrls1) === JSON.stringify(expUrls1) && r1.calls.every(c => c.binaryMode === true) && r1.calls.find(c => c.url === quadUrl).timeout === 10 && r1.calls.find(c => c.url.indexOf('/assets/filters/') !== -1).timeout === 8);
@@ -686,7 +687,7 @@ async function runFilterSuite() {
     stripBodies.map(b => b.complete).join(',') === 'false,false,false,true,false' &&
     stripBodies.every(b => b.result.outputUrl === b.result.data.outputUrl && b.result.outputUrl.indexOf('data:image/jpeg;base64,') === 0),
     stripBodies.map(b => b.photos + '/' + b.slots + (b.complete ? 'C' : '')).join(' '));
-  check('strip: 4-slot response bodies stay under 3.6 MB', stripRuns.every(r => r.done.response.body.length <= 3600000), stripRuns.map(r => r.done.response.body.length).join(','));
+  check('strip: 4-slot response bodies stay under 5.6 MB', stripRuns.every(r => r.done.response.body.length <= 5600000), stripRuns.map(r => r.done.response.body.length).join(','));
   check('strip: first shot fetches photo+frame, later shots photo only (cache)', stripRuns[0].calls.length === 2 && stripRuns.slice(1).every((r, i) => r.calls.length === 1 && r.calls[0].url === stripUrls[i + 1]), stripRuns.map(r => r.calls.length).join(','));
   const stripOut = stripBodies.map(b => decodeJpeg(b64Bytes(b.result.outputUrl)));
   check('strip: every rendered strip is 1024x1024', stripOut.every(o => o.width === 1024 && o.height === 1024));

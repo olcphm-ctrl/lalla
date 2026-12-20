@@ -54,7 +54,7 @@ if (git status --porcelain) {
   # README.md is kept local-only (operator cleared it on GitHub) - never stage it.
   git add -A -- . ':(exclude)README.md' ':(exclude)tools/.hd-cache'
   git -c user.name='olcphm-ctrl' -c user.email='284846791+olcphm-ctrl@users.noreply.github.com' `
-      commit -q -m 'locket v8: khung HD 1024px (assets/filters/hd) cho 414 filter, offline'
+      commit -q -m 'locket v9: khung HD 1024px (ESRGAN khung mem) + JPEG q88 + picker/preview HD'
 }
 
 Write-Host ("files in commit : " + (git ls-tree -r --name-only HEAD | Measure-Object).Count)
@@ -80,7 +80,9 @@ $checks = @(
   'assets/filters/pb_cosmic_besties.png',
   'assets/filters/pb_instant_4cut.png',
   'assets/filters/hd/pb_instant_4cut.png',
+  'assets/filters/hd/pb_photobooth_hello_kitty.png',
   'assets/filters/hd/pb_khung1_luffy.png',
+  'assets/filters/hd/pb_khung4_kuromi_no_tim.png',
   'tools/hd-map.json',
   'tools/gen-hd.js',
   'src/filter-policy.json',

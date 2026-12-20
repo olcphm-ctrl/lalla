@@ -219,7 +219,7 @@ check('policy: frameBase raw GitHub', P.policy.frameBase === 'https://raw.github
   P.policy.frameBase);
 check('config: no LAN IP / local server URL in stash-config.yaml', !/192\.168\.|127\.0\.0\.1|:\/\/localhost/.test(src));
 
-// ------------------------------------------------------------- HD frames (v8)
+// ------------------------------------------------------------- HD frames (v9)
 const hdDir = path.join(filterDir, 'hd');
 const hdFiles = fs.existsSync(hdDir) ? fs.readdirSync(hdDir).filter(f => /\.png$/i.test(f)) : [];
 const hdBad = [];
@@ -247,7 +247,9 @@ const hdMap = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'hd-map.json')
 const hdMapIds = Object.keys(hdMap.frames);
 const hdMapMissing = P.keptFilters.filter(r => !hdMap.frames[r[0]]).map(r => r[0]);
 const hdMapExtra = hdMapIds.filter(id => !P.keptIds.has(id));
-check('assets: hd-map covers 414 kept ids + tools/gen-hd.js present', hdMapIds.length === 414 && hdMapMissing.length === 0 && hdMapExtra.length === 0 && fs.existsSync(path.join(ROOT, 'tools', 'gen-hd.js')),
+const genHdSrc = fs.existsSync(path.join(ROOT, 'tools', 'gen-hd.js')) ? fs.readFileSync(path.join(ROOT, 'tools', 'gen-hd.js'), 'utf8') : '';
+check('assets: hd-map covers 414 kept ids + tools/gen-hd.js ESRGAN pipeline present', hdMapIds.length === 414 && hdMapMissing.length === 0 && hdMapExtra.length === 0 &&
+  genHdSrc.indexOf('--esrgan') !== -1 && genHdSrc.indexOf('realesrgan-x4plus-anime') !== -1 && genHdSrc.indexOf('realesr-animevideov3-x2') !== -1,
   hdMapMissing.slice(0, 6).join(', ') || (hdMapIds.length + ' mapped'));
 
 // ------------------------------------------------------------- built scripts
@@ -261,17 +263,25 @@ check('locket-rc.js: 414 filters / 16 groups / 414 picker ids baked',
   !!(rcCam && rcCam.remoteFilters.length === 414 && rcCam.sheetFilters.length === 16 &&
     rcCam.pickerFilters.length === 414 && rcCam.remoteFilters.every(f => P.keptIds.has(f.id))),
   rcCam ? rcCam.remoteFilters.length + ' / ' + rcCam.sheetFilters.length + ' / ' + rcCam.pickerFilters.length : 'parse failed');
+const rcBadPicker = rcCam ? rcCam.remoteFilters.filter(f => {
+  const u = String(f.imageUrl || '');
+  return !/^https:\/\/raw\.githubusercontent\.com\/olcphm-ctrl\/lalla\/refs\/heads\/main\/assets\/filters\/hd\/[^/]+\.png\?v=/.test(u) ||
+    f.overlayImageUrl !== u || f.iconUrl !== u || !f.icon || f.icon.url !== u;
+}).map(f => f.id) : ['parse-fail'];
+check('locket-rc.js: picker/preview URLs use hd/ 1024px frames', rcBadPicker.length === 0, rcBadPicker.slice(0, 6).join(', ') || 'ok (414)');
 const droppedGroupIds = [...P.dropGroupIds];
 const leakedGroup = droppedGroupIds.filter(g => rcSrc.indexOf('"' + g + '"') !== -1);
 check('locket-rc.js: 4 dropped groups absent', leakedGroup.length === 0, leakedGroup.join(', ') || 'ok');
 const leakedIds = P.droppedFilters.filter(r => rcSrc.indexOf('"' + r[0] + '"') !== -1).map(r => r[0]);
 check('locket-rc.js: 106 dropped filter ids absent', leakedIds.length === 0, leakedIds.slice(0, 8).join(', ') || 'ok');
 const filterSrc = fs.existsSync(path.join(ROOT, 'locket-filter.js')) ? fs.readFileSync(path.join(ROOT, 'locket-filter.js'), 'utf8') : '';
-check('locket-filter.js: v8 hd offline (raw frames + codecs + mock/burn/strip)',
+check('locket-filter.js: v9 hd offline (raw frames + codecs + mock/burn/strip)',
   filterSrc.indexOf(P.policy.frameBase) !== -1 && filterSrc.indexOf('var UPNG =') !== -1 &&
   filterSrc.indexOf('function decode(jpegData') !== -1 && filterSrc.indexOf('function encode(imgData') !== -1 &&
   filterSrc.indexOf("locketJSON(photoURL, 0, 0, 'mock')") !== -1 &&
-  filterSrc.indexOf('"frameCacheMax":700000') !== -1 &&
+  filterSrc.indexOf('"version":9') !== -1 && filterSrc.indexOf('"quality":88') !== -1 &&
+  filterSrc.indexOf('"minQuality":74') !== -1 && filterSrc.indexOf('"maxJpegBytes":380000') !== -1 &&
+  filterSrc.indexOf('"frameCacheMax":700000') !== -1 && filterSrc.indexOf('"thumbQuality":80') !== -1 &&
   filterSrc.indexOf("S, S, 'burned'") !== -1 && filterSrc.indexOf("S, S, 'strip'") !== -1);
 const lfCatM = filterSrc.match(/var CAT = (\{[^\n]*\});/);
 let lfCat = null;
@@ -284,7 +294,7 @@ check('locket-filter.js: no LAN / server POST / signature leftovers',
 const needNames = ['locket_region', 'locket_filter_req', 'locket_filter_resp', 'locket_api'];
 const scriptNames = new Set(scripts.map(s => s.name));
 const missingScripts = needNames.filter(n => !scriptNames.has(n));
-check('http.script: v7 Locket scripts present', missingScripts.length === 0, missingScripts.join(', ') || needNames.join(', '));
+check('http.script: v9 Locket scripts present', missingScripts.length === 0, missingScripts.join(', ') || needNames.join(', '));
 const filterReq = scripts.find(s => s.name === 'locket_filter_req');
 check('http.script: locket_filter_req require-body true', !!(filterReq && filterReq.requireBody), filterReq ? String(filterReq.requireBody) : 'missing');
 
