@@ -39,7 +39,7 @@ $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 
 # ------------------------------------------------------------- file inventory
 $rootFiles = @(
-    'stash-config.yaml', 'README.md',
+    'stash-config.yaml', 'README.md', '.gitignore',
     'locket-header.js', 'locket-sub.js', 'locket-rc.js',
     'locket-api.js', 'locket-region.js', 'locket-filter.js',
     'package.json', 'vercel.json', 'Dockerfile', '.dockerignore', '.vercelignore'
@@ -66,8 +66,9 @@ $allAssetFiles = @(Get-ChildItem $assetsDir -File | Where-Object { $_.Extension 
 $assetFiles = @($allAssetFiles | ForEach-Object { 'assets/filters/' + $_.Name })
 $pngFiles = @($allAssetFiles | Where-Object { $_.Extension -eq '.png' })
 $webpFiles = @($allAssetFiles | Where-Object { $_.Extension -eq '.webp' })
+$metaFiles = @('assets/hd-manifest.json')
 
-$files = @($rootFiles) + $apiFiles + $srcFiles + $serverFiles + $toolsFiles + $assetFiles
+$files = @($rootFiles) + $apiFiles + $metaFiles + $srcFiles + $serverFiles + $toolsFiles + $assetFiles
 
 # ---------------------------------------------------------------- git helper
 # Native stderr is not an exception. Capture it as text, keep $LASTEXITCODE explicit.
@@ -114,8 +115,8 @@ foreach ($f in $files) {
 }
 $assetBytes = ($allAssetFiles | Measure-Object -Property Length -Sum).Sum
 Write-Host ("  assets/filters/*                {0} files ({1} png + {2} webp), {3:N0} bytes" -f $assetFiles.Count, $pngFiles.Count, $webpFiles.Count, $assetBytes)
-Write-Host ("  total: {0} files (`$root={1}, api={2}, src={3}, server={4}, tools={5}, assets={6})" -f `
-    $files.Count, $rootFiles.Count, $apiFiles.Count, $srcFiles.Count, $serverFiles.Count, $toolsFiles.Count, $assetFiles.Count)
+Write-Host ("  total: {0} files (`$root={1}, api={2}, meta={3}, src={4}, server={5}, tools={6}, assets={7})" -f `
+    $files.Count, $rootFiles.Count, $apiFiles.Count, $metaFiles.Count, $srcFiles.Count, $serverFiles.Count, $toolsFiles.Count, $assetFiles.Count)
 
 # ---------------------------------------------------------------- clone
 $work = Join-Path $env:TEMP ('lalla-deploy-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -215,7 +216,7 @@ if (-not $pushed) { Write-Host "`n== remote already up to date" -ForegroundColor
 # WebClient.DownloadFile keeps PNG/JS byte-exact (Invoke-WebRequest text decode does not).
 Write-Host "`n== verify raw URLs (WebClient.DownloadFile, SHA-256)" -ForegroundColor Cyan
 
-$verifyList = @($rootFiles) + $apiFiles + $srcFiles + $serverFiles + $toolsFiles
+$verifyList = @($rootFiles) + $apiFiles + $metaFiles + $srcFiles + $serverFiles + $toolsFiles
 $assetSampleNames = @()
 if ($pngFiles.Count -gt 0) {
     $assetSampleNames += @($pngFiles[0].Name, $pngFiles[[int]($pngFiles.Count / 2)].Name, $pngFiles[$pngFiles.Count - 1].Name)

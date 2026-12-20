@@ -1,0 +1,2116 @@
+{
+ "token": "hd-20261220-v1",
+ "updatedAt": "2026-12-20T07:25:47.777Z",
+ "frames": {
+  "cmt_locket": {
+   "src": "imgbb",
+   "ref": "cmt_locket",
+   "file": "cmt_locket.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 71584,
+   "sha256": "4a2c2147a5db0d299efd456d654151ac75af24e522c46b27823555a3e2bdb0a1",
+   "diff": 0.3
+  },
+  "pb_khung4_merry_christmas": {
+   "src": "locket-app",
+   "ref": "f_b62ce8fe7337ac1ee331d5fe",
+   "file": "pb_khung4_merry_christmas.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 167864,
+   "sha256": "7ac730a2ff9ce1032dad0d494b22449d0c1f367ea44de5518aed7802f73148ec",
+   "diff": 5.6
+  },
+  "pb_khung4_christmas_palette": {
+   "src": "locket-app",
+   "ref": "f_3e73e395031b8ec21d042311",
+   "file": "pb_khung4_christmas_palette.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 180686,
+   "sha256": "0e89098c274469fef841f86bf7cfbbd7c2527aa1cf108568cb86dc2301eac813",
+   "diff": 6.5
+  },
+  "pb_khung4_happy_birthday": {
+   "src": "imgbb",
+   "ref": "pb_khung4_happy_birthday",
+   "file": "pb_khung4_happy_birthday.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 197262,
+   "sha256": "ec4702f8579afe3f2765d4a7382647ca9b155738e8e30ebef2d8650c34945939",
+   "diff": 2.8
+  },
+  "pb_khung4_shin1": {
+   "src": "imgbb",
+   "ref": "pb_khung4_shin1",
+   "file": "pb_khung4_shin1.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 283140,
+   "sha256": "032fa13e1b43b843e7a18fde715040040b52b1d789e885a04b35822d585d9dc5",
+   "diff": 2.3
+  },
+  "pb_khung4_shin2": {
+   "src": "imgbb",
+   "ref": "pb_khung4_shin2",
+   "file": "pb_khung4_shin2.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 290998,
+   "sha256": "9dcbcf3522285561ee5cbbded27f6a289e6033c0f9d2cdb0dacf4b18a1e9d213",
+   "diff": 2.1
+  },
+  "pb_khung4_shin3": {
+   "src": "imgbb",
+   "ref": "pb_khung4_shin3",
+   "file": "pb_khung4_shin3.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 288492,
+   "sha256": "912dc6dc5743b9b94410551778a2ac7879752b4650b789f3f4a2d1dae439b591",
+   "diff": 3
+  },
+  "pb_khung4_smile": {
+   "src": "imgbb",
+   "ref": "pb_khung4_smile",
+   "file": "pb_khung4_smile.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 350878,
+   "sha256": "1d94e55cd6e1adb5485d75fb8061cf0737ef4952aaded8d3bb75cda68af18ec6",
+   "diff": 2.7
+  },
+  "pb_khung4_scrapbook_do": {
+   "src": "imgbb",
+   "ref": "pb_khung4_scrapbook_do",
+   "file": "pb_khung4_scrapbook_do.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 419256,
+   "sha256": "03627f1bec49623e0dccf4f3d5109eb703377f1170ce89cebd74d20f4b5b487c",
+   "diff": 2.4
+  },
+  "pb_khung4_inspire_arena": {
+   "src": "imgbb",
+   "ref": "pb_khung4_inspire_arena",
+   "file": "pb_khung4_inspire_arena.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 80134,
+   "sha256": "34a1da497aef65f76e4ed0c1e697c09aca31655a6a0ba213d1da46b87c9067fc",
+   "diff": 1.6
+  },
+  "pb_khung4_my_vault": {
+   "src": "imgbb",
+   "ref": "pb_khung4_my_vault",
+   "file": "pb_khung4_my_vault.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 61722,
+   "sha256": "f3439980144db643b3fe087fb06662f0658f731023501d5afeff375bc6cea8b9",
+   "diff": 2
+  },
+  "pb_khung4_cham_bi": {
+   "src": "imgbb",
+   "ref": "pb_khung4_cham_bi",
+   "file": "pb_khung4_cham_bi.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 142496,
+   "sha256": "f6eb744ac396e15cff6a7aa956ea314aef36116196a6757c55a531e010cdb9f4",
+   "diff": 1.8
+  },
+  "pb_khung4_cham_bi_den": {
+   "src": "imgbb",
+   "ref": "pb_khung4_cham_bi_den",
+   "file": "pb_khung4_cham_bi_den.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 47368,
+   "sha256": "0061eb05f3d92a70a2ce7683e3bbb175630a8cbfd5123f4867b4ebcbd1bd4ded",
+   "diff": 1.8
+  },
+  "pb_khung4_likeble": {
+   "src": "locket-app",
+   "ref": "f_cf43a033972520418665cbfe",
+   "file": "pb_khung4_likeble.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 183634,
+   "sha256": "3b93dc893f5c37db2ea31e0cbb51cad2492ff44b4174e40b5390861e3eddc74f",
+   "diff": 5.7
+  },
+  "pb_khung4_razzle": {
+   "src": "locket-app",
+   "ref": "f_579b6039aea0d95b28b5f71d",
+   "file": "pb_khung4_razzle.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 195440,
+   "sha256": "3af2f8ce55503a25c45d1c47c980d8d6c5c76334d58aa5b66deb0380e46ea827",
+   "diff": 3.7
+  },
+  "pb_khung4_your_title": {
+   "src": "locket-app",
+   "ref": "f_816ce1dc93168b5eb475f1f8",
+   "file": "pb_khung4_your_title.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 170902,
+   "sha256": "b62128db8543efdbb828cddd69fa74be93070ffeffe7d81f0b41b208cea45dbb",
+   "diff": 5.9
+  },
+  "pb_khung4_soulmate_film": {
+   "src": "imgbb",
+   "ref": "pb_khung4_soulmate_film",
+   "file": "pb_khung4_soulmate_film.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 242488,
+   "sha256": "ebcfb2536754401bceffa6b28dc64229e9fb6bd679144e13abf6e0eacae12891",
+   "diff": 2.9
+  },
+  "pb_khung4_mimi": {
+   "src": "locket-app",
+   "ref": "f_24bb1c75d8395e6bea30f51a",
+   "file": "pb_khung4_mimi.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 170022,
+   "sha256": "3b480a62697176664e2827534924f7826831ef89c2aea2c8a360c3c7d232aa47",
+   "diff": 3.9
+  },
+  "pb_khung4_fairy_film": {
+   "src": "imgbb",
+   "ref": "pb_khung4_fairy_film",
+   "file": "pb_khung4_fairy_film.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 365798,
+   "sha256": "3c4d527c8da5cd8154f56cd16e7e5f6e9b075fb9ec3e422ca6399260d37f0559",
+   "diff": 2.7
+  },
+  "pb_khung4_foto_lush": {
+   "src": "locket-app",
+   "ref": "f_b0d9355141c7551fbc2a6d72",
+   "file": "pb_khung4_foto_lush.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 186248,
+   "sha256": "70e4203665a2543aa621d54f031e4368b26374fcc4a01ae0837c5f23e05b50f5",
+   "diff": 4.3
+  },
+  "pb_khung4_photoism": {
+   "src": "locket-app",
+   "ref": "f_915aaafcabccdb15b3f261a8",
+   "file": "pb_khung4_photoism.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 40960,
+   "sha256": "b50c1c39e07b684d630f16e11ef165581aad3c037903850af1f04c6a503014b0",
+   "diff": 2.1
+  },
+  "pb_khung4_twinkle_booth": {
+   "src": "locket-app",
+   "ref": "f_8d71fbb1d71e1b7ef4b0297a",
+   "file": "pb_khung4_twinkle_booth.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 117780,
+   "sha256": "681e679de499bf75e223e80a4406d1d8a8a2dd3b68449055aeb2c807a5a5efa7",
+   "diff": 3.5
+  },
+  "pb_khung4_equinox": {
+   "src": "locket-app",
+   "ref": "f_510fab29740ae0e62657543f",
+   "file": "pb_khung4_equinox.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 197520,
+   "sha256": "fdd4edc228a780f4526be8d67c354e57ec50efada2ce626b6747333d6476d811",
+   "diff": 5.4
+  },
+  "pb_khung4_i_love_you": {
+   "src": "locket-app",
+   "ref": "f_23a0fe533e32708c0f6cf22a",
+   "file": "pb_khung4_i_love_you.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 142296,
+   "sha256": "470adff3785f381796f4fc1cc1da975319c3ade393efcc1405a27f81fffe4911",
+   "diff": 5.2
+  },
+  "pb_khung4_film": {
+   "src": "locket-app",
+   "ref": "f_5b2fe803451ca2e3baa8c7b8",
+   "file": "pb_khung4_film.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 149866,
+   "sha256": "bed38c9d37d70d4ec5b1c5d9f18f1684582c20bae38548fc3f5a9c8651c3864b",
+   "diff": 3.1
+  },
+  "pb_khung4_dream_cream": {
+   "src": "locket-app",
+   "ref": "f_62339f73e077f5c7a59f06d3",
+   "file": "pb_khung4_dream_cream.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 149924,
+   "sha256": "4272666de6d91dbcbd2d66feda70afa075a26f0f308d972dc5fdebf1b3581a09",
+   "diff": 4.7
+  },
+  "pb_khung4_scrapbook": {
+   "src": "imgbb",
+   "ref": "pb_khung4_scrapbook",
+   "file": "pb_khung4_scrapbook.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 641918,
+   "sha256": "349d05018d0f96abb46a8ef4834835b70676cc104a12843583623b841983f8b2",
+   "diff": 3.7
+  },
+  "pb_khung4_so_cool": {
+   "src": "locket-app",
+   "ref": "f_208ee2f1e0ea5297e53fcebc",
+   "file": "pb_khung4_so_cool.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 159916,
+   "sha256": "aa302a6219df3eabb07fe68d0fd165df0f675aca3470b91250b4e011b1e21b40",
+   "diff": 4.8
+  },
+  "pb_khung4_dem_day_sao": {
+   "src": "locket-app",
+   "ref": "f_8053fc9bb8a41208caf494f5",
+   "file": "pb_khung4_dem_day_sao.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198104,
+   "sha256": "f4e7f67d1b10206c286d770aa83cf87f6924d33fadf90d433a29aa651c42d52c",
+   "diff": 4.4
+  },
+  "pb_khung4_vit_da_ngoai": {
+   "src": "locket-app",
+   "ref": "f_82d88bd88503a473e424b732",
+   "file": "pb_khung4_vit_da_ngoai.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198770,
+   "sha256": "253928a12094e91ebf3eb3ee6031535ab923b4d27fbfdb4ccbf1258ef4a0de6e",
+   "diff": 6.3
+  },
+  "pb_khung4_bo_xanh": {
+   "src": "locket-app",
+   "ref": "f_aa5b9a4455dc3faaba2f24f3",
+   "file": "pb_khung4_bo_xanh.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 193358,
+   "sha256": "666c0f0cd128741caf975ba6994d96c72eec99fc5a575db3e0515f5bffbc7ceb",
+   "diff": 6.2
+  },
+  "pb_khung4_snoopy": {
+   "src": "locket-app",
+   "ref": "f_222c0c0ab67bb6604ad1e7a4",
+   "file": "pb_khung4_snoopy.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199686,
+   "sha256": "b6ee11e015f19ec797ddc7093dd1acb567f7154d38d28c7ad159316f586834ea",
+   "diff": 7.1
+  },
+  "pb_khung4_hoi_ban_hoat_hinh": {
+   "src": "locket-app",
+   "ref": "f_2769f8bda2f2dddc759a4468",
+   "file": "pb_khung4_hoi_ban_hoat_hinh.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199866,
+   "sha256": "7c35e358976fc5834676e781b8a64b332a8f0417c680dd703ff9ea1d51f198b6",
+   "diff": 6.7
+  },
+  "pb_khung4_khung_long_pastel": {
+   "src": "imgbb",
+   "ref": "pb_khung4_khung_long_pastel",
+   "file": "pb_khung4_khung_long_pastel.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 299232,
+   "sha256": "cc5eee7d1472220c4264a44e1fc8bc9d1e9bfee587a81ebc08040ac8e67e394f",
+   "diff": 3
+  },
+  "pb_khung4_bt21_tim": {
+   "src": "locket-app",
+   "ref": "f_6d1d4abc2beb9f2a17f6720e",
+   "file": "pb_khung4_bt21_tim.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199564,
+   "sha256": "9dc3e8b603a2169f1992a29ffc2390e223a1702d83a53c55e74abec925f06705",
+   "diff": 7.1
+  },
+  "pb_khung4_gau_cookie": {
+   "src": "locket-app",
+   "ref": "f_254c38ceb6b7af952f7f321a",
+   "file": "pb_khung4_gau_cookie.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198914,
+   "sha256": "fb1ce5f433630f5624e9965fcf8f3b7d8a3715b8eca10a0130ece9f2eb845a67",
+   "diff": 7.1
+  },
+  "pb_khung4_capybara_tra_sua": {
+   "src": "locket-app",
+   "ref": "f_1a245903098fbaa16c509c33",
+   "file": "pb_khung4_capybara_tra_sua.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 175856,
+   "sha256": "777fc03bf2181cef8bc972a7db25e908b91f36db979eccc059fe9d22bbc655b9",
+   "diff": 6.2
+  },
+  "pb_khung4_pudding_vang": {
+   "src": "locket-app",
+   "ref": "f_0e07637d5ce68782be4a690e",
+   "file": "pb_khung4_pudding_vang.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198752,
+   "sha256": "3b89d5c359926e205d39cd69ab9841961611d9654abc2b8bffd58cd8d4274527",
+   "diff": 6.3
+  },
+  "pb_khung4_meo_tiem_banh": {
+   "src": "locket-app",
+   "ref": "f_15f927c01dc2b569a2249b18",
+   "file": "pb_khung4_meo_tiem_banh.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 197528,
+   "sha256": "1980312eaf041eb50a098ee39cb615725c3c55db5d7a0bab2125469822f46fe9",
+   "diff": 6.6
+  },
+  "pb_khung4_cinnamoroll_may_xanh": {
+   "src": "locket-app",
+   "ref": "f_448aa13d5e3371e5caf33a9b",
+   "file": "pb_khung4_cinnamoroll_may_xanh.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198276,
+   "sha256": "3c76185fb1e95218ca78f16ee15cde1f5a64d6fe81eac34a3cc83e9ea9faefde",
+   "diff": 6.2
+  },
+  "pb_khung4_minions": {
+   "src": "locket-app",
+   "ref": "f_68544cc50695ad0a79862889",
+   "file": "pb_khung4_minions.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199134,
+   "sha256": "e18411726f40f303727b2f00cfc017de4844f0ba02e496d9e39a1d2f91c46079",
+   "diff": 6.7
+  },
+  "pb_khung4_tiem_banh_mat_ong": {
+   "src": "locket-app",
+   "ref": "f_3d1c9af489313e76521bf6d3",
+   "file": "pb_khung4_tiem_banh_mat_ong.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199388,
+   "sha256": "fd91b33dc635c97d5a7543ddf722bab00b1b12110d55e0e248c12bc695feca9b",
+   "diff": 7.1
+  },
+  "pb_khung4_totoro_rung_xanh": {
+   "src": "locket-app",
+   "ref": "f_b15e0b81610f2f3382a45232",
+   "file": "pb_khung4_totoro_rung_xanh.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199026,
+   "sha256": "d89b133e9124b80d8d3b9a51701b5be572315a2a2793b3aace8227be5c5a8ce7",
+   "diff": 6.9
+  },
+  "pb_khung4_kuromi_no_tim": {
+   "src": "locket-app",
+   "ref": "f_616a4898629c59d52320a61f",
+   "file": "pb_khung4_kuromi_no_tim.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 194792,
+   "sha256": "efbec8a49f3a6ca75a9204c6030fc1e3f123cb062c6f92d1ec84b68074d86146",
+   "diff": 6.3
+  },
+  "pb_khung4_cho_vang_cau_vong": {
+   "src": "locket-app",
+   "ref": "f_9c5993f4dc24eb955a7f8c42",
+   "file": "pb_khung4_cho_vang_cau_vong.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198536,
+   "sha256": "19f4dc6fca468ba0a63dda34f3bca7996166ef07126580f892371232a1d5e7d0",
+   "diff": 7.6
+  },
+  "pb_khung4_conan_trinh_tham": {
+   "src": "locket-app",
+   "ref": "f_0acf19071fa746931e5ad558",
+   "file": "pb_khung4_conan_trinh_tham.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198768,
+   "sha256": "44f64c7a05d47da8f2320d4ba93c1f065626da36018f21e3e0fa9ef850fa63bd",
+   "diff": 6.9
+  },
+  "pb_khung4_tho_dau_tay": {
+   "src": "locket-app",
+   "ref": "f_42beea058e96624453e86f07",
+   "file": "pb_khung4_tho_dau_tay.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199514,
+   "sha256": "3ad02621173cba5ad014e7f31436257e05b5775a661ed2640e400a865290912c",
+   "diff": 5.7
+  },
+  "pb_khung4_cinnamoroll_thien_than": {
+   "src": "locket-app",
+   "ref": "f_5dd56e955d1b87f63f0ab1c7",
+   "file": "pb_khung4_cinnamoroll_thien_than.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 173872,
+   "sha256": "a19e21c3aa95da6dbe86704ad52f7ac5a82cc33a424a7a7ea12b542f883e2cf9",
+   "diff": 6
+  },
+  "pb_khung4_bt21_do": {
+   "src": "locket-app",
+   "ref": "f_7696eef65ba7aae1a02132de",
+   "file": "pb_khung4_bt21_do.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198752,
+   "sha256": "7ed02fe953c4f157cb1946d2e6b76a5ea456dba4a75b1371d8cc69deaa581dbe",
+   "diff": 6.9
+  },
+  "pb_khung4_capybara_ca_phe": {
+   "src": "locket-app",
+   "ref": "f_463288744ca3473583e5e75f",
+   "file": "pb_khung4_capybara_ca_phe.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 192422,
+   "sha256": "432d1ed465cc56c404a6d3e5df1669c1af9a0813a1e0b9dbae7e1100a82f6f1d",
+   "diff": 5.2
+  },
+  "pb_khung4_my_melody_hong": {
+   "src": "locket-app",
+   "ref": "f_2f47997ff51c6ad7477ee88c",
+   "file": "pb_khung4_my_melody_hong.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 197628,
+   "sha256": "667a4dbcc0fcfe1327e17e6e0f0fab4df16aeeaacd72eb4b1a9fcd4dda51a3b1",
+   "diff": 6.4
+  },
+  "pb_khung4_loopy_tra_sua": {
+   "src": "locket-app",
+   "ref": "f_f596ccf9f1eb722401d4a6db",
+   "file": "pb_khung4_loopy_tra_sua.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199740,
+   "sha256": "35a2d3474a454408cb7fd056f34e8620f0ba1502178ec56e4f83f0f4d5182cc5",
+   "diff": 6.5
+  },
+  "pb_khung4_koala_may_xanh": {
+   "src": "locket-app",
+   "ref": "f_17461758b2768f487491a033",
+   "file": "pb_khung4_koala_may_xanh.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199406,
+   "sha256": "6e8ca48fd7a66b82916e63ea6540a93da7433d7bce03dbf323e355bcba25f29d",
+   "diff": 6.4
+  },
+  "pb_khung4_totoro": {
+   "src": "locket-app",
+   "ref": "f_ea9d7d09a7655e659332a6a9",
+   "file": "pb_khung4_totoro.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199324,
+   "sha256": "2f381c53a8f343209d01f730e8d870b227c160345dfc226c2a14dddbd81125fb",
+   "diff": 7
+  },
+  "pb_khung4_kuromi_tim": {
+   "src": "locket-app",
+   "ref": "f_d179dfba1943f3adce38c5f5",
+   "file": "pb_khung4_kuromi_tim.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199896,
+   "sha256": "a7312a3ce42d95466ba52c104dc1b7cfad0616e61c09836debb4ec9b303d6492",
+   "diff": 7.5
+  },
+  "pb_khung4_gau_ngu_trang_sao": {
+   "src": "locket-app",
+   "ref": "f_e465002e18531237a4a29772",
+   "file": "pb_khung4_gau_ngu_trang_sao.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 179492,
+   "sha256": "4f64c9d830fdc7b4bd2f6a2724f1f4a56a419d3261433c82c0336008c07b68a8",
+   "diff": 5.4
+  },
+  "pb_khung4_bt21_party": {
+   "src": "imgbb",
+   "ref": "pb_khung4_bt21_party",
+   "file": "pb_khung4_bt21_party.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 449696,
+   "sha256": "d1bbfb3a5b1ec1978754cce51efa42ebf0a7912f802ffabd792deaa21e1397f6",
+   "diff": 3.1
+  },
+  "pb_khung4_scrapbook_xanh": {
+   "src": "imgbb",
+   "ref": "pb_khung4_scrapbook_xanh",
+   "file": "pb_khung4_scrapbook_xanh.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 242834,
+   "sha256": "381d5cb1bf0d079bc5dd3193c6d9b2e09f747e91596d18211bf389320310f534",
+   "diff": 2.1
+  },
+  "pb_khung4_vit_vuon_hoa": {
+   "src": "locket-app",
+   "ref": "f_9b1ab99753671dc46d00e032",
+   "file": "pb_khung4_vit_vuon_hoa.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 187790,
+   "sha256": "adae6d5d88615caa12b7c7c5a7bf331acf78d4ae71a7f011499dbc6c5c437c20",
+   "diff": 5.6
+  },
+  "pb_khung4_bts": {
+   "src": "locket-app",
+   "ref": "f_9324fe9693149664ca1c27d4",
+   "file": "pb_khung4_bts.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199694,
+   "sha256": "2e87b0284629736ac19923ff264edc97860b0bf8206ede9602bb7850e05e1348",
+   "diff": 6
+  },
+  "pb_khung4_conan": {
+   "src": "locket-app",
+   "ref": "f_f77f2fdf8d747f962de1a199",
+   "file": "pb_khung4_conan.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198708,
+   "sha256": "f5d3cb3db86433fb6def5191e55a5eb444b2c5715764617856fd04948f34c8cb",
+   "diff": 6
+  },
+  "pb_khung4_cortis": {
+   "src": "locket-app",
+   "ref": "f_56bc6044edcfeda9ffa662e3",
+   "file": "pb_khung4_cortis.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 197426,
+   "sha256": "c5f909aedae56ebb46c3c6661fd69d6d99144c0ad43dac693efbcccaf7628e62",
+   "diff": 6.4
+  },
+  "pb_khung4_doraemon": {
+   "src": "locket-app",
+   "ref": "f_c44bd0b0687529ffeab710ec",
+   "file": "pb_khung4_doraemon.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 197712,
+   "sha256": "2626f8738ae9d7260f7861df1f08a5e87d65912eb270b5e5a3a0c416a7743aae",
+   "diff": 6.1
+  },
+  "pb_khung4_dragon_ball": {
+   "src": "locket-app",
+   "ref": "f_a8d202a74f120e7071385111",
+   "file": "pb_khung4_dragon_ball.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 197954,
+   "sha256": "b6dcd0ee3096e2a36586ba2f54bc15b96e279d619dc94e9deb8986df256c7ab5",
+   "diff": 6
+  },
+  "pb_khung4_one_piece": {
+   "src": "locket-app",
+   "ref": "f_3fd3a1ffa770944442833a30",
+   "file": "pb_khung4_one_piece.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199408,
+   "sha256": "9b839f782d9a934e6e0f25538c5d97cfa3c5e8738772556c9889fc0828cc4765",
+   "diff": 6.5
+  },
+  "pb_khung4_thuy_thu_mat_trang": {
+   "src": "locket-app",
+   "ref": "f_47b042f1bc481563d2d27045",
+   "file": "pb_khung4_thuy_thu_mat_trang.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 197726,
+   "sha256": "87370d5d8d7a99088cc38fda3c601b5e6c63bf16df072ca525f436bba37eb254",
+   "diff": 5.4
+  },
+  "pb_khung4_shin_cau_vong": {
+   "src": "locket-app",
+   "ref": "f_ceabce7ab09d4060d0e5e8ed",
+   "file": "pb_khung4_shin_cau_vong.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199612,
+   "sha256": "434fc350d796c97ba127350c5661885201d0f0cac134ba1ffc8eae32f909281a",
+   "diff": 6.3
+  },
+  "pb_khung2_merry_christmas": {
+   "src": "locket-app",
+   "ref": "f_6e10a22cf03a05793addaea0",
+   "file": "pb_khung2_merry_christmas.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198456,
+   "sha256": "f6e2a03dfe88da2dc3e49b423b66d458c16ec43ac1aad202246bf1a2ef19c591",
+   "diff": 6
+  },
+  "pb_khung2_soulmate": {
+   "src": "locket-app",
+   "ref": "f_8b743e8107062cc78422f5bd",
+   "file": "pb_khung2_soulmate.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 172588,
+   "sha256": "abd7750d7e93d6bfdefd170fa6428d038db927e4e0b27011290951a972428b6b",
+   "diff": 3.8
+  },
+  "pb_khung2_monkey": {
+   "src": "imgbb",
+   "ref": "pb_khung2_monkey",
+   "file": "pb_khung2_monkey.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 654836,
+   "sha256": "54b3fffe18f390364b07d922ed4f1e6fc3cf930066797d3626262fe60e719111",
+   "diff": 3
+  },
+  "pb_khung2_love_postcard": {
+   "src": "locket-app",
+   "ref": "f_586c6e1766afdcb905fb6f37",
+   "file": "pb_khung2_love_postcard.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 188224,
+   "sha256": "12acaac1b56129236e60d257ebc301d56c29babc073c42fae0381d5b18897efe",
+   "diff": 3.2
+  },
+  "pb_khung2_camera_pic": {
+   "src": "locket-app",
+   "ref": "f_16317e2b5966073d2834c9a6",
+   "file": "pb_khung2_camera_pic.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 141460,
+   "sha256": "a7433e3102828659810a3deb75cd217b6f63306b066b196a8e9397a9403695de",
+   "diff": 6
+  },
+  "pb_khung2_anhdep": {
+   "src": "locket-app",
+   "ref": "f_7313dc0194591470298672ed",
+   "file": "pb_khung2_anhdep.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 167782,
+   "sha256": "88a7644c2b5f5f215db0076bf55452c5d58e9d93cded8c012ec8ed548566046e",
+   "diff": 4.9
+  },
+  "pb_khung2_anhco": {
+   "src": "locket-app",
+   "ref": "f_3041c79821b7e2d07c4f803e",
+   "file": "pb_khung2_anhco.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 196072,
+   "sha256": "6bcdebf32ddb3ece28d75ae7af925191c23f7f12cf4e87ba3cdc8a860176dfec",
+   "diff": 4.6
+  },
+  "pb_khung2_di_choi_thoi": {
+   "src": "locket-app",
+   "ref": "f_62d13f5c77a9bad469fca3ea",
+   "file": "pb_khung2_di_choi_thoi.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198214,
+   "sha256": "eb44c1a7aa96370ffc3ec2615906a0c69d92990082f29870f7ddf6f2da3ddf9c",
+   "diff": 4.5
+  },
+  "pb_khung2_len_do": {
+   "src": "locket-app",
+   "ref": "f_1e60e18977d3c4b6aa4db581",
+   "file": "pb_khung2_len_do.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 197664,
+   "sha256": "0c1e45bc22c1f4dd7f0f2728b1de4f5ab8ff2c6741e2cb549c546b975e54468c",
+   "diff": 4.5
+  },
+  "pb_khung2_tin_nong": {
+   "src": "locket-app",
+   "ref": "f_31186bc3f60cd4258e5ba263",
+   "file": "pb_khung2_tin_nong.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199118,
+   "sha256": "2630bb36b3a723fb1ac2aeb32ba071f21a263362d918b33c848423287a310f8a",
+   "diff": 4.4
+  },
+  "pb_khung2_thang_ngay_ben_nhau": {
+   "src": "locket-app",
+   "ref": "f_c2091fd74bfeccef17d7f2aa",
+   "file": "pb_khung2_thang_ngay_ben_nhau.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 87138,
+   "sha256": "f276c2deb543e2751630695a0bde943b5072fcaeabb91330c91fa14019369491",
+   "diff": 2.3
+  },
+  "pb_khung2_may_anh": {
+   "src": "locket-app",
+   "ref": "f_4db32677619ee34a3b1a6f26",
+   "file": "pb_khung2_may_anh.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 158596,
+   "sha256": "8d30c1e1c7c0f36d19039c5a170b36485a4f6534219a7af931530fc0504ae925",
+   "diff": 4.9
+  },
+  "pb_khung2_ki_niem": {
+   "src": "imgbb",
+   "ref": "pb_khung2_ki_niem",
+   "file": "pb_khung2_ki_niem.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 16508,
+   "sha256": "c8f5cf91d81f33436d6a8ab5781089ead5df01b73c61e6ed44cb3b48f4a38d7f",
+   "diff": 1.8
+  },
+  "pb_khung2_khi_tinh_iu_den": {
+   "src": "imgbb",
+   "ref": "pb_khung2_khi_tinh_iu_den",
+   "file": "pb_khung2_khi_tinh_iu_den.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 21782,
+   "sha256": "f67dc6aac689b4a4016006edfe1512b6b90933168d8c8c8ed6061995087a40c2",
+   "diff": 0.9
+  },
+  "pb_khung2_khi_e_vang": {
+   "src": "imgbb",
+   "ref": "pb_khung2_khi_e_vang",
+   "file": "pb_khung2_khi_e_vang.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 41116,
+   "sha256": "596bdb822f058a06b698134981b1e24594740e67e425bfb1c76c519353c72db2",
+   "diff": 2.2
+  },
+  "pb_khung2_dieu_em_uoc_ao": {
+   "src": "imgbb",
+   "ref": "pb_khung2_dieu_em_uoc_ao",
+   "file": "pb_khung2_dieu_em_uoc_ao.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 34138,
+   "sha256": "6ee12353cd0c33dde7a782f8d50e13485e5ab315cf6fc0a2aa0da2f08fe659c4",
+   "diff": 3.2
+  },
+  "pb_khung2_thelove": {
+   "src": "locket-app",
+   "ref": "f_ad5eb891834548ef69df9d6c",
+   "file": "pb_khung2_thelove.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 151730,
+   "sha256": "50d8a28056b7776f3d04ddc299a265380cd9d4e2b8b986f5958e24894d53748d",
+   "diff": 7.6
+  },
+  "pb_khung2_outfit": {
+   "src": "locket-app",
+   "ref": "f_67d72670cd7f60c72d21be55",
+   "file": "pb_khung2_outfit.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199540,
+   "sha256": "a1c4057ea8640ba7d0792adaf962b9cf1340cea7435139cd7fc4524e6433fd42",
+   "diff": 2.7
+  },
+  "pb_khung2_thu_tinh": {
+   "src": "locket-app",
+   "ref": "f_c2396612e25de53d9c0556d8",
+   "file": "pb_khung2_thu_tinh.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 177546,
+   "sha256": "f0c187a9f635eeabf770c6966c3934c0d4b0772a8754ec677ffd0987b9033627",
+   "diff": 4.1
+  },
+  "pb_khung2_cuoi_vespa": {
+   "src": "locket-app",
+   "ref": "f_eacb74851e3d8f56c579d967",
+   "file": "pb_khung2_cuoi_vespa.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198414,
+   "sha256": "aba8b267ee8150a4aa53dff7f4bb55d0fb71c5a6fe47b8becd024b20e135cd96",
+   "diff": 4
+  },
+  "pb_khung2_cinnamoroll": {
+   "src": "locket-app",
+   "ref": "f_147de2c7e4af61b7cfb9f68b",
+   "file": "pb_khung2_cinnamoroll.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 197738,
+   "sha256": "c0f4bd8910b34fe6546d93efc4cc6a9da9e8410076d8a0d8075817b44191e3a0",
+   "diff": 5.2
+  },
+  "pb_khung3_christmas1": {
+   "src": "locket-app",
+   "ref": "f_9d48575613c238d62fc3aa74",
+   "file": "pb_khung3_christmas1.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 197920,
+   "sha256": "bdc3f519bbe67164634e822bd7bf0d0432c7f9fe5b856d04c4d7176df18b87f0",
+   "diff": 3.2
+  },
+  "pb_khung3_christmas2": {
+   "src": "locket-app",
+   "ref": "f_b35dc6c30030bf2389326ab9",
+   "file": "pb_khung3_christmas2.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 161616,
+   "sha256": "fb0919abf0f9a3901b5d397c5084cd76f148eea737fe48b359aea40bf3501862",
+   "diff": 4.6
+  },
+  "pb_khung3_christmas3": {
+   "src": "locket-app",
+   "ref": "f_bba9ee52005a1b4b6fe4ef8f",
+   "file": "pb_khung3_christmas3.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 194638,
+   "sha256": "6ee37ec7014a2cc47e2bda3155abf1dbfec347413bba2a7e81d9dcd237e6313e",
+   "diff": 3.5
+  },
+  "pb_khung3_we_are_friend": {
+   "src": "locket-app",
+   "ref": "f_e6dec7e846056e82f7068507",
+   "file": "pb_khung3_we_are_friend.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 178646,
+   "sha256": "5a8357415d5c682fe6f02c9b76c47b8656fc919c7b393686cdf9354bf5db3994",
+   "diff": 5.1
+  },
+  "pb_khung3_taste_of_love": {
+   "src": "locket-app",
+   "ref": "f_c9a86012cc76b2d4c166325d",
+   "file": "pb_khung3_taste_of_love.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 196316,
+   "sha256": "fad361d4f0b55738a95788bf620ef5a3786bf9a0314ffaadfab9ffa1b157ac57",
+   "diff": 4.6
+  },
+  "pb_khung3_google": {
+   "src": "locket-app",
+   "ref": "f_ecb2f344b5223085f3d7d9fb",
+   "file": "pb_khung3_google.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 187286,
+   "sha256": "367372f58aff7b5fc6442a694c674b851d14dfaf474e7fcb59da483cf77d542e",
+   "diff": 7.1
+  },
+  "pb_khung3_photo_iphone": {
+   "src": "locket-app",
+   "ref": "f_bcfa14deb417680434017590",
+   "file": "pb_khung3_photo_iphone.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 195956,
+   "sha256": "ad7f6090bd77f242bc549cce60cf9fd6d46eca469cdc84a7652385971541b74c",
+   "diff": 3.3
+  },
+  "pb_khung3_polaroid2": {
+   "src": "locket-app",
+   "ref": "f_bf282071d929b4368ac55210",
+   "file": "pb_khung3_polaroid2.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198416,
+   "sha256": "4b4fa315eab79cd77a762719b1f1c790097fad5178b98a2fd00c5e0f23b67312",
+   "diff": 5.4
+  },
+  "pb_khung3_da_bao": {
+   "src": "locket-app",
+   "ref": "f_38fa5570b341d87ca1f94217",
+   "file": "pb_khung3_da_bao.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 180458,
+   "sha256": "aa4c937ae43a87cc50013efb8bbde65611fdf5b720031f0c155508fdae7b6ac1",
+   "diff": 2.4
+  },
+  "pb_khung3_mothaiba": {
+   "src": "locket-app",
+   "ref": "f_459df19b7e05e22014689cd8",
+   "file": "pb_khung3_mothaiba.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 183280,
+   "sha256": "6c028f1cf30279dfbb2cedf50bbc622f89a0f99f73afb2514de943e7748264b0",
+   "diff": 4.2
+  },
+  "pb_khung3_ngay_mai_tuoi_sang": {
+   "src": "locket-app",
+   "ref": "f_9100b8cd559c568d1362701c",
+   "file": "pb_khung3_ngay_mai_tuoi_sang.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 123374,
+   "sha256": "31d2936b150ba8a9a4587695ac94c36531b655462968039a8b5728fe7aa10e9b",
+   "diff": 3.4
+  },
+  "pb_khung3_memory": {
+   "src": "locket-app",
+   "ref": "f_927089290bdc5aed4f35e435",
+   "file": "pb_khung3_memory.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 192706,
+   "sha256": "12452913890219531fcc6a46e5558f733534e4cd1c5310eec4eb2029bfa835d3",
+   "diff": 4.7
+  },
+  "pb_khung3_vinyl": {
+   "src": "locket-app",
+   "ref": "f_473c4af4ca3caa7f914a9cda",
+   "file": "pb_khung3_vinyl.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 166100,
+   "sha256": "67e99adc112170747e6da8fd02122d4163e4cb8f28715d3c479a83159b12c756",
+   "diff": 3.2
+  },
+  "pb_khung3_polaroid": {
+   "src": "locket-app",
+   "ref": "f_efec888d6cfb7d1bf9947bc1",
+   "file": "pb_khung3_polaroid.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 189606,
+   "sha256": "1b95a6b610db5ba7a18f8800470d4462e9286654da3d9ee48156504d46288b61",
+   "diff": 5.5
+  },
+  "pb_khung3_photodump": {
+   "src": "locket-app",
+   "ref": "f_0ee9bf0deb403958d34a9520",
+   "file": "pb_khung3_photodump.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 195184,
+   "sha256": "5cf9759d2ffc55b8e0986579750d7061f5ff8c27741719c698a00abc4b4bb050",
+   "diff": 4.2
+  },
+  "pb_khung3_hoi_ban_than": {
+   "src": "locket-app",
+   "ref": "f_bea256617e894b87d5d9c2a3",
+   "file": "pb_khung3_hoi_ban_than.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 189854,
+   "sha256": "14ea0ad6227cbc6d75e8460bce4b12539be9203589b9c35f2aa1f9e15db4ecb6",
+   "diff": 5.6
+  },
+  "pb_khung3_hen_nha": {
+   "src": "locket-app",
+   "ref": "f_315f27e3d43138d675f27bf1",
+   "file": "pb_khung3_hen_nha.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 191272,
+   "sha256": "78bd2cab71e64cd4ba316a4bb11438040dab1e17c68966ed5677461b6d696136",
+   "diff": 4.8
+  },
+  "pb_khung3_love_so_much": {
+   "src": "locket-app",
+   "ref": "f_2dfc5c827bb9d6356da1627b",
+   "file": "pb_khung3_love_so_much.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 141808,
+   "sha256": "6b778376d1ca4742c1c0b1cbbe1827bbdc8606cb6e6cea03a5b7a28ff4dc57ea",
+   "diff": 5.2
+  },
+  "pb_khung1_color": {
+   "src": "imgbb",
+   "ref": "pb_khung1_color",
+   "file": "pb_khung1_color.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 370298,
+   "sha256": "d8135f3be46eb29d26ed8f58345fc920380fe60c40a888349b311d965cce7d6f",
+   "diff": 2.7
+  },
+  "pb_khung1_meow": {
+   "src": "imgbb",
+   "ref": "pb_khung1_meow",
+   "file": "pb_khung1_meow.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 304136,
+   "sha256": "c3ec46456880b56236726e41786f2cbde811beb225f981b6c361c2d927074480",
+   "diff": 2.2
+  },
+  "pb_khung1_nen_mua": {
+   "src": "imgbb",
+   "ref": "pb_khung1_nen_mua",
+   "file": "pb_khung1_nen_mua.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 1095004,
+   "sha256": "9952bda85c0737fd243b81d72fd7fd9638e7ce2176df8e04f474a1d530fdadae",
+   "diff": 2.5
+  },
+  "pb_khung1_meme_meo": {
+   "src": "imgbb",
+   "ref": "pb_khung1_meme_meo",
+   "file": "pb_khung1_meme_meo.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 285232,
+   "sha256": "290a4265e15c7c38586738222cea970877c17a5d08c7ccc9f939bfc48fb3b245",
+   "diff": 3.9
+  },
+  "pb_khung1_mona_lisa": {
+   "src": "imgbb",
+   "ref": "pb_khung1_mona_lisa",
+   "file": "pb_khung1_mona_lisa.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 505972,
+   "sha256": "3122e23e682e5e083b63e394a2bb9c8ea147a50097847190baf824e99ef503a5",
+   "diff": 2.5
+  },
+  "pb_khung1_locket_camera": {
+   "src": "imgbb",
+   "ref": "pb_khung1_locket_camera",
+   "file": "pb_khung1_locket_camera.webp",
+   "width": 1308,
+   "height": 1308,
+   "bytes": 16176,
+   "sha256": "720d07b009ebc162bab1958b4c26a9060e2e8bc68940fb12357a87b026d95f86",
+   "diff": 0.4
+  },
+  "pb_khung1_spotify_hong": {
+   "src": "imgbb",
+   "ref": "pb_khung1_spotify_hong",
+   "file": "pb_khung1_spotify_hong.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 131620,
+   "sha256": "ffe110ff5c1e100508a22d9372c1ed36b77e8f23b357e37bcd5ca9e057cc986c",
+   "diff": 2.1
+  },
+  "pb_khung1_camfuji": {
+   "src": "imgbb",
+   "ref": "pb_khung1_camfuji",
+   "file": "pb_khung1_camfuji.webp",
+   "width": 1200,
+   "height": 1200,
+   "bytes": 25232,
+   "sha256": "e12685fb255fa713a30a5656f7cf16408a9000c670f77081708d3baf55d14180",
+   "diff": 1.3
+  },
+  "pb_khung1_messi": {
+   "src": "imgbb",
+   "ref": "pb_khung1_messi",
+   "file": "pb_khung1_messi.webp",
+   "width": 981,
+   "height": 981,
+   "bytes": 197540,
+   "sha256": "0f74b6cd311ec67ad7142c844e79502dd43f4420519022a2113cb53fe5115e12",
+   "diff": 3
+  },
+  "pb_khung1_ronaldo_cup": {
+   "src": "imgbb",
+   "ref": "pb_khung1_ronaldo_cup",
+   "file": "pb_khung1_ronaldo_cup.webp",
+   "width": 736,
+   "height": 736,
+   "bytes": 150194,
+   "sha256": "6d7296f93b743a30147203e89632a21c5b220b1b037cb8c8c99008b5e89524b7",
+   "diff": 2.3
+  },
+  "pb_khung1_menu_ios": {
+   "src": "imgbb",
+   "ref": "pb_khung1_menu_ios",
+   "file": "pb_khung1_menu_ios.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 42012,
+   "sha256": "97288ca31e40cf2f76823052677063189845af95067a5cbe843b222484924b0d",
+   "diff": 1.8
+  },
+  "pb_khung1_the_hinh": {
+   "src": "imgbb",
+   "ref": "pb_khung1_the_hinh",
+   "file": "pb_khung1_the_hinh.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 478994,
+   "sha256": "b7c6c89979c44800db2f45e7f65bc7e7e110b2244c28e632637ffa1abe610f07",
+   "diff": 2.9
+  },
+  "pb_khung1_iphone": {
+   "src": "imgbb",
+   "ref": "pb_khung1_iphone",
+   "file": "pb_khung1_iphone.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 73740,
+   "sha256": "50a9f0fe4a2d6a05792574af72ebc49550cec842ba119cfcdd7c747dbac7564f",
+   "diff": 2.6
+  },
+  "pb_khung1_tivi": {
+   "src": "imgbb",
+   "ref": "pb_khung1_tivi",
+   "file": "pb_khung1_tivi.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 54948,
+   "sha256": "88d029dc7022e98dfc722c590e3b46a2702c9f51ad1dc221cc28caa4128244b5",
+   "diff": 1.7
+  },
+  "pb_khung1_the_gioi_cua_2_ta": {
+   "src": "imgbb",
+   "ref": "pb_khung1_the_gioi_cua_2_ta",
+   "file": "pb_khung1_the_gioi_cua_2_ta.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 28248,
+   "sha256": "1c36e4b4860bed84940c627bb247ef55f1a90080e32b2a4e80b6c23f40e584e5",
+   "diff": 1.6
+  },
+  "pb_khung1_selflove": {
+   "src": "imgbb",
+   "ref": "pb_khung1_selflove",
+   "file": "pb_khung1_selflove.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 9412,
+   "sha256": "a07acc0bbd1acdb7c513d5b7a92b3afe7976917b1882c79ed7d84cc772f3171f",
+   "diff": 1.7
+  },
+  "pb_khung1_ptb": {
+   "src": "imgbb",
+   "ref": "pb_khung1_ptb",
+   "file": "pb_khung1_ptb.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 52672,
+   "sha256": "4c983c8e307610aca3b4a0b1475d27b8a33ea311fac609ef89bdb85c5442c9e3",
+   "diff": 1.8
+  },
+  "pb_khung1_oi_tinh_yeu": {
+   "src": "imgbb",
+   "ref": "pb_khung1_oi_tinh_yeu",
+   "file": "pb_khung1_oi_tinh_yeu.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 18210,
+   "sha256": "83588de710ecee6f1112da4ac97050433fd111f615322996d27d5e0933eb54f3",
+   "diff": 1.6
+  },
+  "pb_khung1_card": {
+   "src": "imgbb",
+   "ref": "pb_khung1_card",
+   "file": "pb_khung1_card.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 176434,
+   "sha256": "8bb51eae15068d79b521f8e330e5de31496b5acbedd39ae5f7769dba43e4bbde",
+   "diff": 2.1
+  },
+  "pb_khung1_love_e_nhiu": {
+   "src": "imgbb",
+   "ref": "pb_khung1_love_e_nhiu",
+   "file": "pb_khung1_love_e_nhiu.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 127690,
+   "sha256": "c149b5167d6c7f510ba3534f5023c465aaa58cce51fb39b46636c0f934dd6c3d",
+   "diff": 2
+  },
+  "pb_khung1_ki_niem_tuoi_dep": {
+   "src": "imgbb",
+   "ref": "pb_khung1_ki_niem_tuoi_dep",
+   "file": "pb_khung1_ki_niem_tuoi_dep.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 28098,
+   "sha256": "4d390787656860e317947ae0d0bebf39d2121003356d9d550f4c9d8c6d435691",
+   "diff": 1.9
+  },
+  "pb_khung1_ins": {
+   "src": "imgbb",
+   "ref": "pb_khung1_ins",
+   "file": "pb_khung1_ins.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 144696,
+   "sha256": "da8315ff42f99c7fcb3f9146e1c99901e94e820f9a888e947108d1a03dbb26ae",
+   "diff": 1.7
+  },
+  "pb_khung1_hoi_chieu_troi_mua": {
+   "src": "imgbb",
+   "ref": "pb_khung1_hoi_chieu_troi_mua",
+   "file": "pb_khung1_hoi_chieu_troi_mua.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 92282,
+   "sha256": "f7c9a5f34338c2fe404e0cb624c06d409ed110c146f53c6dde488ba3b4401690",
+   "diff": 2
+  },
+  "pb_khung1_dia": {
+   "src": "imgbb",
+   "ref": "pb_khung1_dia",
+   "file": "pb_khung1_dia.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 112354,
+   "sha256": "ef5e8b585e61a41b572a753619da45c7f49f5547206c81e7a01d14364c9cb112",
+   "diff": 2.4
+  },
+  "pb_khung1_chuong_cuoi": {
+   "src": "imgbb",
+   "ref": "pb_khung1_chuong_cuoi",
+   "file": "pb_khung1_chuong_cuoi.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 28812,
+   "sha256": "52c2ba19dd6913848459ddc72ebafa3f3758c4581a8459ac44ca48e2ca028fe2",
+   "diff": 2.1
+  },
+  "pb_khung1_maytinh": {
+   "src": "imgbb",
+   "ref": "pb_khung1_maytinh",
+   "file": "pb_khung1_maytinh.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 102948,
+   "sha256": "20a35d6589a7e5b44d6d250431bf9ec5b2351fcd1f54a72b28d6ec767d17f016",
+   "diff": 2.2
+  },
+  "pb_khung1_mat_tin_hieu": {
+   "src": "imgbb",
+   "ref": "pb_khung1_mat_tin_hieu",
+   "file": "pb_khung1_mat_tin_hieu.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 397478,
+   "sha256": "b6e8ab3b544c55b868416b4772f29f2dd1bfbc47539fac6197f34f8ebee946e0",
+   "diff": 1.5
+  },
+  "pb_khung1_khong_buong": {
+   "src": "imgbb",
+   "ref": "pb_khung1_khong_buong",
+   "file": "pb_khung1_khong_buong.webp",
+   "width": 1308,
+   "height": 1308,
+   "bytes": 38238,
+   "sha256": "baade2ebfaff6cb9768e2bafab69377c54e9f2cfd698bfa6ad3711eec2ff5a41",
+   "diff": 2.6
+  },
+  "pb_khung1_thu_tinh": {
+   "src": "imgbb",
+   "ref": "pb_khung1_thu_tinh",
+   "file": "pb_khung1_thu_tinh.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 612166,
+   "sha256": "b5c4ff311bf7f9babc1e2d81de54e51b8142f562cd6bbbf7e9397ea4beda616a",
+   "diff": 3.5
+  },
+  "pb_khung1_cute": {
+   "src": "imgbb",
+   "ref": "pb_khung1_cute",
+   "file": "pb_khung1_cute.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 416146,
+   "sha256": "6229f3625ece13c5df06b795547194f4dcf26db391e98a2c22776c466e049504",
+   "diff": 2.3
+  },
+  "pb_khung1_anh_tho": {
+   "src": "imgbb",
+   "ref": "pb_khung1_anh_tho",
+   "file": "pb_khung1_anh_tho.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 409258,
+   "sha256": "ed11870deb234d74387dbf068c4a5c6ac191fcb83f82a9e82dccde29724450e0",
+   "diff": 3.1
+  },
+  "pb_khung1_matmoc": {
+   "src": "imgbb",
+   "ref": "pb_khung1_matmoc",
+   "file": "pb_khung1_matmoc.webp",
+   "width": 640,
+   "height": 640,
+   "bytes": 53318,
+   "sha256": "413cb8d40ea6770e9850de07adf57ca1fbcec8364b500e3876b3efb2013f3d9a",
+   "diff": 2.3
+  },
+  "pb_khung1_luffy": {
+   "src": "imgbb",
+   "ref": "pb_khung1_luffy",
+   "file": "pb_khung1_luffy.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 637894,
+   "sha256": "d6b5cbcc62c05f6dec9ad9d341ad1ec3bfaa2c9bd5df175957d096a3b8ef5d63",
+   "diff": 2.7
+  },
+  "pb_khung1_chua_som": {
+   "src": "imgbb",
+   "ref": "pb_khung1_chua_som",
+   "file": "pb_khung1_chua_som.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 24588,
+   "sha256": "38d98151b061717513f275cf179be7765e3e103df5133d18cdeb77aea803919b",
+   "diff": 0.7
+  },
+  "trend_bang_tin_khan": {
+   "src": "imgbb",
+   "ref": "trend_bang_tin_khan",
+   "file": "trend_bang_tin_khan.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 51782,
+   "sha256": "00f115377de1217b84f833e93abb00c7c47245c34677aac0f85d07fb13355ba9",
+   "diff": 0.7
+  },
+  "trend_ve_giu_xe": {
+   "src": "imgbb",
+   "ref": "trend_ve_giu_xe",
+   "file": "trend_ve_giu_xe.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 126792,
+   "sha256": "67e01c06ca07a9f6ab5eeeae500b7db6e5b98ab659552de3dbf3b26745aca9ec",
+   "diff": 0.6
+  },
+  "trend_vo_hoc_sinh": {
+   "src": "imgbb",
+   "ref": "trend_vo_hoc_sinh",
+   "file": "trend_vo_hoc_sinh.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 89022,
+   "sha256": "c4ceb9900444206b479dcab9b480bd4c9dd07b162ec1e453dc8d916bcbbd00f8",
+   "diff": 0.5
+  },
+  "trend_giao_vien_cham_bai": {
+   "src": "imgbb",
+   "ref": "trend_giao_vien_cham_bai",
+   "file": "trend_giao_vien_cham_bai.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 146032,
+   "sha256": "078ae97504709fa9a6f25898d1376b3e49924870595f5d93030d888f1b760235",
+   "diff": 1
+  },
+  "trend_nhiem_vu_hom_nay_la": {
+   "src": "imgbb",
+   "ref": "trend_nhiem_vu_hom_nay_la",
+   "file": "trend_nhiem_vu_hom_nay_la.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 57526,
+   "sha256": "5f0abc03111fbf17c448c224f2b91760d65fb5db56e66af766c208f6f644de0c",
+   "diff": 0.6
+  },
+  "trend_hoa_don_di_choi": {
+   "src": "imgbb",
+   "ref": "trend_hoa_don_di_choi",
+   "file": "trend_hoa_don_di_choi.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 54126,
+   "sha256": "f7615bc276c61932b4cc92e71f8c68abf5926b19989cb415751f95fa9e412cab",
+   "diff": 0.4
+  },
+  "trend_binh_luan_duoc_ghim": {
+   "src": "imgbb",
+   "ref": "trend_binh_luan_duoc_ghim",
+   "file": "trend_binh_luan_duoc_ghim.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 36192,
+   "sha256": "21bbd485aefdcd445254182fa0bc0e110c53757baf2ae1ff51581bd78f8de6bc",
+   "diff": 0.5
+  },
+  "trend_camera_an_ninh": {
+   "src": "imgbb",
+   "ref": "trend_camera_an_ninh",
+   "file": "trend_camera_an_ninh.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 64836,
+   "sha256": "ea472e22457ca4d010092f5a267679bcebe424c77a5d6a2cf7bd11915536c47d",
+   "diff": 0.4
+  },
+  "trend_thong_bao_ngan_hang": {
+   "src": "imgbb",
+   "ref": "trend_thong_bao_ngan_hang",
+   "file": "trend_thong_bao_ngan_hang.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 35548,
+   "sha256": "e0833eb0c43b79fd146b97fcd35709eabfa7146fa7a583bcdb1de21363aed30a",
+   "diff": 0.6
+  },
+  "trend_chat_nhom_leak": {
+   "src": "imgbb",
+   "ref": "trend_chat_nhom_leak",
+   "file": "trend_chat_nhom_leak.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 74160,
+   "sha256": "9a959481da2839044642c961481af1ffe8f30a60524b59b5587f0dc8d879be7c",
+   "diff": 0.7
+  },
+  "cmt_phai_luon_tu_te": {
+   "src": "imgbb",
+   "ref": "cmt_phai_luon_tu_te",
+   "file": "cmt_phai_luon_tu_te.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 40570,
+   "sha256": "554ccb8f5805d38b1490e09a17adb83c07feef4172ceb6074c8d9aac12bfe866",
+   "diff": 0.7
+  },
+  "cmt_chi_can_mot_vet_xuoc": {
+   "src": "imgbb",
+   "ref": "cmt_chi_can_mot_vet_xuoc",
+   "file": "cmt_chi_can_mot_vet_xuoc.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 40954,
+   "sha256": "ea12ebc9e316e1f98598994b002dfc6e0984d8224143ea5c4331ea0497fb7d72",
+   "diff": 0.6
+  },
+  "cmt_siuu": {
+   "src": "imgbb",
+   "ref": "cmt_siuu",
+   "file": "cmt_siuu.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 22182,
+   "sha256": "aecc97f95718d61d49e35f993714c60e6d3373cdf25516212cd6fa4edb8f8eb3",
+   "diff": 0.4
+  },
+  "cmt_sontung": {
+   "src": "imgbb",
+   "ref": "cmt_sontung",
+   "file": "cmt_sontung.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 45266,
+   "sha256": "5adbaed0ac5f1268c7f4c6f19b104592f4aea41532e3f9d64c2eb22be053589a",
+   "diff": 0.8
+  },
+  "cmt_xinh": {
+   "src": "imgbb",
+   "ref": "cmt_xinh",
+   "file": "cmt_xinh.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 30162,
+   "sha256": "0b24f8e632d0a4570e6d22405cc23822af06cad7e76c61c938e252df2ec83ccb",
+   "diff": 0.4
+  },
+  "cmt_posst": {
+   "src": "imgbb",
+   "ref": "cmt_posst",
+   "file": "cmt_posst.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 31296,
+   "sha256": "90961a74b73b52aab2c58e47ece1efd8239286eb57fdae383aa11c07d159fb2e",
+   "diff": 0.6
+  },
+  "cmt_flash": {
+   "src": "imgbb",
+   "ref": "cmt_flash",
+   "file": "cmt_flash.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 34698,
+   "sha256": "7e27c32aed80c33bba45f001eb2602f0f9f07ed8c697c71ac2e5894ace0318c9",
+   "diff": 0.6
+  },
+  "cmt_duanma": {
+   "src": "imgbb",
+   "ref": "cmt_duanma",
+   "file": "cmt_duanma.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 35722,
+   "sha256": "6f3aca08509c70001c7eab6a1c14f229ec851b5e68c6d153e93c57523f5c32e8",
+   "diff": 0.5
+  },
+  "cmt_dichup": {
+   "src": "imgbb",
+   "ref": "cmt_dichup",
+   "file": "cmt_dichup.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 32434,
+   "sha256": "503b820feeec0c15fcafae92a03c81966e14c67cf4f21aedde06ba67ef6ab17d",
+   "diff": 0.4
+  },
+  "cmt_chuano": {
+   "src": "imgbb",
+   "ref": "cmt_chuano",
+   "file": "cmt_chuano.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 36528,
+   "sha256": "242ed2d26559f6690b70999f1f1fdc94fd01665e340a50215340abcbc5b1a61e",
+   "diff": 0.5
+  },
+  "cmt_anhdim": {
+   "src": "imgbb",
+   "ref": "cmt_anhdim",
+   "file": "cmt_anhdim.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 36654,
+   "sha256": "66a529f2ddabc3e2b7428bd64284a01ff4ff26230070a2f64d412cd2013dda51",
+   "diff": 0.6
+  },
+  "pb_khung1_khong_can_ai_duyet": {
+   "src": "imgbb",
+   "ref": "pb_khung1_khong_can_ai_duyet",
+   "file": "pb_khung1_khong_can_ai_duyet.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 137828,
+   "sha256": "d4ff806791661110312b32f9622df0b4c6886f630b999945348f1b9846efe3ec",
+   "diff": 1.8
+  },
+  "pb_khung1_ban_la_gi_ma_toi_phai_ban_tam": {
+   "src": "imgbb",
+   "ref": "pb_khung1_ban_la_gi_ma_toi_phai_ban_tam",
+   "file": "pb_khung1_ban_la_gi_ma_toi_phai_ban_tam.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 26728,
+   "sha256": "eb925b0d792acbbdcfca0e16191e0d5458ff27170a615783e38bbab503d61d73",
+   "diff": 1
+  },
+  "pb_khung1_ong_troi_that_bat_cong": {
+   "src": "imgbb",
+   "ref": "pb_khung1_ong_troi_that_bat_cong",
+   "file": "pb_khung1_ong_troi_that_bat_cong.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 70780,
+   "sha256": "0986a44c31f0f56d9a3ca4d487a1e175664fa61e4a84aa5cafe18b5ea7e45507",
+   "diff": 2.5
+  },
+  "pb_khung1_yeu_giau_chu_co_phai_yeu_dau_dau_ma_doi_ghen": {
+   "src": "imgbb",
+   "ref": "pb_khung1_yeu_giau_chu_co_phai_yeu_dau_dau_ma_doi_ghen",
+   "file": "pb_khung1_yeu_giau_chu_co_phai_yeu_dau_dau_ma_doi_ghen.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 157574,
+   "sha256": "bae6875d0e436ce081ea5167794ba59e4faddcecb147e6dcca6efd39714df6fd",
+   "diff": 2
+  },
+  "pb_khung1_me_con_dien": {
+   "src": "imgbb",
+   "ref": "pb_khung1_me_con_dien",
+   "file": "pb_khung1_me_con_dien.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 29704,
+   "sha256": "63ddfe33443405cb7cc6cfeb1f09154bdb2c1b03fdd27d36c042356829327822",
+   "diff": 1.2
+  },
+  "pb_khung1_thieu_vang_ngot_ngao_cua_em": {
+   "src": "imgbb",
+   "ref": "pb_khung1_thieu_vang_ngot_ngao_cua_em",
+   "file": "pb_khung1_thieu_vang_ngot_ngao_cua_em.webp",
+   "width": 1185,
+   "height": 1327,
+   "bytes": 131284,
+   "sha256": "0118b3739569309fb6f1444e5005716eb55b192d1db760a435a8c8c5bc5d1103",
+   "diff": 4.4
+  },
+  "pb_khung1_loi_cua_tao_a": {
+   "src": "imgbb",
+   "ref": "pb_khung1_loi_cua_tao_a",
+   "file": "pb_khung1_loi_cua_tao_a.webp",
+   "width": 720,
+   "height": 720,
+   "bytes": 14080,
+   "sha256": "e6a45be2cfe99d0a2ea8c4784f5172034b39a50d3f44120aed11b51e6b76e000",
+   "diff": 1.9
+  },
+  "pb_khung1_tao_song_sao": {
+   "src": "imgbb",
+   "ref": "pb_khung1_tao_song_sao",
+   "file": "pb_khung1_tao_song_sao.webp",
+   "width": 736,
+   "height": 712,
+   "bytes": 11542,
+   "sha256": "a345c9fc355b79fdf3ac45012e75f3a77c3016f243cb2bca4ad70dd9fd1174c9",
+   "diff": 1.6
+  },
+  "pb_khung1_tuyet_vong": {
+   "src": "imgbb",
+   "ref": "pb_khung1_tuyet_vong",
+   "file": "pb_khung1_tuyet_vong.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 39786,
+   "sha256": "03fa02a33d30e341d532ce854fb91a60c26cea2bdb8a12a889663bda7713eedb",
+   "diff": 1.2
+  },
+  "pb_khung1_dech_quan_tam": {
+   "src": "imgbb",
+   "ref": "pb_khung1_dech_quan_tam",
+   "file": "pb_khung1_dech_quan_tam.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 119120,
+   "sha256": "3e1eed82768d9fc9d72c286abf75f94e80f21374ae778766a260322126b8dbfb",
+   "diff": 1.1
+  },
+  "pb_khung1_met5_ma_cai_toi5m1": {
+   "src": "imgbb",
+   "ref": "pb_khung1_met5_ma_cai_toi5m1",
+   "file": "pb_khung1_met5_ma_cai_toi5m1.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 35472,
+   "sha256": "c70e592631f5e7cf7c9c2828cddbc3c7b4d5eff52abaab7757b054bb301f6d24",
+   "diff": 1.1
+  },
+  "pb_khung1_99_phan_tram_co_the_la_ngai": {
+   "src": "imgbb",
+   "ref": "pb_khung1_99_phan_tram_co_the_la_ngai",
+   "file": "pb_khung1_99_phan_tram_co_the_la_ngai.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 43246,
+   "sha256": "d55248780e8ecec1ee395e15575e6c7954439c3b39b89186975635b40dcb84e8",
+   "diff": 1.3
+  },
+  "pb_khung1_noi_ko_buon_la_noi_doi": {
+   "src": "imgbb",
+   "ref": "pb_khung1_noi_ko_buon_la_noi_doi",
+   "file": "pb_khung1_noi_ko_buon_la_noi_doi.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 48030,
+   "sha256": "371cb1c44ba642e69ad0577db5dbe27c6af457b246409a55b78352d628e38160",
+   "diff": 1.7
+  },
+  "pb_khung1_mo_long_lan_nao_la_du_ma_lan_do": {
+   "src": "imgbb",
+   "ref": "pb_khung1_mo_long_lan_nao_la_du_ma_lan_do",
+   "file": "pb_khung1_mo_long_lan_nao_la_du_ma_lan_do.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 40028,
+   "sha256": "ba98fbf505f8cf5593020f9242d7353bfab0754ba1ea663eba41e0ad72bac91e",
+   "diff": 1.3
+  },
+  "pb_khung1_uoc_gi_buon_cung_ra_tien": {
+   "src": "imgbb",
+   "ref": "pb_khung1_uoc_gi_buon_cung_ra_tien",
+   "file": "pb_khung1_uoc_gi_buon_cung_ra_tien.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 25564,
+   "sha256": "0ac9feb2ff025f20e7efc68b59e2ba5a887ca8d95fc5f104ba4a8941b9f904b5",
+   "diff": 0.7
+  },
+  "pb_khung1_han_toan": {
+   "src": "imgbb",
+   "ref": "pb_khung1_han_toan",
+   "file": "pb_khung1_han_toan.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 52178,
+   "sha256": "73e0fbdeba8dc86b67f9043cf9b95e7602859aedad7892fc9bd17a701d9d00de",
+   "diff": 0.8
+  },
+  "pb_khung1_khong_tin_dan_ong": {
+   "src": "imgbb",
+   "ref": "pb_khung1_khong_tin_dan_ong",
+   "file": "pb_khung1_khong_tin_dan_ong.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 24158,
+   "sha256": "61d1e33c928221b561d8d3392f2b9f8d7c7a30d67c90f98eb5888d008f2a8add",
+   "diff": 0.8
+  },
+  "pb_khung1_kho_do_danh": {
+   "src": "imgbb",
+   "ref": "pb_khung1_kho_do_danh",
+   "file": "pb_khung1_kho_do_danh.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 15180,
+   "sha256": "529d6ab49d7bfd1d13e77e7463e7f626ca5e42cbd3b85638aad060f8c2d86d7f",
+   "diff": 0.4
+  },
+  "pb_khung1_xinh_gai_tinh_quai": {
+   "src": "imgbb",
+   "ref": "pb_khung1_xinh_gai_tinh_quai",
+   "file": "pb_khung1_xinh_gai_tinh_quai.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 15442,
+   "sha256": "8a2d23c52cf94ad7ec09c1bd3bef80875d23bee589d00b961911960d5695dc1b",
+   "diff": 0.5
+  },
+  "pb_khung1_song_basic": {
+   "src": "imgbb",
+   "ref": "pb_khung1_song_basic",
+   "file": "pb_khung1_song_basic.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 47464,
+   "sha256": "9c546e5131a00a5196f1ab7e2d3fd73272ca27da0ede7d90b2a3a8848c8c90cb",
+   "diff": 0.6
+  },
+  "pb_khung1_hoang_tu_am_o": {
+   "src": "imgbb",
+   "ref": "pb_khung1_hoang_tu_am_o",
+   "file": "pb_khung1_hoang_tu_am_o.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 26270,
+   "sha256": "20c1de3e1a33ebb9c588ce8a3616ffb2462d5f53dabc1f57384f95444fddedd8",
+   "diff": 0.9
+  },
+  "frame_sky_diary": {
+   "src": "locket-app",
+   "ref": "f_ff1d54821eb4d59617a02a47",
+   "file": "frame_sky_diary.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199306,
+   "sha256": "41c25e01cd8cf030958573f056794601e957cb9502280b9eaba548e5f4b889f4",
+   "diff": 6.6
+  },
+  "frame_berry_days": {
+   "src": "locket-app",
+   "ref": "f_3d6711eaa23b36e6aedcfb30",
+   "file": "frame_berry_days.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198076,
+   "sha256": "befd3f591eada2d75e725890bf6a3e25b039ca145ee88b0e23f729e6a75af99b",
+   "diff": 7.5
+  },
+  "frame_happy_snap": {
+   "src": "locket-app",
+   "ref": "f_2cf76f6203a7016ef575ba58",
+   "file": "frame_happy_snap.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198956,
+   "sha256": "2ae8befbf520c73022b4660e3fa36cbc1b28ed0b48f5c863c1ea0fe789bed158",
+   "diff": 5.8
+  },
+  "pb_ripped_paper_4cut": {
+   "src": "locket-app",
+   "ref": "f_57ba15b2897ac3c24713f461",
+   "file": "pb_ripped_paper_4cut.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 199452,
+   "sha256": "567425f298f2c7fa3dd48888e9b3ac157d283374c8ede97c2ded439c3c64a0e7",
+   "diff": 5.5
+  },
+  "pb_denim_ripped_2x2": {
+   "src": "locket-app",
+   "ref": "f_2fda372409e86ff34eca6cfd",
+   "file": "pb_denim_ripped_2x2.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198744,
+   "sha256": "6bb34500962a28303865d973da99ed5bcdc14702aaf8ff111168ef9ebd584408",
+   "diff": 5.8
+  },
+  "pb_holo_4cut": {
+   "src": "locket-app",
+   "ref": "f_f2d0eddc7c95fad26248f87e",
+   "file": "pb_holo_4cut.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 198068,
+   "sha256": "16ebca6e6e431764dd4b0a9e2900a517ef77e8e857d533455521bd0a870b814e",
+   "diff": 5.3
+  },
+  "pb_scrapbook_ripped_4cut": {
+   "src": "locket-app",
+   "ref": "f_469fb2aa798f87eace32a3ff",
+   "file": "pb_scrapbook_ripped_4cut.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 197200,
+   "sha256": "37052fbe7fd45759eda8c75830484dca82cb09fe6950c8a3c963f5991aad11e5",
+   "diff": 4.6
+  },
+  "photobooth_4cut": {
+   "src": "locket-app",
+   "ref": "f_5af81058f80ef5e0d798872a",
+   "file": "photobooth_4cut.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 178906,
+   "sha256": "e344596f0c8889783a772cd6a263058c3ae622536a96a09ce121f86067cd25d3",
+   "diff": 5.4
+  },
+  "pb_khung2_polaroid_vintage": {
+   "src": "locket-app",
+   "ref": "f_9c59fcb4dba32a7c0b58e760",
+   "file": "pb_khung2_polaroid_vintage.webp",
+   "width": 1920,
+   "height": 1920,
+   "bytes": 139006,
+   "sha256": "d374f1faf1513bd8cf6fd45959ec24b31e67027d9ad063240927df5b6cd24aa3",
+   "diff": 4.7
+  },
+  "sticker_binh_luan_minh_tue": {
+   "src": "imgbb",
+   "ref": "cmt_binh_luan_minh_tue",
+   "file": "sticker_binh_luan_minh_tue.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 30360,
+   "sha256": "ecb463292898f5e73b118201aa47a2e8af8b6d3f618801634579e99836ca0aab",
+   "diff": 0.3
+  },
+  "frame_classic_pb": {
+   "src": "imgbb",
+   "ref": "pb_khung1_frame_classic_pb",
+   "file": "frame_classic_pb.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 166154,
+   "sha256": "96533c491f480d77e464f52590043e65f088a09ed4ea2e6272071dde6cb561d5",
+   "diff": 0.4
+  },
+  "khung_hoa_pastel_vien_xanh_xinh": {
+   "src": "imgbb",
+   "ref": "pb_khung1_hoa_pastel_vien_xanh_xinh",
+   "file": "khung_hoa_pastel_vien_xanh_xinh.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 146238,
+   "sha256": "5eff39fd0559778afb3ceab17e0c01d91d5593666cdc7fdb10ff1e7f5c34410e",
+   "diff": 0.4
+  },
+  "khung_khong_gian_xanh_pastel": {
+   "src": "imgbb",
+   "ref": "pb_khung1_khong_gian_xanh_pastel",
+   "file": "khung_khong_gian_xanh_pastel.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 84410,
+   "sha256": "7a819c0625af99c7a01c562a0e814892bb847f9e63c053f4c5af7be95b9b8ff7",
+   "diff": 0.5
+  },
+  "khung_ngoi_sao_hong_pastel": {
+   "src": "imgbb",
+   "ref": "pb_khung1_ngoi_sao_hong_pastel",
+   "file": "khung_ngoi_sao_hong_pastel.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 172756,
+   "sha256": "a0c3860797cae7705bcfcf42fb4bfbaed0772939f82aa312e082188d979bc314",
+   "diff": 0.5
+  },
+  "khung_pastel_so_hai_cau": {
+   "src": "imgbb",
+   "ref": "pb_khung1_pastel_so_hai_cau",
+   "file": "khung_pastel_so_hai_cau.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 106302,
+   "sha256": "fd2640f9674a855123cc115b76f014f21e3d22ed9caab4d6ff69771fb6f61573",
+   "diff": 0.5
+  },
+  "khung_xanh_tay_sao_vang": {
+   "src": "imgbb",
+   "ref": "pb_khung1_xanh_tay_sao_vang",
+   "file": "khung_xanh_tay_sao_vang.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 155412,
+   "sha256": "c0cebf8217155f04b2bb186e46448012e40501dc7bc5ba9106e14dc7c7422bdd",
+   "diff": 0.6
+  },
+  "sinh_nhat_hello_kitty": {
+   "src": "imgbb",
+   "ref": "pb_khung1_sinh_nhat_hello_kitty",
+   "file": "sinh_nhat_hello_kitty.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 162018,
+   "sha256": "ef30db9c2f0174d1abb58a0d071f8ea399b6932b6b57906ab1050e4c574c834f",
+   "diff": 0.6
+  },
+  "khung_pastel_vien_ren": {
+   "src": "imgbb",
+   "ref": "pb_khung1_pastel_vien_ren",
+   "file": "khung_pastel_vien_ren.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 154832,
+   "sha256": "5e4e343bfb0d1686e3342e63382a89cefa4d7776ce9b78649a28327bb41d6cb1",
+   "diff": 0.7
+  },
+  "photobooth_cute": {
+   "src": "imgbb",
+   "ref": "pb_khung1_photobooth_cute",
+   "file": "photobooth_cute.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 143804,
+   "sha256": "f540d01b2cafd2dc8c9fed59ba128a6d38a3df5f901b5b1faeb5f8a09208238b",
+   "diff": 0.7
+  },
+  "khung_anh_hellokitty_v_sao": {
+   "src": "imgbb",
+   "ref": "pb_khung1_anh_hellokitty_v_sao",
+   "file": "khung_anh_hellokitty_v_sao.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 68366,
+   "sha256": "18718a69ad2a90dc3af37b00372f78280067ef718ac2b71adbc29ac31ef1e8dc",
+   "diff": 0.8
+  },
+  "khung_spiderred": {
+   "src": "imgbb",
+   "ref": "pb_khung1_spiderred",
+   "file": "khung_spiderred.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 336464,
+   "sha256": "a52b380720991722bd49fc05a6412d9ed7cf53427442adcebd95513b0ef6a077",
+   "diff": 0.8
+  },
+  "khung_hello_kitty_pastel_ngot_ngao": {
+   "src": "imgbb",
+   "ref": "pb_khung1_hello_kitty_pastel_ngot_ngao",
+   "file": "khung_hello_kitty_pastel_ngot_ngao.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 162504,
+   "sha256": "d92bcdeaef6b52a85114872e81636ef87ac3c8d762852ffcafd1117cc8f6f2b1",
+   "diff": 1
+  },
+  "khung_shin_chan": {
+   "src": "imgbb",
+   "ref": "pb_khung1_shin_chan",
+   "file": "khung_shin_chan.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 183770,
+   "sha256": "9759848ea12f366904cdb81cc367e005dd030c44097b7ebd040b1ddca9a585b7",
+   "diff": 1
+  },
+  "pb_single_film_nostalgia": {
+   "src": "imgbb",
+   "ref": "pb_khung1_film_nostalgia",
+   "file": "pb_single_film_nostalgia.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 352434,
+   "sha256": "4fb531a57a93fec6cab67ff2f34153dc927ef2a9d91252fe5ca7970fce59a71f",
+   "diff": 1.2
+  },
+  "pb_single_y2k_silver_holo": {
+   "src": "imgbb",
+   "ref": "pb_khung1_y2k_silver_holo",
+   "file": "pb_single_y2k_silver_holo.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 367900,
+   "sha256": "566311ec1a33d19b1aecb1257daebc60e6540769c454fa90343c63abb6b5a35d",
+   "diff": 1.3
+  },
+  "pb_single_denim_ripped": {
+   "src": "imgbb",
+   "ref": "pb_khung1_denim_ripped",
+   "file": "pb_single_denim_ripped.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 452536,
+   "sha256": "08ad21a929fbd2fdb915f7d3cf20ded94fb38151233a7214f563019d30d80e1d",
+   "diff": 1.5
+  },
+  "khung_hello_kitty_hong_pastel": {
+   "src": "imgbb",
+   "ref": "pb_khung1_hello_kitty_hong_pastel",
+   "file": "khung_hello_kitty_hong_pastel.webp",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 149950,
+   "sha256": "835b0646309e9564753eafea3366d2845ace135083ea16b7eabfecf8c2a633b6",
+   "diff": 1.6
+  },
+  "pb_khung1_camera_iphone": {
+   "src": "imgbb",
+   "ref": "pb_khung1_Camera_iPhone",
+   "file": "pb_khung1_camera_iphone.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 368708,
+   "sha256": "ce60e75fbb76454d11eead5aee26c51cb4f479e678f6c33604ac8fc091d8b36c",
+   "diff": 1.9
+  },
+  "5d7e1a2b31cecca43aeb44a9fd280b4d_photoroom": {
+   "src": "imgbb",
+   "ref": "pb_khung1_kho_do_danh",
+   "file": "5d7e1a2b31cecca43aeb44a9fd280b4d_photoroom.webp",
+   "width": 1254,
+   "height": 1254,
+   "bytes": 15180,
+   "sha256": "529d6ab49d7bfd1d13e77e7463e7f626ca5e42cbd3b85638aad060f8c2d86d7f",
+   "diff": 2.8
+  }
+ }
+}

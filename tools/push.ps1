@@ -6,6 +6,11 @@
   listening on that port, so GitHub shows ERR_CONNECTION_REFUSED. This script
   bypasses the credential helper completely and pushes over HTTPS.
 
+  Native git writes progress to stderr ("From https://..."), which Windows
+  PowerShell turns into ErrorRecords under $ErrorActionPreference = 'Stop'.
+  Every git call below goes through Git-Exec, which captures stderr as text
+  and returns an explicit exit code.
+
   PAT: https://github.com/settings/tokens
        "Generate new token (classic)" -> scope: repo
        (fine-grained also works: Contents = Read and write)
@@ -25,6 +30,21 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Join-Path $PSScriptRoot '..')
 
+function Git-Exec {
+  param([string[]]$GitArgs)
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    $out = & git @GitArgs 2>&1
+    $code = $LASTEXITCODE
+    $lines = @($out | ForEach-Object {
+      if ($_ -is [System.Management.Automation.ErrorRecord]) { $_.Exception.Message } else { [string]$_ }
+    })
+    return @{ Code = $code; Lines = $lines }
+  }
+  finally { $ErrorActionPreference = $prev }
+}
+
 if (-not $Token) {
   $sec  = Read-Host -AsSecureString 'Paste GitHub PAT (input hidden, then Enter)'
   $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)
@@ -36,34 +56,41 @@ if ($Token.Length -lt 20) { throw 'Token looks too short - paste the full PAT.' 
 
 # --- repo state -------------------------------------------------------------
 if (-not (Test-Path '.git')) {
-  git init -b $Branch | Out-Null
-  git config core.autocrlf false
-  git config core.eol lf
+  $null = Git-Exec @('init', '-b', $Branch)
+  $null = Git-Exec @('config', 'core.autocrlf', 'false')
+  $null = Git-Exec @('config', 'core.eol', 'lf')
 }
-$remotes = @(git remote)
-if ($remotes -notcontains 'origin') { git remote add origin "https://github.com/$Repo.git" }
+$rm = Git-Exec @('remote')
+if (-not ($rm.Lines -contains 'origin')) { $null = Git-Exec @('remote', 'add', 'origin', "https://github.com/$Repo.git") }
 
 # local commits on top of origin/main so the push is a fast-forward
-git fetch --depth=1 origin $Branch 2>$null | Out-Null
-if ($LASTEXITCODE -eq 0) {
-  $base = git rev-parse --verify -q "origin/$Branch"
-  if ($base) { git reset --mixed $base | Out-Null }
+$f = Git-Exec @('fetch', '--depth=1', 'origin', $Branch)
+if ($f.Code -eq 0) {
+  $b = Git-Exec @('rev-parse', '--verify', '-q', "origin/$Branch")
+  if ($b.Code -eq 0) {
+    $base = ($b.Lines -join '').Trim()
+    if ($base) { $null = Git-Exec @('reset', '--mixed', $base) }
+  }
 }
 
-if (git status --porcelain) {
-  git add -A
-  git -c user.name='olcphm-ctrl' -c user.email='olcphm-ctrl@users.noreply.github.com' `
-      commit -q -m 'bundle v6.1: 211 HD webp frames + geo reading order + always-on compositor (Vercel/Docker) + stateless strip'
+$st = Git-Exec @('status', '--porcelain')
+if (($st.Lines -join "`n").Trim()) {
+  $null = Git-Exec @('add', '-A')
+  $c = Git-Exec @('-c', 'user.name=olcphm-ctrl', '-c', 'user.email=olcphm-ctrl@users.noreply.github.com',
+                  'commit', '-q', '-m', 'bundle v6.1: 211 HD webp frames + geo reading order + always-on compositor (Vercel/Docker) + stateless strip')
+  if ($c.Code -ne 0) { throw ("git commit failed:`n" + ($c.Lines -join "`n")) }
 }
 
-Write-Host ("files in commit : " + (git ls-tree -r --name-only HEAD | Measure-Object).Count)
-Write-Host ("head            : " + (git log --oneline -1))
+$ls = Git-Exec @('ls-tree', '-r', '--name-only', 'HEAD')
+$lg = Git-Exec @('log', '--oneline', '-1')
+Write-Host ("files in commit : " + $ls.Lines.Count)
+Write-Host ("head            : " + (($lg.Lines | Select-Object -First 1)))
 
 # --- push -------------------------------------------------------------------
 $pushUrl = "https://$Token@github.com/$Repo.git"
-git -c credential.helper= push $pushUrl "HEAD:$Branch" 2>&1 |
-  ForEach-Object { $_.ToString().Replace($Token, '<token>') }
-$pushCode = $LASTEXITCODE
+$p = Git-Exec @('-c', 'credential.helper=', 'push', $pushUrl, "HEAD:$Branch")
+$p.Lines | ForEach-Object { Write-Host ($_ -replace [regex]::Escape($Token), '<token>') }
+$pushCode = $p.Code
 $Token = $null
 
 if ($pushCode -ne 0) {
@@ -76,10 +103,12 @@ $tmp = Join-Path $env:TEMP ('lalla-verify-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $tmp | Out-Null
 $checks = @(
   'stash-config.yaml',
+  '.gitignore',
   'api/index.js',
   'vercel.json',
   'Dockerfile',
   'server/handler.js',
+  'assets/hd-manifest.json',
   'assets/filters/pb_cosmic_besties.png',
   'assets/filters/pb_instant_4cut.png',
   'assets/filters/lens_korean_soft_glow.png',

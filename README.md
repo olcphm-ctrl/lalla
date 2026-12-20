@@ -207,8 +207,8 @@ $env:GH_TOKEN = "ghp_..."          # PAT, quyền contents:write
 .\tools\push.ps1 -Token ghp_...    # push trực tiếp từ repo local + verify vài file
 ```
 
-`deploy.ps1` đẩy 612 file giữ nguyên cấu trúc: 13 file root (`stash-config.yaml`, `README.md`, 6 script Locket,
-`package.json`, `vercel.json`, `Dockerfile`, `.dockerignore`, `.vercelignore`), `api/index.js` (1),
+`deploy.ps1` đẩy 614 file giữ nguyên cấu trúc: 14 file root (`stash-config.yaml`, `README.md`, `.gitignore`, 6 script Locket,
+`package.json`, `vercel.json`, `Dockerfile`, `.dockerignore`, `.vercelignore`), `api/index.js` (1), `assets/hd-manifest.json` (1),
 `src/*.json` (5), `server/*` (6), `tools/*` (10), `assets/filters/*` (577 = 366 PNG + 211 WebP).
 Token đi qua `http.extraHeader`, không ghi vào `.git/config`; thư mục tạm xoá sau khi chạy.
 Bước cuối tải lại từng file bằng `System.Net.WebClient.DownloadFile` (byte-exact) và so SHA-256:
