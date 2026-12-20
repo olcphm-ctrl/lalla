@@ -52,7 +52,7 @@ if ($LASTEXITCODE -eq 0) {
 
 if (git status --porcelain) {
   git add -A
-  git -c user.name='olcphm-ctrl' -c user.email='olcphm-ctrl@users.noreply.github.com' `
+  git -c user.name='olcphm-ctrl' -c user.email='284846791+olcphm-ctrl@users.noreply.github.com' `
       commit -q -m 'bundle v6: 520 filter RC + 577 frame PNG + photobooth compositor + stash-config'
 }
 

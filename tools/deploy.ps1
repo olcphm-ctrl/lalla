@@ -176,7 +176,7 @@ try {
                        "server: signed compositor (sharp) + geo rects, config.json`n" +
                        "assets/filters: 577 PNG (520 base + 57 live)`n" +
                        "tools: check-config, test-scripts, test-server, gen-rc, gen-filter, gen-geo, deploy"
-                $log = Git-Run (@('-c', 'user.name=loc', '-c', 'user.email=loc@users.noreply.github.com') +
+                $log = Git-Run (@('-c', 'user.name=olcphm-ctrl', '-c', 'user.email=284846791+olcphm-ctrl@users.noreply.github.com') +
                                 @('commit', '-m', $msg))
                 if ($script:gitCode -ne 0) { throw ("git commit failed:`n" + ($log -join "`n")) }
 
