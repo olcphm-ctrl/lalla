@@ -5,19 +5,19 @@
 //   node tools/gen-hd.js --only <id>[,<id>…]  # one or more filter ids
 //   node tools/gen-hd.js --check             # verify existing hd PNGs only, write nothing
 //   node tools/gen-hd.js --cache <dir>       # source cache (default tools/.hd-cache)
-//   node tools/gen-hd.js --esrgan <exe|dir>  # use Real-ESRGAN ncnn (Vulkan) for soft sources:
-//                                            #   upscale entries  160px -> x4 realesrgan-x4plus-anime
-//                                            #   native entries < 1024px -> x2 realesr-animevideov3
-//                                            #   (models must sit next to the exe under models/)
+//   node tools/gen-hd.js --waifu2x <exe|dir> # use waifu2x-ncnn-vulkan (Vulkan) for soft sources:
+//                                            #   upscale entries  160px -> x8 models-cunet -n 1
+//                                            #   native entries < 1024px -> x2 models-cunet -n 1
+//                                            #   (models-cunet must sit next to the exe)
 // Runtime: Node >= 18 (global fetch, sharp under server/node_modules).
 // Behind an HTTP proxy run with NODE_USE_ENV_PROXY=1 so fetch() honors HTTP_PROXY/HTTPS_PROXY.
 //
 // Sources, per tools/hd-map.json entry:
 //   locket-app | imgbb : native frame (>= 640px) at entry.url -> resize fill 1024 lanczos3
-//                        (or Real-ESRGAN x2 first when --esrgan is given and the source is < 1024px)
-//   upscale            : 160px PNG in assets/filters -> Real-ESRGAN x4 anime -> resize 1024 lanczos3
-//                        (falls back to resize 1024 lanczos3 + unsharp when --esrgan is not given)
-// Real-ESRGAN is RGB-only, so the frame is split into premultiplied RGB + alpha, both upscaled,
+//                        (or waifu2x x2 first when --waifu2x is given and the source is < 1024px)
+//   upscale            : 160px PNG in assets/filters -> waifu2x x8 cunet (noise 1) -> resize 1024 lanczos3
+//                        (falls back to resize 1024 lanczos3 + unsharp when --waifu2x is not given)
+// waifu2x is RGB-only, so the frame is split into premultiplied RGB + alpha, both upscaled,
 // then recombined (un-premultiplied) before the final lanczos resize.
 // Cache: tools/.hd-cache/<id>.webp|png (downloaded/seed bytes, never committed).
 // Output bytes are committed so the phone only ever fetches flat PNG from raw GitHub.
@@ -47,19 +47,20 @@ const ONLY = opt('--only');
 const CACHE_DIR = opt('--cache') ? path.resolve(opt('--cache')) : path.join(__dirname, '.hd-cache');
 
 const UPSCALE_SHARPEN = { sigma: 2.0, m1: 0.6, m2: 1.2, x1: 2, y2: 8 };
-const ESRGAN_UPSCALE_CHAIN = [['realesrgan-x4plus-anime', 4]];
-const ESRGAN_NATIVE_CHAIN = [['realesr-animevideov3-x2', 2]];
+const WAIFU_NOISE = 1;
+const WAIFU_UPSCALE_SCALE = 8; // 160px -> 1280px, then lanczos3 fill to 1024
+const WAIFU_NATIVE_SCALE = 2;  // 640-981px native entries -> >= 1280px
 
-function resolveEsrgan(arg) {
+function resolveWaifu2x(arg) {
   if (!arg) return null;
-  const exe = /\.exe$/i.test(arg) ? path.resolve(arg) : path.join(path.resolve(arg), 'realesrgan-ncnn-vulkan.exe');
-  const models = path.join(path.dirname(exe), 'models');
-  if (!fs.existsSync(exe)) throw new Error('esrgan exe not found: ' + exe);
-  if (!fs.existsSync(models)) throw new Error('esrgan models dir not found: ' + models);
+  const exe = /\.exe$/i.test(arg) ? path.resolve(arg) : path.join(path.resolve(arg), 'waifu2x-ncnn-vulkan.exe');
+  const models = path.join(path.dirname(exe), 'models-cunet');
+  if (!fs.existsSync(exe)) throw new Error('waifu2x exe not found: ' + exe);
+  if (!fs.existsSync(models)) throw new Error('waifu2x models-cunet dir not found: ' + models);
   return { exe, models };
 }
-const ESRGAN = resolveEsrgan(opt('--esrgan'));
-const ESRGAN_TMP = ESRGAN ? path.join(os.tmpdir(), 'gen-hd-esrgan-' + process.pid) : '';
+const WAIFU = resolveWaifu2x(opt('--waifu2x'));
+const WAIFU_TMP = WAIFU ? path.join(os.tmpdir(), 'gen-hd-waifu2x-' + process.pid) : '';
 
 function pngDims(buf) {
   if (!buf || buf.length < 24 || buf[0] !== 137 || buf[1] !== 80) return null;
@@ -85,11 +86,11 @@ async function sourceBytes(id, entry) {
   return buf;
 }
 
-// Real-ESRGAN ncnn takes 3-channel images only: split the frame into premultiplied RGB
-// (no color fringe on transparent edges) and the alpha plane, run both through the same
-// model chain, then recombine and resize to SIZE.
-async function esrganUpscale(srcBuf, chain, tag) {
-  fs.mkdirSync(ESRGAN_TMP, { recursive: true });
+// waifu2x-ncnn-vulkan takes 3-channel images only: split the frame into premultiplied RGB
+// (no color fringe on transparent edges) and the alpha plane, run both through models-cunet
+// at the same noise level and scale, then recombine and resize to SIZE.
+async function waifuUpscale(srcBuf, scale, tag) {
+  fs.mkdirSync(WAIFU_TMP, { recursive: true });
   const meta = await sharp(srcBuf).metadata();
   const w = meta.width, h = meta.height;
   const rgba = await sharp(srcBuf).ensureAlpha().raw().toBuffer();
@@ -102,23 +103,18 @@ async function esrganUpscale(srcBuf, chain, tag) {
     rgb[i * 3 + 1] = Math.round(rgba[i * 4 + 1] * a / 255);
     rgb[i * 3 + 2] = Math.round(rgba[i * 4 + 2] * a / 255);
   }
-  let rgbPath = path.join(ESRGAN_TMP, tag + '_rgb.png');
-  let alphaPath = path.join(ESRGAN_TMP, tag + '_a.png');
-  await sharp(rgb, { raw: { width: w, height: h, channels: 3 } }).png().toFile(rgbPath);
-  await sharp(alpha, { raw: { width: w, height: h, channels: 1 } }).png().toFile(alphaPath);
-  for (let s = 0; s < chain.length; s++) {
-    const [model, scale] = chain[s];
-    const rgbOut = path.join(ESRGAN_TMP, tag + '_rgb_' + s + '.png');
-    const alphaOut = path.join(ESRGAN_TMP, tag + '_a_' + s + '.png');
-    for (const [inp, out] of [[rgbPath, rgbOut], [alphaPath, alphaOut]]) {
-      execFileSync(ESRGAN.exe, ['-i', inp, '-o', out, '-m', ESRGAN.models, '-n', model, '-s', String(scale), '-f', 'png'],
-        { timeout: 600000, stdio: 'ignore' });
-    }
-    rgbPath = rgbOut;
-    alphaPath = alphaOut;
+  const rgbIn = path.join(WAIFU_TMP, tag + '_rgb.png');
+  const alphaIn = path.join(WAIFU_TMP, tag + '_a.png');
+  const rgbOut = path.join(WAIFU_TMP, tag + '_rgb_' + scale + 'x.png');
+  const alphaOut = path.join(WAIFU_TMP, tag + '_a_' + scale + 'x.png');
+  await sharp(rgb, { raw: { width: w, height: h, channels: 3 } }).png().toFile(rgbIn);
+  await sharp(alpha, { raw: { width: w, height: h, channels: 1 } }).png().toFile(alphaIn);
+  for (const [inp, out] of [[rgbIn, rgbOut], [alphaIn, alphaOut]]) {
+    execFileSync(WAIFU.exe, ['-i', inp, '-o', out, '-n', String(WAIFU_NOISE), '-s', String(scale), '-m', WAIFU.models, '-f', 'png'],
+      { timeout: 600000, stdio: 'ignore' });
   }
-  const rgbUp = await sharp(rgbPath).resize(SIZE, SIZE, { fit: 'fill', kernel: 'lanczos3' }).raw().toBuffer({ resolveWithObject: true });
-  const alphaUp = await sharp(alphaPath).resize(SIZE, SIZE, { fit: 'fill', kernel: 'lanczos3' }).greyscale().raw().toBuffer();
+  const rgbUp = await sharp(rgbOut).resize(SIZE, SIZE, { fit: 'fill', kernel: 'lanczos3' }).raw().toBuffer({ resolveWithObject: true });
+  const alphaUp = await sharp(alphaOut).resize(SIZE, SIZE, { fit: 'fill', kernel: 'lanczos3' }).greyscale().raw().toBuffer();
   const out = Buffer.alloc(SIZE * SIZE * 4);
   for (let i = 0; i < SIZE * SIZE; i++) {
     const a = alphaUp[i];
@@ -136,15 +132,15 @@ async function render(id, entry, file) {
     const srcPath = path.join(SRC_DIR, file);
     if (!fs.existsSync(srcPath)) throw new Error(id + ': upscale source missing ' + srcPath);
     const srcBuf = fs.readFileSync(srcPath);
-    if (ESRGAN) return esrganUpscale(srcBuf, ESRGAN_UPSCALE_CHAIN, 'u_' + id);
+    if (WAIFU) return waifuUpscale(srcBuf, WAIFU_UPSCALE_SCALE, 'u_' + id);
     return sharp(srcBuf).resize(SIZE, SIZE, { fit: 'fill', kernel: 'lanczos3' }).sharpen(UPSCALE_SHARPEN)
       .png({ compressionLevel: 9, effort: 10 }).toBuffer();
   }
   const buf = await sourceBytes(id, entry);
-  if (ESRGAN) {
+  if (WAIFU) {
     const meta = await sharp(buf).metadata();
     if (Math.min(meta.width, meta.height) < SIZE) {
-      return esrganUpscale(buf, ESRGAN_NATIVE_CHAIN, 'n_' + id);
+      return waifuUpscale(buf, WAIFU_NATIVE_SCALE, 'n_' + id);
     }
   }
   return sharp(buf).resize(SIZE, SIZE, { fit: 'fill', kernel: 'lanczos3' })
@@ -206,14 +202,14 @@ async function main() {
     }
   }
 
-  if (ESRGAN_TMP) fs.rmSync(ESRGAN_TMP, { recursive: true, force: true });
+  if (WAIFU_TMP) fs.rmSync(WAIFU_TMP, { recursive: true, force: true });
   if (problems.length) {
     console.error('FAIL ' + problems.length + ' problem(s):');
     for (const p of problems.slice(0, 30)) console.error('  ' + p);
     process.exit(1);
   }
   const mode = CHECK ? 'checked' : 'written ' + built + ' / reused ' + kept;
-  console.log('gen-hd ' + mode + '  size ' + SIZE + 'x' + SIZE + '  ' + (ESRGAN ? 'esrgan ' + ESRGAN.exe : 'lanczos') + '  ' + ((Date.now() - t0) / 1000).toFixed(1) + 's');
+  console.log('gen-hd ' + mode + '  size ' + SIZE + 'x' + SIZE + '  ' + (WAIFU ? 'waifu2x cunet n' + WAIFU_NOISE + ' ' + WAIFU.exe : 'lanczos') + '  ' + ((Date.now() - t0) / 1000).toFixed(1) + 's');
   if (built) console.log('built by src ' + JSON.stringify(bySrc));
   console.log('files ' + (CHECK ? skipped : targets.length) + '  total ' + (totalBytes / 1048576).toFixed(2) + ' MB' +
     '  min ' + minBytes + ' (' + minFile + ')  max ' + maxBytes + ' (' + maxFile + ')  cacheMax ' + FRAME_CACHE_MAX);

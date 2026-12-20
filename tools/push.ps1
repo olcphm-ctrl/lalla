@@ -54,7 +54,7 @@ if (git status --porcelain) {
   # README.md is kept local-only (operator cleared it on GitHub) - never stage it.
   git add -A -- . ':(exclude)README.md' ':(exclude)tools/.hd-cache'
   git -c user.name='olcphm-ctrl' -c user.email='284846791+olcphm-ctrl@users.noreply.github.com' `
-      commit -q -m 'locket v9: khung HD 1024px (ESRGAN khung mem) + JPEG q88 + picker/preview HD'
+      commit -q -m 'locket v10: khung HD 1024px (waifu2x cunet giu net goc) + JPEG q88 + picker/preview HD'
 }
 
 Write-Host ("files in commit : " + (git ls-tree -r --name-only HEAD | Measure-Object).Count)

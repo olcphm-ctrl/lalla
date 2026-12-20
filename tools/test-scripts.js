@@ -1,4 +1,4 @@
-// test-scripts.js — chạy toàn bộ script trong VM giả lập Stash, kiểm tra payload v9.0
+// test-scripts.js — chạy toàn bộ script trong VM giả lập Stash, kiểm tra payload v10.0
 // Usage: node tools/test-scripts.js
 'use strict';
 const fs = require('fs');
@@ -159,7 +159,7 @@ function run(src, ctx, timeout) {
   check('rc: camera_video_recording 60s/1080p/h265', (() => { const v = JSON.parse(e.camera_video_recording); return v.default.maximum_duration === 60000 && v.default.size === 1080 && v.default.video_codec === 'h265' && v.gold.maximum_duration === 60000; })());
   check('rc: streak_config infinite', (() => { const s = JSON.parse(e.streak_config); return s.minimum_recovery_count === 0 && s.streak_visualization === true && s.streak_visualization_style === 'gradient'; })());
 
-  // camera_filter_config + celebrity_filter_config (v9: 414 filter / 16 group / 414 picker)
+  // camera_filter_config + celebrity_filter_config (v10: 414 filter / 16 group / 414 picker)
   const cam = JSON.parse(e.camera_filter_config);
   check('rc: camera_filter_config 414 remote filters', Array.isArray(cam.remoteFilters) && cam.remoteFilters.length === 414, cam.remoteFilters && cam.remoteFilters.length);
   check('rc: camera_filter_config 414 picker ids + 16 sheet groups', Array.isArray(cam.pickerFilters) && cam.pickerFilters.length === 414 && cam.picker_filters.length === 414 && cam.sheetFilters.length === 16 && cam.sheet_filters.length === 16);
@@ -320,7 +320,7 @@ async function runFilterSuite() {
   check('filter: frameBase = raw GitHub assets', frameBase === policyJson.frameBase && frameBase === 'https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/assets/filters/', frameBase);
   check('filter: no LAN / signature / Buffer.from leftovers', !src.includes('192.168.1.7') && !src.includes('X-Lalla-Filter-Sig') && !src.includes('Buffer.from') && !src.includes('$httpClient.post'));
   check('filter: codecs bundled (jpeg-js + pako + UPNG)', src.includes('The input is not a PNG file') && src.includes('maxResolutionInMP') && src.includes('function decode(jpegData') && src.includes('function encode(imgData'));
-  check('filter: offline config values', FCFG.version === 9 && FCFG.size === 1024 && FCFG.quality === 88 && FCFG.minQuality === 74 && FCFG.maxJpegBytes === 380000 && FCFG.frameCacheMax === 700000 && FCFG.thumbSide === 720 && FCFG.thumbQuality === 80 && FCFG.sessionTtlMin === 60 && FCFG.photoTimeoutSec === 10 && FCFG.frameTimeoutSec === 8 && FCFG.scriptBudgetSec === 27 && FCFG.maxPhotoMP === 32, JSON.stringify(FCFG));
+  check('filter: offline config values', FCFG.version === 10 && FCFG.size === 1024 && FCFG.quality === 88 && FCFG.minQuality === 74 && FCFG.maxJpegBytes === 380000 && FCFG.frameCacheMax === 700000 && FCFG.thumbSide === 720 && FCFG.thumbQuality === 80 && FCFG.sessionTtlMin === 60 && FCFG.photoTimeoutSec === 10 && FCFG.frameTimeoutSec === 8 && FCFG.scriptBudgetSec === 27 && FCFG.maxPhotoMP === 32, JSON.stringify(FCFG));
 
   const catIds = Object.keys(CAT);
   const dropIds = Object.keys(DROPPED);
@@ -621,7 +621,7 @@ async function runFilterSuite() {
   check('filter req: frame overlay composited over photo (near-opaque cell)', opaqueMinA >= 180 && colorDist(outFrameRgb, frameRgb) <= 30, 'frame[' + opaqueFx + ',' + opaqueFy + '] a' + opaqueMinA + '=' + frameRgb.join(',') + ' out=' + outFrameRgb.join(','));
 
   // ------------------------------------------------------- 2) frame cache
-  const cacheKey = 'lf9f:' + singleMeta[0];
+  const cacheKey = 'lf10f:' + singleMeta[0];
   const cachedFrameB64 = r1.store.get(cacheKey);
   const cachedFrameBytes = cachedFrameB64 ? new Uint8Array(Buffer.from(cachedFrameB64, 'base64')) : new Uint8Array(0);
   const singleFrameFileBytes = fs.readFileSync(path.join(ROOT, 'assets', 'filters', singleMeta[0]));
@@ -671,7 +671,7 @@ async function runFilterSuite() {
   const stripPhotos = [PHOTO_RED, PHOTO_GREEN, PHOTO_BLUE, PHOTO_YELLOW, PHOTO_RED];
   function sessionSnap(map) {
     const o = {};
-    for (const [k, v] of map) if (k.indexOf('lf9f:') !== 0 && v) o[k] = v;
+    for (const [k, v] of map) if (k.indexOf('lf10f:') !== 0 && v) o[k] = v;
     return o;
   }
   const stripRuns = [];
@@ -815,7 +815,7 @@ async function runFilterSuite() {
   check('failure: frame HTTP 404 -> mock 200', JSON.parse(rFailF404.done.response.body).frame === 'mock');
   const badFrameStore = new Map();
   const rBadFrame = await runFilter({ body: { imageUrl: PHOTO_BASE + 'bad-frame.jpg', filterId: singleId }, photoBytes: PHOTO_RED, frameBytes: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), store: badFrameStore });
-  check('failure: non-PNG frame bytes -> mock 200 and not cached', JSON.parse(rBadFrame.done.response.body).frame === 'mock' && ![...badFrameStore.keys()].some(k => k.indexOf('lf9f:') === 0 && badFrameStore.get(k)));
+  check('failure: non-PNG frame bytes -> mock 200 and not cached', JSON.parse(rBadFrame.done.response.body).frame === 'mock' && ![...badFrameStore.keys()].some(k => k.indexOf('lf10f:') === 0 && badFrameStore.get(k)));
   const gifBytes = new Uint8Array(32);
   gifBytes[0] = 0x47; gifBytes[1] = 0x49; gifBytes[2] = 0x46; gifBytes[3] = 0x38; gifBytes[4] = 0x39; gifBytes[5] = 0x61;
   const rBadPhoto = await runFilter({ body: { imageUrl: PHOTO_BASE + 'gif.jpg', filterId: singleId }, photoBytes: gifBytes });

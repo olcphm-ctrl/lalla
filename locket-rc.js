@@ -1,12 +1,13 @@
 /**
- * locket-rc.js  v9.0
+ * locket-rc.js  v10.0
  * Locket — Firebase Remote Config response patch (auto-heal + full filter catalog)
  *
  * Built by tools/gen-rc.js from src/*.json (85 static + 163 extras +
  * 362 overlay captions / 24 sections + 92 status captions
  * + 414 filters / 16 groups / 414 picker ids in camera_filter_config).
  *
- * v9.0:
+ * v10.0:
+ *  - frames HD 1024px rebuild bang waifu2x-ncnn-vulkan cunet (noise 1, x8) — net goc, khong ve lai
  *  - picker/preview/overlay filter dung anh HD 1024px (assets/filters/hd/<name>.png)
  *    thay cho thumbnail 160px / live 256px cu
  *  - bo 4 nhom filter (Photobooth Idol, Bia Tap Chi & Check-in, Mau Pro LUT, Filter Mau & Retro)

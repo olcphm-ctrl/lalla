@@ -1,8 +1,8 @@
-// gen-filter.js — builds ../locket-filter.js v9 (offline on-device compositor, HD frames).
+// gen-filter.js — builds ../locket-filter.js v10 (offline on-device compositor, HD frames).
 // Usage: node tools/gen-filter.js
 //   Sources: tools/templates/locket-filter.js.tpl, tools/vendor/*, tools/policy.js,
 //            src/catalog.json, src/geo.json, server/geo.js (pure rect math),
-//            assets/filters/hd/ (1024x1024 PNG frames from tools/gen-hd.js, Real-ESRGAN for soft sources)
+//            assets/filters/hd/ (1024x1024 PNG frames from tools/gen-hd.js, waifu2x cunet for soft sources)
 //   Output : ../locket-filter.js — zero LAN/server dependency; frames fetched from
 //            raw.githubusercontent.com and composited with bundled JS codecs.
 'use strict';
@@ -20,7 +20,7 @@ const HD_DIR = path.join(ROOT, 'assets', 'filters', 'hd');
 const HD_SET = new Set(fs.existsSync(HD_DIR) ? fs.readdirSync(HD_DIR).filter(f => /\.png$/i.test(f)) : []);
 
 const CFG = {
-  version: 9,
+  version: 10,
   frameBase: P.policy.frameBase,
   size: 1024,
   quality: 88,

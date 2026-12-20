@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Publish the lalla v9.0 Stash bundle to GitHub (olcphm-ctrl/lalla).
+    Publish the lalla v10.0 Stash bundle to GitHub (olcphm-ctrl/lalla).
 
 .DESCRIPTION
     Clones the repo into a throwaway directory, copies every local artifact
@@ -179,11 +179,11 @@ try {
                 Write-Host ("  assets/filters/*.png: {0} files" -f @($stagedPaths | Where-Object { $_ -match '^assets/filters/' }).Count)
             }
             else {
-                $msg = "locket v9.0: khung HD 1024px cho 414 filter (Real-ESRGAN khung mem) + JPEG q88 + picker/preview HD`n`n" +
-                       "locket-filter.js: v9 (hd/ 1024px frames, JPEG quality 88 min 74 cap 380000B, frameCacheMax 700000, fast 1:1 composite, `$persistentStore sess/thumb/frame cache)`n" +
-                       "assets/filters/hd: 414 PNG 1024x1024 (215 native HD downscale + 199 upscale + 23 native <1024 upscale bang Real-ESRGAN anime, tools/gen-hd.js)`n" +
+                $msg = "locket v10.0: khung HD 1024px cho 414 filter (waifu2x cunet giu net goc) + JPEG q88 + picker/preview HD`n`n" +
+                       "locket-filter.js: v10 (hd/ 1024px frames, cache key lf10f:, JPEG quality 88 min 74 cap 380000B, frameCacheMax 700000, fast 1:1 composite, `$persistentStore sess/thumb/frame cache)`n" +
+                       "assets/filters/hd: 414 PNG 1024x1024 (192 native HD downscale + 199 upscale + 23 native <1024 upscale bang waifu2x-ncnn-vulkan cunet noise 1 x8/x2, tools/gen-hd.js)`n" +
                        "locket-rc.js: picker/preview/overlay dung anh HD 1024px (assets/filters/hd/), 414 filter / 16 nhom / 414 picker`n" +
-                       "tools/gen-hd.js: --esrgan (realesrgan-ncnn-vulkan, x4plus-anime / animevideov3-x2), --only id1,id2, tach alpha premult`n" +
+                       "tools/gen-hd.js: --waifu2x (waifu2x-ncnn-vulkan, models-cunet, noise 1, scale 8 upscale / 2 native), --only id1,id2, tach alpha premult`n" +
                        "stash-config.yaml: 14 scripts, 30 mitm hosts, Locket rules before googleapis`n" +
                        "tools/templates/locket-filter.js.tpl + tools/vendor/*: template + codec nhung`n" +
                        "tools: check-config, test-scripts, gen-rc, gen-filter, gen-hd, gen-geo, policy, deploy, push`n" +

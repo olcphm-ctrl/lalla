@@ -2,7 +2,7 @@
 // Usage: node tools/gen-rc.js
 //   Sources: src/entries.static.json, src/entries.extra.json, src/captions.json,
 //            src/catalog.json, src/geo.json, src/filter-policy.json (via tools/policy.js)
-//   Output : ../locket-rc.js (Firebase Remote Config response patch v9.0)
+//   Output : ../locket-rc.js (Firebase Remote Config response patch v10.0)
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -47,7 +47,7 @@ for (const k of ['standard', 'poll', 'color_palette', 'review', 'music', 'locati
 
 // ---------------------------------------------------------- catalog -> RC cfg
 const ASSET_BASE = 'https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/assets/filters/';
-// v9: picker thumbnails + live overlay use the 1024px HD frames (assets/filters/hd/<name>.png)
+// v10: picker thumbnails + live overlay use the 1024px HD frames (assets/filters/hd/<name>.png)
 // so the in-app preview is as sharp as the composited output.
 const HD_DIR = path.join(ROOT, 'assets', 'filters', 'hd');
 const HD_SET = new Set(fs.existsSync(HD_DIR) ? fs.readdirSync(HD_DIR).filter(f => /\.png$/i.test(f)) : []);
@@ -200,14 +200,15 @@ const J = JSON.stringify;
 
 const parts = [];
 parts.push(`/**
- * locket-rc.js  v9.0
+ * locket-rc.js  v10.0
  * Locket — Firebase Remote Config response patch (auto-heal + full filter catalog)
  *
  * Built by tools/gen-rc.js from src/*.json (85 static + 163 extras +
  * ${overlayItems.reduce((n, s) => n + s.items.length, 0)} overlay captions / ${overlayItems.length} sections + ${overlayStatus.length} status captions
  * + ${filters.length} filters / ${groups.length} groups / ${pickerIds.length} picker ids in camera_filter_config).
  *
- * v9.0:
+ * v10.0:
+ *  - frames HD 1024px rebuild bang waifu2x-ncnn-vulkan cunet (noise 1, x8) — net goc, khong ve lai
  *  - picker/preview/overlay filter dung anh HD 1024px (assets/filters/hd/<name>.png)
  *    thay cho thumbnail 160px / live 256px cu
  *  - bo 4 nhom filter (Photobooth Idol, Bia Tap Chi & Check-in, Mau Pro LUT, Filter Mau & Retro)
