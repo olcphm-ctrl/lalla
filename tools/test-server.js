@@ -136,6 +136,7 @@ async function main() {
     let idxJson = null;
     try { idxJson = JSON.parse(idx.body.toString('utf8')); } catch (e) { /* ignore */ }
     check('index JSON', idx.status === 200 && idxJson && idxJson.ok === true && idxJson.filters > 0, idxJson ? 'filters=' + idxJson.filters + ' hd=' + idxJson.hdFrames : 'bad json');
+    check('index v6.2 + /r route listed', idxJson && idxJson.version === '6.2.0' && Array.isArray(idxJson.routes) && idxJson.routes.includes('/r/<id>.jpg'), idxJson ? idxJson.version + ' ' + (idxJson.routes || []).join(',') : '');
 
     const asset = await get(port, '/assets/filters/' + encodeURIComponent(firstFile));
     check('asset 200 png', asset.status === 200 && asset.headers['content-type'] === 'image/png' && asset.body.slice(1, 4).toString() === 'PNG',
@@ -199,6 +200,67 @@ async function main() {
       }
       check('burn single HD webp frame 1600 jpeg', r.status === 200 && j && j.frame === 'burned' && meta && meta.width === 1600 && meta.height === 1600,
         webpSingle[0] + ' ' + (meta ? meta.width + 'x' + meta.height : 'no image'));
+    }
+
+    // ---- hosted output mode: public Host -> https /r/<id>.jpg (no data URL in JSON)
+    {
+      const body = JSON.stringify({ imageUrl: fix.base + '/p?n=1', filterId: singleId });
+      const s = sign(body);
+      const hdr = {
+        'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body),
+        'Host': 'lalla.example.com', 'X-Forwarded-Proto': 'https',
+        'X-Lalla-Filter-Ts': s.ts, 'X-Lalla-Filter-Sig': s.sig,
+      };
+      const r = await new Promise((resolve, reject) => {
+        const req = http.request({ host: '127.0.0.1', port, path: '/generateFilteredImage', method: 'POST', headers: hdr }, res => {
+          const c = [];
+          res.on('data', d => c.push(d));
+          res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(c).toString('utf8') }));
+        });
+        req.on('error', reject); req.end(body);
+      });
+      let j = null;
+      try { j = JSON.parse(r.body); } catch (e) { j = null; }
+      const u = j && j.result && j.result.outputUrl;
+      const urlRe = /^https:\/\/lalla\.example\.com\/r\/[a-f0-9]{32}\.jpg$/;
+      check('hosted: public host -> https /r/<id>.jpg URL on all fields', r.status === 200 && j && j.ok === true && j.frame === 'burned' &&
+        urlRe.test(u || '') && j.result.output_url === u && j.result.data.output_url === u && j.result.data.outputUrl === u &&
+        j.data.output_url === u && j.data.outputUrl === u && (r.body.match(dataCopyRe) || []).length === 0,
+        u || ('none ' + r.body.slice(0, 160)));
+      if (urlRe.test(u || '')) {
+        const p = u.replace('https://lalla.example.com', '');
+        const img = await get(port, p);
+        let meta = null;
+        if (img.status === 200) meta = await sharp(img.body).metadata();
+        check('hosted: GET /r/<id>.jpg 200 jpeg 1600x1600', img.status === 200 && img.headers['content-type'] === 'image/jpeg' &&
+          img.headers['cache-control'] === 'private, no-store' && meta && meta.format === 'jpeg' && meta.width === 1600 && meta.height === 1600,
+          img.status + ' ' + img.body.length + 'b ' + (meta ? meta.width + 'x' + meta.height : ''));
+      } else {
+        check('hosted: GET /r/<id>.jpg 200 jpeg 1600x1600', false, 'no hosted URL');
+      }
+      const unknown = await get(port, '/r/' + '0'.repeat(32) + '.jpg');
+      check('hosted: unknown result id 404', unknown.status === 404, String(unknown.status));
+      const malformed = await get(port, '/r/not-hex.jpg');
+      check('hosted: malformed result id 404', malformed.status === 404, String(malformed.status));
+      // LALLA_URL_MODE=data forces inline even on a public host
+      {
+        const prev = process.env.LALLA_URL_MODE;
+        process.env.LALLA_URL_MODE = 'data';
+        const rd = await new Promise((resolve, reject) => {
+          const req = http.request({ host: '127.0.0.1', port, path: '/generateFilteredImage', method: 'POST', headers: hdr }, res => {
+            const c = [];
+            res.on('data', d => c.push(d));
+            res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(c).toString('utf8') }));
+          });
+          req.on('error', reject); req.end(body);
+        });
+        if (prev === undefined) delete process.env.LALLA_URL_MODE; else process.env.LALLA_URL_MODE = prev;
+        let jd = null;
+        try { jd = JSON.parse(rd.body); } catch (e) { jd = null; }
+        check('hosted: LALLA_URL_MODE=data forces inline dataURL', rd.status === 200 && jd && typeof jd.result.outputUrl === 'string' &&
+          jd.result.outputUrl.indexOf('data:image/jpeg;base64,') === 0 && (rd.body.match(dataCopyRe) || []).length === 3,
+          jd ? String(jd.result.outputUrl).slice(0, 32) : 'no json');
+      }
     }
 
     // ---- strip (sequential captures, RAM session; no lalla_photos in body)
@@ -398,6 +460,47 @@ async function main() {
       check('handler(Vercel): parsed req.body verifies sig + stateless strip', captured.status === 200 && j && j.ok === true &&
         j.frame === 'strip' && j.stateless === true && j.complete === true && j.photos === 4,
         captured.status + ' ' + (j ? 'frame=' + j.frame + ' photos=' + j.photos + '/' + j.slots : 'no json'));
+
+      // public host through the Vercel-style handler: POST -> https /r/ URL, GET -> jpeg bytes
+      const obj2 = { imageUrl: fix.base + '/p?n=1', filterId: singleId };
+      const canon2 = JSON.stringify(obj2);
+      const s2 = sign(canon2);
+      const req2 = {
+        method: 'POST', url: '/generateFilteredImage',
+        headers: { 'content-type': 'application/json', 'host': 'lalla-abc.vercel.app', 'x-forwarded-proto': 'https',
+          'x-lalla-filter-ts': s2.ts, 'x-lalla-filter-sig': s2.sig },
+        body: obj2,
+      };
+      const cap2 = await new Promise((resolve, reject) => {
+        const headers = {};
+        const res = {
+          statusCode: 0,
+          writeHead(status, hdrs) { this.statusCode = status; Object.assign(headers, hdrs || {}); return this; },
+          end(buf) { resolve({ status: this.statusCode, headers, body: Buffer.isBuffer(buf) ? buf.toString('utf8') : String(buf) }); },
+        };
+        handle(req2, res).catch(reject);
+      });
+      let j2 = null;
+      try { j2 = JSON.parse(cap2.body); } catch (e) { j2 = null; }
+      const u2 = j2 && j2.result && j2.result.outputUrl;
+      const getPath = typeof u2 === 'string' ? u2.replace(/^https:\/\/lalla-abc\.vercel\.app/, '') : '';
+      let getCap = null;
+      if (getPath) {
+        getCap = await new Promise((resolve, reject) => {
+          const headers = {};
+          const res = {
+            statusCode: 0,
+            writeHead(status, hdrs) { this.statusCode = status; Object.assign(headers, hdrs || {}); return this; },
+            end(buf) { resolve({ status: this.statusCode, headers, body: Buffer.isBuffer(buf) ? buf : Buffer.from(buf) }); },
+          };
+          handle({ method: 'GET', url: getPath, headers: { 'host': 'lalla-abc.vercel.app' } }, res).catch(reject);
+        });
+      }
+      const getCt = getCap ? (getCap.headers['content-type'] || getCap.headers['Content-Type'] || '') : '';
+      check('handler(Vercel): public host POST -> /r/ URL, GET streams jpeg', cap2.status === 200 && j2 && j2.ok === true &&
+        /^https:\/\/lalla-abc\.vercel\.app\/r\/[a-f0-9]{32}\.jpg$/.test(u2 || '') && getCap && getCap.status === 200 &&
+        getCt === 'image/jpeg' && getCap.body[0] === 0xFF && getCap.body[1] === 0xD8,
+        (u2 || 'no url') + ' get=' + (getCap ? getCap.status + ' ' + getCt + ' ' + getCap.body.length + 'b' : 'none'));
     }
 
     // ---- unknown filter -> mock

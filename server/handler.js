@@ -7,6 +7,7 @@
 //   GET  /health                     -> "ok"
 //   GET  /                           -> service info (JSON)
 //   GET  /assets/filters/<file>      -> frame png/webp served from ../assets/filters
+//   GET  /r/<id>.jpg                 -> composed JPEG kept in RAM 15 min (public-host mode)
 //   POST /generateFilteredImage      -> signed; burn one frame or compose a
 //                                       photobooth strip, returns Locket-shaped JSON
 //   POST /applyFilter                -> alias of /generateFilteredImage
@@ -254,6 +255,80 @@ async function framePng(entry, size) {
   frameCache.set(key, buf);
   while (frameCache.size > 32) frameCache.delete(frameCache.keys().next().value);
   return buf;
+}
+
+// ------------------------------------------------------------ result store
+// Hosted output mode: when a POST arrives through a public host (Cloudflare
+// tunnel, Vercel, VPS domain) the Locket JSON carries
+// https://<host>/r/<id>.jpg instead of a data: URL — the app expects an HTTPS
+// URL it can fetch. The JPEG lives in RAM for 15 minutes (cap 80). Private
+// hosts (LAN IP, localhost) keep the inline data: URL.
+const RESULT_TTL_MS = 15 * 60 * 1000;
+const RESULT_MAX = 80;
+const resultStore = new Map(); // id -> { buf, created }
+function storeResultJpeg(buf) {
+  const now = Date.now();
+  for (const [k, v] of resultStore) {
+    if (now - v.created > RESULT_TTL_MS) resultStore.delete(k);
+  }
+  while (resultStore.size >= RESULT_MAX) resultStore.delete(resultStore.keys().next().value);
+  const id = crypto.randomBytes(16).toString('hex');
+  resultStore.set(id, { buf, created: now });
+  return id;
+}
+function isPrivateHostHeader(hostHeader) {
+  const host = String(hostHeader || '').trim().toLowerCase();
+  if (!host) return true;
+  let h = host;
+  if (h.startsWith('[')) {
+    const end = h.indexOf(']');
+    h = end === -1 ? h.slice(1) : h.slice(1, end);
+  } else {
+    h = h.split(':')[0];
+  }
+  if (!h) return true;
+  if (h === 'localhost' || h === '::1' || h === '0:0:0:0:0:0:0:1') return true;
+  if (/\.(localhost|local|lan|internal|home|arpa)$/.test(h)) return true;
+  if (/^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h)) return true;
+  if (/^172\.(1[6-9]|2\d|3[01])\./.test(h)) return true;
+  return false;
+}
+function requestBase(req) {
+  const headers = (req && req.headers) || {};
+  let host = headerValue(headers, 'x-forwarded-host').split(',')[0].trim();
+  if (!host) host = headerValue(headers, 'host').trim();
+  if (!host || isPrivateHostHeader(host)) return '';
+  let proto = headerValue(headers, 'x-forwarded-proto').split(',')[0].trim().toLowerCase();
+  if (proto !== 'https' && proto !== 'http') {
+    if (req && req.socket && req.socket.encrypted) proto = 'https';
+    else {
+      const bareHost = host.startsWith('[') ? host.slice(1, host.indexOf(']')) : host.split(':')[0];
+      const ipLiteral = /^\d+\.\d+\.\d+\.\d+$/.test(bareHost) || bareHost.indexOf(':') !== -1;
+      proto = ipLiteral ? 'http' : 'https';
+    }
+  }
+  return proto + '://' + host;
+}
+// Swap a composed data: URL for a hosted /r/<id>.jpg URL on every field the
+// app (or community scripts) may read.
+function hostedResult(out, base) {
+  if (!base || !out || !out.result) return out;
+  const first = out.result.outputUrl || (out.result.data && out.result.data.output_url);
+  if (typeof first !== 'string' || first.indexOf('data:image/') !== 0) return out;
+  const comma = first.indexOf(',');
+  if (comma === -1 || first.slice(0, comma).indexOf('base64') === -1) return out;
+  let buf;
+  try { buf = Buffer.from(first.slice(comma + 1), 'base64'); } catch (e) { return out; }
+  if (!buf.length) return out;
+  const id = storeResultJpeg(buf);
+  const hosted = base + '/r/' + id + '.jpg';
+  const fields = { output: hosted, outputUrl: hosted, output_url: hosted, url: hosted, imageUrl: hosted, image_url: hosted, status: 200 };
+  out.result = Object.assign({}, out.result, fields, { data: Object.assign({}, out.result.data || {}, fields) });
+  out.data = Object.assign({}, out.data || {}, fields);
+  out.output = hosted;
+  out.outputUrl = hosted;
+  out.output_url = hosted;
+  return out;
 }
 
 // ------------------------------------------------------------- locket JSON
@@ -523,22 +598,27 @@ async function handleFilterPost(req, res) {
   try {
     const auth = headerValue(req.headers, 'authorization');
     const out = await handleFilter(ex.photoURL, ex.filterID, ex.uidHint, auth, ex.lallaPhotos);
+    // Public host (tunnel / Vercel / domain) -> hosted https URL; LAN/localhost
+    // -> inline data URL. LALLA_URL_MODE=data forces inline even on public hosts.
+    const base = process.env.LALLA_URL_MODE === 'data' ? '' : requestBase(req);
+    hostedResult(out, base);
     // Vercel caps function responses at 4.5 MB. A 3-copy body with a 1 MB
     // JPEG sits at ~3.9 MB; if a very busy frame pushes it over the soft
     // limit, drop the redundant data.output_url copy (the app reads
     // result.data.output_url) instead of losing the image.
     const limit = Number(process.env.LALLA_RESPONSE_LIMIT) || 4300000;
     let payload = JSON.stringify(out);
-    let copies = 3;
+    let copies = (payload.match(/data:image\/jpeg;base64,/g) || []).length;
     if (payload.length > limit && out.data && out.data.output_url !== undefined) {
       delete out.data.output_url;
       payload = JSON.stringify(out);
-      copies = 2;
+      copies = (payload.match(/data:image\/jpeg;base64,/g) || []).length;
     }
     send(res, 200, JSON_CT, payload, { 'Cache-Control': 'no-store' });
     console.log('[' + new Date().toISOString() + '] filter id=' + ex.filterID + ' frame=' + out.frame +
       (out.slots ? ' photos=' + out.photos + '/' + out.slots + (out.complete ? ' complete' : '') : '') +
       (out.stateless ? ' stateless' : '') +
+      (base ? ' hosted=' + base : '') +
       ' bytes=' + payload.length + ' copies=' + copies + ' ms=' + (Date.now() - t0));
   } catch (e) {
     console.error('[' + new Date().toISOString() + '] filter id=' + ex.filterID + ' ERROR ' + (e && e.message));
@@ -565,6 +645,24 @@ function serveAsset(req, res, pathname) {
   });
 }
 
+function serveResult(req, res, pathname) {
+  const m = /^\/r\/([a-f0-9]{32})\.jpg$/.exec(pathname);
+  if (!m) return send(res, 404, 'text/plain', 'not found');
+  const rec = resultStore.get(m[1]);
+  if (!rec || Date.now() - rec.created > RESULT_TTL_MS) {
+    if (rec) resultStore.delete(m[1]);
+    return send(res, 404, 'text/plain', 'not found');
+  }
+  res.writeHead(200, {
+    'Content-Type': 'image/jpeg',
+    'Content-Length': rec.buf.length,
+    'Cache-Control': 'private, no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'Access-Control-Allow-Origin': '*',
+  });
+  res.end(rec.buf);
+}
+
 // Universal entry: node http server (server/server.js) and Vercel (api/index.js).
 async function handle(req, res) {
   let url;
@@ -575,15 +673,16 @@ async function handle(req, res) {
   if (req.method === 'GET' && pathname === '/health') return send(res, 200, 'text/plain', 'ok');
   if (req.method === 'GET' && pathname === '/') {
     return sendJson(res, 200, {
-      ok: true, service: 'lalla-filter-server', version: '6.1.0',
+      ok: true, service: 'lalla-filter-server', version: '6.2.0',
       filters: FILTERS.size,
       multiSlot: FILTERS.size ? [...FILTERS.values()].filter(f => f.slots > 1).length : 0,
       hdFrames: HD_FRAMES,
       burnSize: BURN_SIZE,
-      routes: ['/health', '/assets/filters/<file>', 'POST /generateFilteredImage', 'POST /applyFilter'],
+      routes: ['/health', '/assets/filters/<file>', '/r/<id>.jpg', 'POST /generateFilteredImage', 'POST /applyFilter'],
     });
   }
   if (req.method === 'GET' && pathname.startsWith('/assets/filters/')) return serveAsset(req, res, pathname);
+  if (req.method === 'GET' && pathname.startsWith('/r/')) return serveResult(req, res, pathname);
   if (req.method === 'POST' && (pathname === '/generateFilteredImage' || pathname === '/applyFilter')) {
     return handleFilterPost(req, res);
   }

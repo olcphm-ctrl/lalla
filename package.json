@@ -1,6 +1,6 @@
 {
   "name": "lalla",
-  "version": "6.1.0",
+  "version": "6.2.0",
   "private": true,
   "description": "lalla Stash bundle + always-on Locket filter compositor (Vercel / Docker / LAN)",
   "main": "api/index.js",

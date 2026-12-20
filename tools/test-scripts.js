@@ -1,4 +1,4 @@
-// test-scripts.js — chạy toàn bộ script trong VM giả lập Stash, kiểm tra payload v6.1
+// test-scripts.js — chạy toàn bộ script trong VM giả lập Stash, kiểm tra payload v6.2
 // (HMAC-free FNV signature, HD webp URLs, strip session trong $persistentStore)
 // Usage: node tools/test-scripts.js
 'use strict';
@@ -394,13 +394,83 @@ function storeObj(store) {
   });
   check('filter req: missing photoURL passes through', rNoPhoto && Object.keys(rNoPhoto).length === 0 && !called);
 
-  // URL-rewrite engine fallback (no $httpClient): original body untouched, signed as-is
-  const rRewrite = run(src, {
+  // no $httpClient (URL-rewrite engine): fail fast with a mock, never rewrite to the LAN base
+  const rNoHttp = run(src, {
     $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: { Host: 'api.locketcamera.com', 'Content-Length': '10', 'User-Agent': 'Locket/3938' }, body: reqBody }
   });
-  const rwTs = rRewrite && rRewrite.headers && rRewrite.headers['X-Lalla-Filter-Ts'];
-  check('filter req: no-$httpClient fallback rewrites URL', rRewrite && rRewrite.url === target && rRewrite.headers && rRewrite.headers['X-Lalla-Filter-Sig'] && rRewrite.headers['Host'] === undefined && rRewrite.headers['Content-Length'] === undefined);
-  check('filter req: rewrite fallback signs original body (no lalla_photos)', rRewrite && rRewrite.headers['X-Lalla-Filter-Sig'] === expectedSig(rwTs, Buffer.byteLength(reqBody, 'utf8')));
+  let noHttpJson = null;
+  try { noHttpJson = JSON.parse(rNoHttp.response.body); } catch (e) { /* ignore */ }
+  check('filter req: no-$httpClient -> immediate mock 200 (original photo)', rNoHttp && rNoHttp.response && rNoHttp.response.status === 200 && noHttpJson && noHttpJson.ok === true && noHttpJson.frame === 'mock' && noHttpJson.result.outputUrl === photoURL && noHttpJson.result.data.output_url === photoURL);
+
+  // body as Uint8Array (binary-mode engines hand $request.body as bytes)
+  {
+    const bytesBody = JSON.stringify({ data: { image_url: singleURL, filter_id: 'lens_korean_soft_glow' } });
+    let capB = null;
+    const rBytes = run(src, {
+      $httpClient: { post: (opts, cb) => { capB = opts; cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'burned', result: { outputUrl: 'https://cdn.example/x.jpg', status: 200 } })); } },
+      $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: new Uint8Array(Buffer.from(bytesBody, 'utf8')) }
+    });
+    check('filter req: Uint8Array body decoded + signed + forwarded', capB && capB.body === bytesBody && capB.headers['X-Lalla-Filter-Sig'] === expectedSig(capB.headers['X-Lalla-Filter-Ts'], Buffer.byteLength(bytesBody, 'utf8')) && rBytes && JSON.parse(rBytes.response.body).frame === 'burned');
+  }
+
+  // circuit breaker: failure trips, open breaker skips POST, expiry retries + clears
+  // (single-base copy so the fallback list baked in locket-filter.js does not mask the breaker)
+  {
+    const cfgM0 = src.match(/var CFG = (\{[^}]*\});/);
+    const liveCfg0 = JSON.parse(cfgM0[1]);
+    const singleSrc = src.replace(cfgM0[0], 'var CFG = ' + JSON.stringify(Object.assign({}, liveCfg0, { base: bakedBase, bases: [bakedBase] })) + ';');
+    const store = makeStore();
+    const reqThis = { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: JSON.stringify({ imageUrl: photoURL, filterId: 'pb_cosmic_besties', uid: 'user_abc123' }) };
+    let posts = 0;
+    const rFail = run(singleSrc, {
+      $persistentStore: store,
+      $httpClient: { post: (opts, cb) => { posts++; cb(new Error('timeout'), null, null); } },
+      $request: reqThis
+    });
+    let br = {};
+    try { br = JSON.parse(store.data['lalla_base_down_v1'] || '{}'); } catch (e) { br = {}; }
+    check('filter breaker: failure trips breaker for base + mock', posts === 1 && typeof br[bakedBase] === 'number' && br[bakedBase] > Date.now() && JSON.parse(rFail.response.body).frame === 'mock', 'posts=' + posts);
+    const rSkip = run(singleSrc, {
+      $persistentStore: store,
+      $httpClient: { post: (opts, cb) => { posts++; cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'burned', result: { outputUrl: photoURL, status: 200 } })); } },
+      $request: reqThis
+    });
+    check('filter breaker: open -> mock without POST', posts === 1 && JSON.parse(rSkip.response.body).frame === 'mock', 'posts=' + posts);
+    store.data['lalla_base_down_v1'] = JSON.stringify({ [bakedBase]: Date.now() - 1 });
+    const rRecover = run(singleSrc, {
+      $persistentStore: store,
+      $httpClient: { post: (opts, cb) => { posts++; cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'burned', result: { outputUrl: photoURL, status: 200 } })); } },
+      $request: reqThis
+    });
+    check('filter breaker: expired -> retries, success clears key', posts === 2 && JSON.parse(rRecover.response.body).frame === 'burned' && !store.data['lalla_base_down_v1'], 'posts=' + posts);
+  }
+
+  // multi-base fallback: dead base trips its own breaker, next base serves
+  {
+    const cfgMatch = src.match(/var CFG = (\{[^}]*\});/);
+    const liveCfg = JSON.parse(cfgMatch[1]);
+    const deadBase = 'http://127.0.0.1:1';
+    const multiSrc = src.replace(cfgMatch[0], 'var CFG = ' + JSON.stringify(Object.assign({}, liveCfg, { base: deadBase, bases: [deadBase, bakedBase] })) + ';');
+    const store = makeStore();
+    const tried = [];
+    const rMulti = run(multiSrc, {
+      $persistentStore: store,
+      $httpClient: {
+        post: (opts, cb) => {
+          tried.push(opts.url);
+          if (opts.url.indexOf(deadBase) === 0) cb(new Error('ECONNREFUSED'), null, null);
+          else cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'burned', result: { outputUrl: photoURL, status: 200 } }));
+        }
+      },
+      $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: JSON.stringify({ data: { image_url: photoURL, filter_id: 'lens_korean_soft_glow' } }) }
+    });
+    let br2 = {};
+    try { br2 = JSON.parse(store.data['lalla_base_down_v1'] || '{}'); } catch (e) { br2 = {}; }
+    check('filter multi-base: dead base -> fallback base serves, breaker remembers dead only',
+      tried.length === 2 && tried[0] === deadBase + '/generateFilteredImage' && tried[1] === target &&
+      JSON.parse(rMulti.response.body).frame === 'burned' && typeof br2[deadBase] === 'number' && br2[bakedBase] === undefined,
+      tried.join(' -> '));
+  }
 
   // ---- persistent strip session: 4 captures via $persistentStore (stateless host)
   {
@@ -500,6 +570,24 @@ function storeObj(store) {
   check('filter resp: empty body synthesized 200 gold', rResp3.status === 200 && oResp3.ok === true && oResp3.result.status === 200 && oResp3.result.is_gold === true && oResp3.result.unlocked === true);
   const rResp4 = respRun('not-json', 200);
   check('filter resp: invalid JSON synthesized 200', rResp4.status === 200 && JSON.parse(rResp4.body).result.status === 200);
+
+  // upstream error / missing output URL -> fill the original photo URL from $request
+  const rRespFill = run(src, {
+    $request: { url: 'https://api.locketcamera.com/generateFilteredImage', body: JSON.stringify({ data: { image_url: photoURL, filter_id: 'pb_cosmic_besties' } }) },
+    $response: { status: 500, body: JSON.stringify({ error: { message: 'boom' }, result: { status: 500, is_gold: false } }) }
+  });
+  const oRespFill = JSON.parse(rRespFill.body);
+  check('filter resp: missing outputUrl -> fills from $request photo', rRespFill.status === 200 && oRespFill.result.outputUrl === photoURL && oRespFill.result.output_url === photoURL &&
+    oRespFill.result.data.output_url === photoURL && oRespFill.result.data.outputUrl === photoURL && oRespFill.data.output_url === photoURL &&
+    oRespFill.result.is_gold === true && oRespFill.result.status === 200, 'url=' + (oRespFill.result.outputUrl || 'none'));
+
+  // body as Uint8Array (binary-mode response)
+  const rRespBytes = run(src, {
+    $request: { url: 'https://api.locketcamera.com/generateFilteredImage', body: '' },
+    $response: { status: 200, body: new Uint8Array(Buffer.from(JSON.stringify({ result: { data: { output_url: 'https://cdn.example/out.jpg' } } }), 'utf8')) }
+  });
+  const oRespBytes = JSON.parse(rRespBytes.body);
+  check('filter resp: Uint8Array body parsed, https output kept', rRespBytes.status === 200 && oRespBytes.result.data.output_url === 'https://cdn.example/out.jpg' && oRespBytes.result.status === 200);
 }
 
 console.log('\n' + (fail === 0 ? 'ALL PASSED' : fail + ' FAILED') + ' (' + pass + ' checks)');

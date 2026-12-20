@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Publish the lalla v6.1 Stash bundle to GitHub (olcphm-ctrl/lalla).
+    Publish the lalla v6.2 Stash bundle to GitHub (olcphm-ctrl/lalla).
 
 .DESCRIPTION
     Clones the repo into a throwaway directory, copies every local artifact
@@ -200,14 +200,12 @@ try {
                 Write-Host ("  assets/filters/*: {0} files ({1} png + {2} webp)" -f @($stagedPaths | Where-Object { $_ -match '^assets/filters/' }).Count, $pngFiles.Count, $webpFiles.Count)
             }
             else {
-                $msg = "locket v6.1: HD frames 211 webp + photobooth always-on (Vercel/Docker)`n`n" +
-                       "assets/filters: 211 HD webp (hd-20261220-v1, 1080-1920px) + 366 png = 577 frames`n" +
-                       "src: catalog webp URLs + geo reading order (224 multi, 6 manual, 2 order-exempt)`n" +
-                       "server: handler.js shared core (stateless lalla_photos strip, compact locketJSON, webp frames); server.js thin LAN wrapper`n" +
-                       "api/index.js + vercel.json + Dockerfile + package.json: always-on hosting`n" +
-                       "locket-filter.js: MULTI 224, persistentStore strip session, canonical body signed after lalla_photos append`n" +
-                       "locket-rc.js: 520 filters, HD webp URLs baked`n" +
-                       "tools: check-config, test-scripts, test-server, gen-rc, gen-filter, gen-geo, deploy"
+                $msg = "locket v6.2: hosted https output_url (/r/<id>.jpg) + 3s timeout + base breaker`n`n" +
+                       "server: handler.js hostedResult + result store RAM 15min + GET /r/<id>.jpg (public host only; LAN keeps data URL), LALLA_URL_MODE=data escape hatch`n" +
+                       "locket-filter.js: multi-base fallback (tunnel + LAN), 3s timeout/base, per-base circuit breaker lalla_base_down_v1 120s, response fills output_url fields from request, mock on no-httpClient/all-bases-down`n" +
+                       "tools: gen-filter.js repeatable --base, test-scripts 117 checks, test-server 47 checks (hosted mode, /r/, Vercel handler)`n" +
+                       "README: v6.2 tunnel/hosted mode docs + Couldn't apply filter troubleshooting`n" +
+                       "assets/filters: 211 HD webp + 366 png = 577 frames; 520 filters / 224 multi-slot"
                 $log = Git-Run (@('-c', 'user.name=loc', '-c', 'user.email=loc@users.noreply.github.com') +
                                 @('commit', '-m', $msg))
                 if ($script:gitCode -ne 0) { throw ("git commit failed:`n" + ($log -join "`n")) }

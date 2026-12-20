@@ -2,7 +2,9 @@
 
 Stash bundle: YouTube / Spotify / SoundCloud + Locket Gold vĩnh viễn + photobooth compositor.
 Một remote config, 14 script-provider, 30 host MITM, 520 filter / 224 khung nhiều ô hiệu lực,
-211 frame HD WebP (token `hd-20261220-v1`), compositor chạy được cả LAN lẫn cloud always-on (Vercel / Docker / HF Spaces).
+211 frame HD WebP (token `hd-20261220-v1`), compositor v6.2 chạy được cả LAN lẫn cloud always-on (Vercel / Docker / HF Spaces).
+Khi request đi qua host public (tunnel / Vercel / domain), response trả `output_url` dạng `https://<host>/r/<id>.jpg`
+(ảnh giữ RAM 15 phút) — đúng dạng app Locket cần để không báo "Couldn't apply filter".
 
 ## File
 
@@ -14,10 +16,10 @@ Một remote config, 14 script-provider, 30 host MITM, 520 filter / 224 khung nh
 | `locket-sub.js` | response: RevenueCat subscriber → Gold vĩnh viễn — 5 product, 6 entitlement, `non_subscriptions`; `expires_date` `9999-01-09T10:10:14Z`; self-heal body rỗng / 304 / JSON lỗi |
 | `locket-rc.js` | response (file sinh, ~861 KB): Firebase Remote Config → `state=UPDATE`, `templateVersion` mới, `feature_gates` + `feature_gates_override` + `upsell_features`, B1S entries, `camera_filter_config` + `celebrity_filter_config` (520 filter, 20 group, 520 picker, URL ảnh: 211 WebP HD + 309 PNG), overlay 24 section / 362 item + 92 status + 20 dynamic, legacy `parameters`; top-level `vip`/`is_gold`/`enable_gold` |
 | `locket-api.js` | response: Locket API → `changeProfileInfo` mock 200 badge Gold; feed endpoint giữ nguyên status lỗi; non-feed 400/402/403 → 200 sạch `error`/`errors` + `success:true`; walk JSON ép false/true flags, thay URL mờ bằng URL gốc, object có `uid` nhận badge Gold |
-| `locket-filter.js` | request + response (file sinh, v6.1): route `generateFilteredImage`/`applyFilter` (id thuộc catalog 520, prefix `khung_`, `frame_`, `pb_`, `cmt_`, `b1s_locketvip_`, `b1spotobot_`, `sticker_`, keyword `photobooth`, `4cut`) → POST compositor ký FNV-1a. Khung nhiều ô (224 id trong `MULTI`): chèn `lalla_photos` (URL các ảnh đã chụp trong phiên, ≤ slots) vào body **trước khi ký**, phiên lưu trong `$persistentStore` (key `lalla_strip_v2`, TTL 180s, tối đa 12 phiên, chỉ commit khi server trả `ok:true && frame:'strip'`, xong đủ slot thì xoá). Khung 1 ô: body giữ nguyên byte-for-byte. Lỗi / non-200 / non-JSON → mock 200 (`outputUrl` = ảnh gốc); response xoá `error`/`errors`, ép status 200 + `is_gold`/`unlocked` |
+| `locket-filter.js` | request + response (file sinh, v6.2): route `generateFilteredImage`/`applyFilter` (id thuộc catalog 520, prefix `khung_`, `frame_`, `pb_`, `cmt_`, `b1s_locketvip_`, `b1spotobot_`, `sticker_`, keyword `photobooth`, `4cut`) → POST compositor ký FNV-1a. `CFG.bases` thử lần lượt (`--base` lặp lại khi sinh): timeout **3s/base**, base chết bị **circuit breaker** `lalla_base_down_v1` trong `$persistentStore` (120s) → lần sau mock ngay, không để app treo chờ. Khung nhiều ô (224 id trong `MULTI`): chèn `lalla_photos` (URL các ảnh đã chụp trong phiên, ≤ slots) vào body **trước khi ký**, phiên lưu trong `$persistentStore` (key `lalla_strip_v2`, TTL 180s, tối đa 12 phiên, chỉ commit khi server trả `ok:true && frame:'strip'`, xong đủ slot thì xoá). Khung 1 ô: body giữ nguyên byte-for-byte. Lỗi / non-200 / non-JSON / hết base / không có `$httpClient` → mock 200 (`outputUrl` = ảnh gốc, https); response xoá `error`/`errors`, ép status 200 + `is_gold`/`unlocked`, thiếu `outputUrl` thì bù ảnh gốc từ `$request` vào mọi field (`result.outputUrl`, `result.output_url`, `result.data.output_url`, `data.*`) |
 | `src/` | nguồn sinh script: `catalog.json` (520 filter, 20 group, 520 picker), `geo.json` (rect 224 khung nhiều ô, `orderExempt` 2), `captions.json`, `entries.static.json`, `entries.extra.json` |
 | `assets/filters/` | 577 file = **366 PNG + 211 WebP HD** (520 catalog + 57 live); manifest HD: `assets/hd-manifest.json` |
-| `server/` | compositor Node + sharp: `handler.js` (core dùng chung), `server.js` (wrapper LAN), `geo.js`, `config.json`, `package.json`, `package-lock.json` |
+| `server/` | compositor Node + sharp: `handler.js` (core v6.2 dùng chung — thêm result store RAM 15 phút cho `/r/<id>.jpg` khi host public), `server.js` (wrapper LAN), `geo.js`, `config.json`, `package.json`, `package-lock.json` |
 | `api/index.js` | entry Vercel — export đúng `server/handler.js` `handle` |
 | `package.json`, `vercel.json`, `Dockerfile`, `.dockerignore`, `.vercelignore` | deploy always-on: Vercel (rewrite mọi path → `/api/index.js`, `maxDuration: 30`, `includeFiles: assets/filters/**`) hoặc Docker/HF Spaces (PORT 7860) |
 | `tools/` | `apply-hd.js` + `hd-map.json` (thay frame 160px bằng bản HD), `gen-geo.js`, `gen-rc.js`, `gen-filter.js`, `check-config.js`, `test-scripts.js`, `test-server.js`, `deploy.ps1`, `push.ps1` |
@@ -72,12 +74,16 @@ node tools/test-scripts.js              # rồi commit + push locket-filter.js
 
 - `vercel.json`: rewrite `/(.*)` → `/api/index.js`, function `maxDuration: 30`, `includeFiles: assets/filters/**`
   (ảnh khung HD nằm chung bundle, handler serve `/assets/filters/<file>`).
-- Hobby: response tối đa **4.5 MB**. `locketJSON` compact chỉ chứa dataURL 3 lần
-  (`result.outputUrl`, `result.data.output_url` — app đọc field này — và `data.output_url`);
+- Vercel là host public → response dùng `output_url = https://<domain>/r/<id>.jpg` (ảnh giữ RAM 15 phút, tối đa 80 entry).
+  Request `/r/` đi ngay sau POST nên thường trúng instance còn ấm (trong cùng region/edge); nếu gặp instance lạnh thì `/r/` trả 404
+  và app báo lỗi filter — khi đó đặt biến môi trường `LALLA_URL_MODE=data` trên Vercel để quay lại nhúng thẳng `data:image/jpeg;base64,...`
+  trong JSON (không cần `/r/`, đổi lại là response nặng như cũ, giới hạn 4.5 MB vẫn áp dụng).
+- Hobby: response tối đa **4.5 MB** (chỉ còn áp dụng khi `LALLA_URL_MODE=data`; chế độ hosted JSON nhẹ ~1 KB).
+  `locketJSON` compact chứa dataURL 3 lần (`result.outputUrl`, `result.data.output_url` — app đọc field này — và `data.output_url`);
   ảnh 4 ô thật 1600×1600 q95 ≈ 0.98 MB JPEG → response ≈ 3.9 MB. Nếu vượt 4.3 MB (khung/ảnh rất nhiều chi tiết),
   handler tự bỏ bản sao thứ ba `data.output_url` để giữ ảnh (còn 2 bản, ~2.6 MB).
-- Không cần session RAM: `lalla_photos` trong body mang phiên từ client (xem dưới).
-- `*.vercel.app` có thể bị ISP VN chặn — gắn custom domain trong Vercel, hoặc dùng cách B/C.
+- Không cần session RAM cho strip: `lalla_photos` trong body mang phiên từ client (xem dưới).
+- `*.vercel.app` có thể bị ISP VN chặn — gắn custom domain trong Vercel, hoặc dùng cách B/C/D.
 
 ### B. Docker / Hugging Face Spaces / VPS
 
@@ -88,7 +94,10 @@ docker run --rm -p 7860:7860 lalla        # ENV PORT=7860, HOST=0.0.0.0
 
 - HF Spaces: chọn SDK `docker`, trỏ repo này — app mở port 7860 (`Dockerfile` đã set `PORT=7860`).
 - Sau khi có URL public: `node tools/gen-filter.js --base https://<host>` rồi push `locket-filter.js`.
-- Container giữ được session RAM (nếu client không gửi `lalla_photos`).
+  Có thể ghép nhiều base dự phòng: `node tools/gen-filter.js --base https://<host> --base http://192.168.1.7:8787`
+  (hoặc `LALLA_COMPOSITOR="https://a,http://b"`): thử lần lượt từng base, base đầu lỗi → breaker 120s rồi sang base kế.
+- Container giữ được session RAM (nếu client không gửi `lalla_photos`) và giữ result store cho `/r/<id>.jpg`.
+- Trên Docker/HF Spaces, host public cũng tự dùng `https://<host>/r/<id>.jpg`; muốn nhúng data URL thì đặt `LALLA_URL_MODE=data`.
 
 ### C. LAN (máy cá nhân)
 
@@ -108,19 +117,41 @@ node tools/gen-filter.js --base http://192.168.1.7:8787
 node tools/test-scripts.js
 ```
 
-- Base mặc định khi không truyền `--base` là `http://127.0.0.1:8787`. Bản `locket-filter.js` hiện tại
-  sinh với `http://192.168.1.7:8787`. Đổi mạng / IP bị cấp lại thì sinh lại bằng IP mới rồi deploy lại.
-- Máy tắt → compositor mất → `locket-filter.js` trả mock 200 (ảnh gốc, không ghép khung) — app không crash,
-  nhưng muốn ghép 24/7 thì dùng A hoặc B.
+- Host LAN/localhost là host private → response giữ `data:image/jpeg;base64,...` như trước (không dùng `/r/`).
+- Base mặc định khi không truyền `--base` là `http://127.0.0.1:8787`. Bản `locket-filter.js` trong repo sinh với
+  `--base https://<tunnel> --base http://192.168.1.7:8787` (tunnel trước, LAN dự phòng). Đổi mạng / IP bị cấp lại,
+  hoặc tunnel đổi URL, thì sinh lại rồi deploy lại.
+- Máy tắt → compositor mất → `locket-filter.js` thử hết base (3s/base) rồi trả mock 200 (ảnh gốc, không ghép khung) —
+  app không bị treo 20s và không crash, nhưng muốn ghép 24/7 thì dùng A hoặc B.
+- Điện thoại chỉ có cellular (không WiFi) **không vào được IP LAN** — khi đó cần base public (A/B/D).
+
+### D. Tunnel nhanh (cloudflared quick tunnel — không cần tài khoản, PC phải bật)
+
+```powershell
+cloudflared tunnel --url http://127.0.0.1:8787 --no-autoupdate
+# log in ra https://<random>.trycloudflare.com -> dùng làm base đầu
+node tools/gen-filter.js --base https://<random>.trycloudflare.com --base http://192.168.1.7:8787
+```
+
+- URL đổi mỗi lần chạy lại cloudflared; PC tắt / tunnel chết → script rơi sang base LAN (nếu cùng WiFi) hoặc mock sau ~3s
+  (breaker 120s ghi nhớ base chết, lần sau mock ngay lập tức).
+- Tunnel là host public → response dùng `https://<random>.trycloudflare.com/r/<id>.jpg` (ảnh giữ RAM 15 phút).
+- Muốn always-on thật (PC tắt vẫn ghép): deploy Vercel (A) hoặc Docker/HF Spaces (B) rồi sinh lại script với base đó.
 
 ### API server
 
 | API | Việc |
 | --- | --- |
 | `GET /health` | `ok` |
-| `GET /` | JSON: `filters: 520`, `multiSlot: 224`, `hdFrames: 211`, `burnSize: 1600`, routes |
+| `GET /` | JSON: `version: "6.2.0"`, `filters: 520`, `multiSlot: 224`, `hdFrames: 211`, `burnSize: 1600`, routes |
 | `GET /assets/filters/<file>.png\|.webp` | serve frame (Cache-Control 86400, CORS `*`, chặn traversal) |
+| `GET /r/<id>.jpg` | ảnh đã ghép giữ RAM 15 phút (tối đa 80, id 32 hex) — chỉ host public mới trả URL này; `image/jpeg`, `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`, CORS `*`; id sai/hết hạn → 404 |
 | `POST /generateFilteredImage`, `/applyFilter` | verify chữ ký (`X-Lalla-Filter-Ts`, `X-Lalla-Filter-Sig`, lệch tối đa 300s, `len` = UTF-8 byte của body), nhận `imageUrl` + `filterId` + `uid` (+ `lalla_photos` nếu có) |
+
+Host public (tunnel / Vercel / domain — `Host`/`X-Forwarded-Host` không phải IP private/localhost):
+`hostedResult()` đổi `data:image/jpeg;base64,...` thành `https://<host>/r/<id>.jpg` trên mọi field app/script đọc
+(`result.{output,outputUrl,output_url,url,imageUrl,image_url}`, `result.data.*`, `data.*`, root), status 200, JSON ~1 KB.
+Host private (LAN IP, `localhost`, `.local`…): giữ nguyên data URL. `LALLA_URL_MODE=data` ép inline data URL kể cả host public.
 
 ### Burn / Strip / Stateless
 
@@ -144,10 +175,12 @@ node tools/test-scripts.js
   - Chỉ commit store khi response `ok:true && frame:'strip'`; `complete:true` hoặc `photos >= slots` → xoá entry;
     ưu tiên `resp.lalla_photos` nếu là array, không có thì fallback `sentList`. Lỗi mạng / mock / non-200 → store giữ nguyên.
   - Không có `$httpClient` (rewrite engine): body gốc giữ nguyên + ký body gốc (không gắn `lalla_photos`), server tự dùng session RAM.
-- **Lỗi mạng / server tắt / non-200 / JSON hỏng**: `locket-filter.js` trả mock 200 (`frame:'mock'`,
-  `outputUrl` = ảnh gốc, `is_gold:true`, `unlocked:true`) — app vẫn hiển thị ảnh, không crash.
+- **Lỗi mạng / server tắt / non-200 / JSON hỏng / hết base / không có `$httpClient`**: `locket-filter.js` trả mock 200
+  (`frame:'mock'`, `outputUrl` = ảnh gốc, `is_gold:true`, `unlocked:true`) — app vẫn hiển thị ảnh, không crash.
+  Mỗi base timeout **3s**; base lỗi bị breaker `lalla_base_down_v1` 120s trong `$persistentStore` → request sau mock ngay,
+  không lặp lại thời gian chờ. Base thành công thì xoá breaker của base đó.
 - **Response compact**: dataURL xuất hiện đúng 3 lần (`result.outputUrl`, `result.data.output_url`, `data.output_url`);
-  guard 4.3 MB bỏ bản `data.output_url` khi cần (`LALLA_RESPONSE_LIMIT` override để test).
+  guard 4.3 MB bỏ bản `data.output_url` khi cần (`LALLA_RESPONSE_LIMIT` override để test). Ở chế độ hosted thì JSON không còn dataURL.
 
 ## Khung HD
 
@@ -184,8 +217,8 @@ node tools/test-scripts.js
 ```powershell
 node tools/check-config.js          # 54 check: script-provider, mitm, rules, assets PNG/WebP, HD manifest, geo/order, rc, filter
 node tools/check-config.js --net    # + fetch raw URL các provider (chạy sau khi deploy)
-node tools/test-scripts.js          # 111 check: 6 script Locket trong VM giả lập Stash + session persistentStore + signature per-step
-node tools/test-server.js           # 40 check: compositor fixture (health, asset png/webp, sig, burn, strip RAM 4 ảnh, stateless, order, guard 4.3MB, Vercel req.body)
+node tools/test-scripts.js          # 117 check: 6 script Locket trong VM giả lập Stash + session persistentStore + breaker + multi-base + response fill
+node tools/test-server.js           # 47 check: compositor fixture (health, asset png/webp, sig, burn, strip RAM 4 ảnh, stateless, order, guard 4.3MB, Vercel req.body, hosted /r/<id>.jpg, LALLA_URL_MODE=data)
 node tools/gen-geo.js               # sinh lại src/geo.json (225 multi rows | strict 218 | loose 1 | manual 6 | fallback 0)
 node tools/gen-rc.js                # sinh lại locket-rc.js (~861 KB)
 node tools/gen-filter.js --base https://<host>   # sinh lại locket-filter.js
@@ -237,7 +270,8 @@ Nguồn RC: `entries.static.json` (82 key schema sau khi tách 3 gate map), `ent
 | --- | --- | --- |
 | Gold không lên, log không có request RevenueCat | Purchases SDK đang dùng cache | xoá app cài lại |
 | Response 304, body rỗng | `locket-header.js` chưa chạy | kiểm `script-providers` đã tải; bật `header-rewrite` dự phòng |
-| Filter/photobooth trả ảnh gốc (`frame:'mock'`) | compositor không chạy / sai IP LAN / firewall chặn 8787 / Vercel chưa deploy | chạy `node server.js` hoặc deploy Vercel/Docker; `gen-filter.js --base <URL đúng>` rồi deploy |
+| `Couldn't apply filter. Please try again in a bit.` (mọi frame, kể cả chọn khung xong báo lỗi ngay) | (1) điện thoại không WiFi nên `$httpClient.post` tới IP LAN `192.168.1.7:8787` không tới được, script cũ chờ timeout 20s rồi mock — app từ chối; (2) app cần `result.data.output_url` là URL **https fetch được** (hosted `/r/<id>.jpg`), data URL bị app từ chối | cập nhật `locket-filter.js` v6.2 (timeout 3s + breaker + base public) và host compositor bằng tunnel/Vercel/Docker; kiểm `GET https://<host>/r/<id>.jpg` trả `image/jpeg` |
+| Filter/photobooth trả ảnh gốc (`frame:'mock'`) | compositor không chạy / sai IP LAN / firewall chặn 8787 / tunnel chết / Vercel chưa deploy | chạy `node server.js` hoặc tunnel/Vercel/Docker; `gen-filter.js --base <URL đúng>` rồi deploy; xem log Stash `[lalla] fail … breaker` để biết base nào chết |
 | Strip mãi `photos:1/N`, đổi ảnh không sang ô mới | `uid` thay đổi mỗi lần, phiên quá TTL 180s (client) / 60 phút (RAM), hoặc body không phải JSON để gắn `lalla_photos` | giữ nguyên `uid`/photoURL; thử lại liên tiếp trong 3 phút; kiểm `$persistentStore` có bật trong Stash |
 | Ảnh ghép mờ / frame không nét | frame đó còn PNG 160×160 (309 catalog row + 57 live chưa có nguồn HD) | thêm nguồn vào `tools/hd-map.json`, chạy `apply-hd.js` → `gen-geo.js` → `gen-rc.js` |
 | Vercel báo response > 4.5 MB | ảnh JPEG quá lớn | guard 4.3 MB tự bỏ `data.output_url`; nếu vẫn vượt, giảm `jpegQuality` trong `server/config.json` |
@@ -252,5 +286,7 @@ Nguồn RC: `entries.static.json` (82 key schema sau khi tách 3 gate map), `ent
 - `profile.store-fake-ip: true` + `fake-ip-filter` cho `*.apple.com`, `*.icloud.com` — cần cho push notification và App Store.
 - `interval: 86400`, `force-update: false`: Stash chỉ tải lại script khi hết hạn. Sau khi push bản mới, mở Stash → Script → cập nhật thủ công, hoặc đổi tên provider.
 - Phần xử lý Stash nằm trên thiết bị. Với compositor LAN, ảnh chỉ đi trong mạng nhà (máy chạy `server.js` tải ảnh từ CDN Locket rồi trả JPEG).
-  Với compositor cloud (Vercel/Docker), máy chủ đó tải ảnh CDN Locket để ghép — ảnh không lưu lại (stateless strip chỉ giữ URL trong `$persistentStore` trên máy bạn).
+  Với compositor public (tunnel/Vercel/Docker), máy chủ đó tải ảnh CDN Locket để ghép rồi giữ JPEG trong RAM tối đa 15 phút để phục vụ
+  `GET /r/<id>.jpg` (stateless strip chỉ giữ URL trong `$persistentStore` trên máy bạn; không ghi đĩa).
+- Quick tunnel `trycloudflare.com` không cần tài khoản nhưng URL đổi mỗi lần chạy và PC phải bật; muốn always-on thật thì Vercel/Docker/HF Spaces.
 - Vercel function đọc `req.body` đã parse (object) hay raw stream đều được: `handler.js` `readBody` chuẩn hoá và ký đúng `JSON.stringify(root)` mà client đã ký.
