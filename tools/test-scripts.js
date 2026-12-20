@@ -179,9 +179,12 @@ function expectedSig(ts, len) {
   const byId = {};
   for (const f of cam.remoteFilters) byId[f.id] = f;
   check('rc: remote filter URLs point to raw GitHub assets', cam.remoteFilters.every(f => f.imageUrl.indexOf('https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/assets/filters/') === 0 && /\?v=/.test(f.imageUrl)));
-  check('rc: geo override pb_khung2_khi_tinh_iu_den -> 4 / grid_2x2', byId.pb_khung2_khi_tinh_iu_den && byId.pb_khung2_khi_tinh_iu_den.slots === 4 && byId.pb_khung2_khi_tinh_iu_den.layout === 'grid_2x2');
+  check('rc: caption pb_khung2_khi_tinh_iu_den -> 1 / single_1', byId.pb_khung2_khi_tinh_iu_den && byId.pb_khung2_khi_tinh_iu_den.slots === 1 && byId.pb_khung2_khi_tinh_iu_den.layout === 'single_1');
   check('rc: geo override pb_4cut_tet_clipboard -> 2 / multi_2', byId.pb_4cut_tet_clipboard && byId.pb_4cut_tet_clipboard.slots === 2 && byId.pb_4cut_tet_clipboard.layout === 'multi_2');
   check('rc: geo override pb_khung1_han_toan -> 1 / single_1', byId.pb_khung1_han_toan && byId.pb_khung1_han_toan.slots === 1 && byId.pb_khung1_han_toan.layout === 'single_1');
+  for (const id4 of ['pb_instant_4cut', 'pb_thanh_hoa', 'pb_nghe_an']) {
+    check('rc: 4-slot frame ' + id4 + ' -> 4 / grid_2x2', byId[id4] && byId[id4].slots === 4 && byId[id4].layout === 'grid_2x2' && byId[id4].icon.sfSymbol === 'square.grid.2x2');
+  }
   const sample = byId.lens_korean_soft_glow;
   check('rc: filter record shape', sample && sample.uid === 'lens_korean_soft_glow' && sample.name === 'Korean Soft Glow ✨' && sample.style === 'cutout' && sample.filterType === 'cutout' && sample.unlocked === true && sample.free === true && sample.overlay === true && sample.icon && sample.icon.sfSymbol === 'sparkles' && Array.isArray(sample.colors) && sample.colors.length === 2);
   const cel = JSON.parse(e.celebrity_filter_config);

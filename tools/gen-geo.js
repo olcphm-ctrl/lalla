@@ -21,6 +21,20 @@ const filtDir = path.join(ROOT, 'assets', 'filters');
 // (verified by looking at the image). slots=1 => single burn (frame over photo).
 const MANUAL = {
   pb_khung1_han_toan: { slots: 1, layout: 'single_1' },
+  // 4-window cutout frames: alpha detector misses them (pb_instant_4cut / pb_thanh_hoa)
+  // or splits one window wrong (pb_nghe_an). Rects verified by eye, 1200-space.
+  pb_instant_4cut: {
+    slots: 4, layout: 'grid_2x2',
+    rects: [[353, 368, 218, 218], [675, 345, 225, 218], [375, 690, 218, 225], [698, 668, 225, 225]],
+  },
+  pb_thanh_hoa: {
+    slots: 4, layout: 'grid_2x2',
+    rects: [[150, 233, 443, 368], [608, 233, 450, 368], [143, 615, 450, 398], [608, 615, 450, 398]],
+  },
+  pb_nghe_an: {
+    slots: 4, layout: 'grid_2x2',
+    rects: [[150, 233, 443, 360], [608, 233, 443, 360], [150, 608, 443, 390], [608, 608, 443, 390]],
+  },
 };
 
 const LAYOUT_FOR_SLOTS = { 1: 'single_1', 2: 'multi_2', 3: 'multi_3' };
@@ -46,7 +60,9 @@ async function main() {
     const id = r[0], slots = r[8], layout = lays[r[9]];
     const file = r[6].split('?')[0];
     if (MANUAL[id]) {
-      overrides[id] = Object.assign({}, MANUAL[id]);
+      const m = MANUAL[id];
+      overrides[id] = { slots: m.slots, layout: m.layout };
+      if (m.rects) rects[id] = m.rects;
       manual++;
       continue;
     }

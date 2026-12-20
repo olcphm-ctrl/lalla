@@ -175,6 +175,58 @@ async function main() {
       }
     }
 
+    // ---- 4-window frames spelled out by hand (pb_instant_4cut, pb_thanh_hoa, pb_nghe_an):
+    //      photo i must land inside rect i, not be covered by the frame layer.
+    {
+      const expect = [
+        (r, g, b) => r > g + 60 && r > b + 60,               // #f87171
+        (r, g, b) => b > r + 60 && b > g + 40,               // #60a5fa
+        (r, g, b) => g > r + 60 && g > b + 20,               // #34d399
+        (r, g, b) => r > b + 100 && g > b + 60,              // #fbbf24
+      ];
+      for (const frameId of ['pb_instant_4cut', 'pb_thanh_hoa', 'pb_nghe_an']) {
+        const uid = 'strip4' + frameId + Date.now().toString(36);
+        let last = null, ok = true;
+        for (let i = 0; i < 4; i++) {
+          const body = JSON.stringify({ imageUrl: fix.base + '/p?n=' + i, filterId: frameId, uid });
+          const r = await post(port, '/generateFilteredImage', body, true);
+          let j = null;
+          try { j = JSON.parse(r.body); } catch (e) { /* ignore */ }
+          if (!(r.status === 200 && j && j.ok === true)) { ok = false; break; }
+          last = j;
+        }
+        check(frameId + ': 4 steps -> complete strip', ok && last && last.frame === 'strip' && last.complete === true && last.photos === 4 && last.slots === 4,
+          last ? 'frame=' + last.frame + ' photos=' + last.photos + '/' + last.slots : 'no json');
+        if (ok && last) {
+          const url = last.result && last.result.outputUrl;
+          const buf = Buffer.from(url.slice('data:image/jpeg;base64,'.length), 'base64');
+          const { data, info } = await sharp(buf).raw().toBuffer({ resolveWithObject: true });
+          const rects = geo.rects[frameId];
+          const B = 1200, S = info.width;
+          let hit = 0;
+          for (let i = 0; i < 4; i++) {
+            const [x, y, w, h] = rects[i];
+            let good = 0, total = 0;
+            for (const fy of [0.3, 0.5, 0.7]) for (const fx of [0.25, 0.5, 0.75]) {
+              const px = Math.min(S - 1, Math.round((x + w * fx) * S / B));
+              const py = Math.min(info.height - 1, Math.round((y + h * fy) * info.height / B));
+              const o = (py * info.width + px) * info.channels;
+              total++;
+              if (expect[i](data[o], data[o + 1], data[o + 2])) good++;
+            }
+            if (good >= 7) hit++;
+          }
+          check(frameId + ': each photo shows in its own window', hit === 4, hit + '/4 windows');
+        }
+      }
+      const capUid = 'cap' + Date.now().toString(36);
+      const capBody = JSON.stringify({ imageUrl: fix.base + '/p?n=0', filterId: 'pb_khung2_khi_tinh_iu_den', uid: capUid });
+      const capRes = await post(port, '/generateFilteredImage', capBody, true);
+      let capJson = null;
+      try { capJson = JSON.parse(capRes.body); } catch (e) { /* ignore */ }
+      check('pb_khung2_khi_tinh_iu_den is a caption (single burn)', capRes.status === 200 && capJson && capJson.frame === 'burned', String(capJson && capJson.frame));
+    }
+
     // ---- unknown filter -> mock
     {
       const body = JSON.stringify({ imageUrl: fix.base + '/p?n=2', filterId: 'khong_ton_tai_xyz' });
