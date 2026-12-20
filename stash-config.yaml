@@ -1,0 +1,341 @@
+# Stash config — bộ locket-*.js v6.0 (Gold ổn định + photobooth compositor)
+# Đổi so với v5.0: thêm locket-api.js, locket-region.js, locket-filter.js, Rev.cat,
+# Remote Config realtime/alias hosts, Locket API/Cloud Functions/storage.
+# Script lấy từ raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/<tên>.js
+
+mode: rule
+log-level: warning
+find-process-mode: off
+allow-lan: false
+ipv6: false
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+proxy-groups:
+  - name: YouTube
+    type: select
+    proxies:
+      - DIRECT
+
+  - name: Spotify
+    type: select
+    proxies:
+      - DIRECT
+
+  - name: SoundCloud
+    type: select
+    proxies:
+      - DIRECT
+
+  - name: Locket
+    type: select
+    proxies:
+      - DIRECT
+
+http:
+  mitm:
+    # YouTube
+    - "-redirector*.googlevideo.com"
+    - "*.googlevideo.com"
+    - "www.youtube.com"
+    - "m.youtube.com"
+    - "s.youtube.com"
+    - "youtubei.googleapis.com"
+    - "youtubei-att.googleapis.com"
+    # Spotify
+    - "-accounts.spotify.com"
+    - "-login5.spotify.com"
+    - "-apresolve.spotify.com"
+    - "spclient.wg.spotify.com"
+    - "*.spclient.spotify.com"
+    - "*-spclient.spotify.com"
+    - "api.spotify.com"
+    # SoundCloud
+    - "api-mobile.soundcloud.com"
+    - "api.soundcloud.com"
+    - "api-v2.soundcloud.com"
+    # Locket — RevenueCat + Firebase Remote Config
+    - "api.revenuecat.com"
+    - "api.rc-backup.com"
+    - "rev.cat"
+    - "firebaseremoteconfig.googleapis.com"
+    - "firebaseremoteconfigrealtime.googleapis.com"
+    - "firebaseremoteconfig.google.com"
+    - "www.remoteconfig.googleapis.com"
+    # Locket — API + Cloud Functions + storage
+    - "*.locketcamera.com"
+    - "api.locketcamera.com"
+    - "locket.camera"
+    - "*.cloudfunctions.net"
+    - "firebasestorage.googleapis.com"
+    - "storage.googleapis.com"
+
+  header-rewrite:
+    # Spotify
+    - '^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)(?:\?[^#]*)?$ request-del if-none-match'
+    # SoundCloud
+    - '^https?:\/\/api-mobile\.soundcloud\.com\/configuration\/ios request-del if-none-match'
+    # Locket — lớp dự phòng nếu script-provider chưa tải được
+    - '^https?:\/\/(?:api\.revenuecat\.com|api\.rc-backup\.com|rev\.cat)\/.+\/(receipts|subscribers) request-del if-none-match'
+    - '^https?:\/\/(?:api\.revenuecat\.com|api\.rc-backup\.com|rev\.cat)\/.+\/(receipts|subscribers) request-del x-revenuecat-etag'
+    - '^https?:\/\/(?:firebaseremoteconfig\.googleapis\.com|firebaseremoteconfigrealtime\.googleapis\.com|firebaseremoteconfig\.google\.com|www\.remoteconfig\.googleapis\.com)\/.* request-del if-none-match'
+    - '^https?:\/\/(?:firebaseremoteconfig\.googleapis\.com|firebaseremoteconfigrealtime\.googleapis\.com|firebaseremoteconfig\.google\.com|www\.remoteconfig\.googleapis\.com)\/.* request-del x-goog-if-none-match'
+
+  url-rewrite:
+    # YouTube: ép thoát Onesie về /player & chặn pre-roll / mid-roll / tracking ads
+    - '^https?:\/\/[\w.-]+\.googlevideo\.com\/initplayback - reject'
+    - '(^https?:\/\/[\w.-]+\.googlevideo\.com\/(?!dclk_video_ads).+?)&ctier=L(&.+?),ctier,(.+) $1$2$3 302'
+    - '^https?:\/\/[\w.-]+\.googlevideo\.com\/(?!(dclk_video_ads|videoplayback\?)).+&oad - reject-200'
+    - '^https?:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/(?:player\/)?ad_break - reject'
+    - '^https?:\/\/(www|s|m)\.youtube\.com\/api\/stats\/ads - reject-200'
+    - '^https?:\/\/(www|s|m)\.youtube\.com\/(pagead|ptracking|pcs\/activeview) - reject-200'
+    - '^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?adcontext - reject-200'
+    # Spotify: chặn upsell & ad-logic
+    - '^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/pendragon - reject-dict'
+    - '^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:ads\/|ad-logic\/|[^?#]*\/ad-on-app-open|premium-marketing\/upsellOffer) - reject'
+
+  script:
+    # YouTube Premium
+    - match: '^https?:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch|config|log_event)'
+      name: youtube_response
+      type: response
+      require-body: true
+      binary-mode: true
+      timeout: 15
+
+    # Spotify Premium & chặn quảng cáo Home/Search/Scroll/Gabo
+    - match: '^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/gabo-receiver-service'
+      name: spotify_gabo
+      type: request
+      require-body: false
+      binary-mode: false
+      timeout: 10
+
+    - match: '^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/browsita\/v\d+\/browse'
+      name: spotify_no_search_ad
+      type: response
+      require-body: true
+      binary-mode: true
+      timeout: 10
+
+    - match: '^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/casita\/v\d+\/home\/'
+      name: spotify_no_home_ad
+      type: response
+      require-body: true
+      binary-mode: true
+      timeout: 10
+
+    - match: '^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/scrollsita\/v\d+\/scroll\/spotify'
+      name: spotify_no_scroll_ad
+      type: response
+      require-body: true
+      binary-mode: true
+      timeout: 10
+
+    - match: '^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)(?:\?[^#]*)?$'
+      name: spotify_proto
+      type: response
+      require-body: true
+      binary-mode: true
+      timeout: 15
+
+    # SoundCloud Go+
+    - match: '^https?:\/\/api-mobile\.soundcloud\.com\/configuration\/ios'
+      name: soundcloud_go
+      type: response
+      require-body: true
+      binary-mode: false
+      timeout: 15
+
+    # ---------------- Locket Gold v6 ----------------
+    # Request: xoá 4 header điều kiện (ETag/If-Modified) cho RevenueCat + Remote Config + Locket API
+    - match: '^https?:\/\/(?:api\.(?:revenuecat\.com|rc-backup\.com)|rev\.cat|firebaseremoteconfig\.googleapis\.com|firebaseremoteconfigrealtime\.googleapis\.com|firebaseremoteconfig\.google\.com|www\.remoteconfig\.googleapis\.com|(?:api\.)?locketcamera\.com|locket\.camera|[a-z0-9.-]+\.cloudfunctions\.net|firebasestorage\.googleapis\.com|storage\.googleapis\.com)\/'
+      name: revenuecat_request_header
+      type: request
+      require-body: false
+      binary-mode: false
+      timeout: 30
+
+    # Request: ép region US (headers + query) cho Locket/Firebase/RevenueCat
+    - match: '^https?:\/\/(?:api\.(?:revenuecat\.com|rc-backup\.com)|rev\.cat|firebaseremoteconfig\.googleapis\.com|firebaseremoteconfigrealtime\.googleapis\.com|firebaseremoteconfig\.google\.com|www\.remoteconfig\.googleapis\.com|(?:api\.)?locketcamera\.com|locket\.camera|[a-z0-9.-]+\.cloudfunctions\.net|firebasestorage\.googleapis\.com|storage\.googleapis\.com)\/'
+      name: locket_region
+      type: request
+      require-body: false
+      binary-mode: false
+      timeout: 15
+
+    # Request + Response: filter/photobooth -> compositor (ky FNV-1a, fallback mock)
+    - match: '^https?:\/\/(?:[a-z0-9-]+\.)*(?:locketcamera\.com|locket\.camera|cloudfunctions\.net)\/(?:generateFilteredImage|applyFilter)'
+      name: locket_filter_req
+      type: request
+      require-body: true
+      binary-mode: false
+      timeout: 30
+
+    - match: '^https?:\/\/(?:[a-z0-9-]+\.)*(?:locketcamera\.com|locket\.camera|cloudfunctions\.net)\/(?:generateFilteredImage|applyFilter)'
+      name: locket_filter_resp
+      type: response
+      require-body: true
+      binary-mode: false
+      timeout: 30
+
+    # Response: RevenueCat subscriber -> Gold vĩnh viễn (5 product, 6 entitlement)
+    - match: '^https?:\/\/(?:api\.revenuecat\.com|api\.rc-backup\.com|rev\.cat)\/.+\/(?:receipts|subscribers)(?:[\/?].*)?$'
+      name: revenuecat_response
+      type: response
+      require-body: true
+      binary-mode: false
+      timeout: 30
+
+    # Response: Firebase Remote Config -> full Gold template + 520 filter
+    - match: '^https?:\/\/(?:firebaseremoteconfig\.googleapis\.com|firebaseremoteconfigrealtime\.googleapis\.com|firebaseremoteconfig\.google\.com|www\.remoteconfig\.googleapis\.com)\/v1\/projects\/locket-4252a\/'
+      name: locket_rc
+      type: response
+      require-body: true
+      binary-mode: false
+      timeout: 30
+
+    # Response: Locket API -> gỡ paywall + badge Gold (trừ endpoint filter ở trên)
+    - match: '^https?:\/\/(?:api\.locketcamera\.com|(?:[a-z0-9-]+\.)?locketcamera\.com|locket\.camera|(?:[a-z0-9-]+\.)?cloudfunctions\.net)\/(?!(?:generateFilteredImage|applyFilter)(?:[\/?]|$))'
+      name: locket_api
+      type: response
+      require-body: true
+      binary-mode: false
+      timeout: 30
+
+script-providers:
+  youtube_response:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/youtube.respone.js
+    interval: 86400
+    force-update: false
+  spotify_gabo:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/spot-gabo.js
+    interval: 86400
+    force-update: false
+  spotify_no_search_ad:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/spot-NoSearchAd.js
+    interval: 86400
+    force-update: false
+  spotify_no_home_ad:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/spot-NoHomeAd.js
+    interval: 86400
+    force-update: false
+  spotify_no_scroll_ad:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/spot-NoScrollAd.js
+    interval: 86400
+    force-update: false
+  spotify_proto:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/spotify-proto.js
+    interval: 86400
+    force-update: false
+  soundcloud_go:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/soundcloud.js
+    interval: 86400
+    force-update: false
+  revenuecat_request_header:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/locket-header.js
+    interval: 86400
+    force-update: false
+  locket_region:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/locket-region.js
+    interval: 86400
+    force-update: false
+  locket_filter_req:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/locket-filter.js
+    interval: 86400
+    force-update: false
+  locket_filter_resp:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/locket-filter.js
+    interval: 86400
+    force-update: false
+  revenuecat_response:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/locket-sub.js
+    interval: 86400
+    force-update: false
+  locket_rc:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/locket-rc.js
+    interval: 86400
+    force-update: false
+  locket_api:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/locket-api.js
+    interval: 86400
+    force-update: false
+
+rules:
+  # Chặn toàn bộ QUIC (UDP 443) để ép 100% traffic YouTube/Spotify/Locket/SoundCloud về TCP/MITM
+  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
+
+  # Chặn gọn các domain quảng cáo lõi Google (cắt companion ad & VAST fallback trên YouTube)
+  - DOMAIN-SUFFIX,doubleclick.net,REJECT
+  - DOMAIN-SUFFIX,googlesyndication.com,REJECT
+  - DOMAIN-SUFFIX,googleadservices.com,REJECT
+  - DOMAIN-SUFFIX,adservice.google.com,REJECT
+  - DOMAIN,ads.youtube.com,REJECT
+
+  # Chặn tracking quảng cáo Spotify
+  - DOMAIN,aet.spotify.com,REJECT
+
+  # Locket — các rule dưới phải đứng TRƯỚC googleapis.com,YouTube
+  - DOMAIN,api.revenuecat.com,Locket
+  - DOMAIN,api.rc-backup.com,Locket
+  - DOMAIN,rev.cat,Locket
+  - DOMAIN,firebaseremoteconfig.googleapis.com,Locket
+  - DOMAIN,firebaseremoteconfigrealtime.googleapis.com,Locket
+  - DOMAIN,firebaseremoteconfig.google.com,Locket
+  - DOMAIN,www.remoteconfig.googleapis.com,Locket
+  - DOMAIN-SUFFIX,locketcamera.com,Locket
+  - DOMAIN,locket.camera,Locket
+  - DOMAIN-SUFFIX,cloudfunctions.net,Locket
+  - DOMAIN,firebasestorage.googleapis.com,Locket
+  - DOMAIN,storage.googleapis.com,Locket
+
+  # SoundCloud
+  - DOMAIN,api-mobile.soundcloud.com,SoundCloud
+  - DOMAIN-SUFFIX,soundcloud.com,SoundCloud
+  - DOMAIN-SUFFIX,sndcdn.com,SoundCloud
+
+  # Spotify
+  - DOMAIN-SUFFIX,spotify.com,Spotify
+  - DOMAIN-SUFFIX,scdn.co,Spotify
+
+  # YouTube
+  - DOMAIN-KEYWORD,youtube,YouTube
+  - DOMAIN-SUFFIX,googlevideo.com,YouTube
+  - DOMAIN-SUFFIX,ytimg.com,YouTube
+  - DOMAIN-SUFFIX,ggpht.com,YouTube
+  - DOMAIN-SUFFIX,googleapis.com,YouTube
+  - GEOSITE,youtube,YouTube
+
+  # Sentry & Direct
+  - DOMAIN-SUFFIX,getsentry.com,DIRECT
+  - DOMAIN-SUFFIX,sentry-cdn.com,DIRECT
+  - DOMAIN-SUFFIX,sentry.io,DIRECT
+  - MATCH,DIRECT
+
+dns:
+  enable: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "*.localhost"
+    - "+.pool.ntp.org"
+    - "+.time.apple.com"
+    - "time-ios.apple.com"
+    - "*.apple.com"
+    - "*.icloud.com"
+    - "*.kakao.com"
+    - "*.naver.com"
+    - "stun.*.*"
+    - "stun.*.*.*"
+  default-nameserver:
+    - 1.1.1.1
+    - 8.8.8.8
+    - 9.9.9.9
+  nameserver:
+    - https://cloudflare-dns.com/dns-query
+    - https://dns.google/dns-query
+    - https://dns.quad9.net/dns-query

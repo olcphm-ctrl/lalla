@@ -1,0 +1,5 @@
+# keep bytes exact — raw.githubusercontent.com must serve the same SHA-256 as the local files
+* -text
+*.png binary
+*.jpg binary
+*.webp binary

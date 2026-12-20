@@ -1,0 +1,13 @@
+{
+  "host": "0.0.0.0",
+  "port": 8787,
+  "key": "lalla-filter-v6-7c41f0a9d2e64b38",
+  "salt": "b25e9c3a7f104d61",
+  "maxSkewSec": 300,
+  "maxPhotoBytes": 26214400,
+  "sessionTtlMin": 60,
+  "maxSessions": 200,
+  "burnSize": 1600,
+  "stripSize": 1600,
+  "jpegQuality": 95
+}
