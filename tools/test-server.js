@@ -136,7 +136,7 @@ async function main() {
     let idxJson = null;
     try { idxJson = JSON.parse(idx.body.toString('utf8')); } catch (e) { /* ignore */ }
     check('index JSON', idx.status === 200 && idxJson && idxJson.ok === true && idxJson.filters > 0, idxJson ? 'filters=' + idxJson.filters + ' hd=' + idxJson.hdFrames : 'bad json');
-    check('index v6.2 + /r route listed', idxJson && idxJson.version === '6.2.0' && Array.isArray(idxJson.routes) && idxJson.routes.includes('/r/<id>.jpg'), idxJson ? idxJson.version + ' ' + (idxJson.routes || []).join(',') : '');
+    check('index v6.3 + /r route listed', idxJson && idxJson.version === '6.3.0' && Array.isArray(idxJson.routes) && idxJson.routes.includes('/r/<id>.jpg'), idxJson ? idxJson.version + ' ' + (idxJson.routes || []).join(',') : '');
 
     const asset = await get(port, '/assets/filters/' + encodeURIComponent(firstFile));
     check('asset 200 png', asset.status === 200 && asset.headers['content-type'] === 'image/png' && asset.body.slice(1, 4).toString() === 'PNG',
@@ -200,6 +200,32 @@ async function main() {
       }
       check('burn single HD webp frame 1600 jpeg', r.status === 200 && j && j.frame === 'burned' && meta && meta.width === 1600 && meta.height === 1600,
         webpSingle[0] + ' ' + (meta ? meta.width + 'x' + meta.height : 'no image'));
+    }
+
+    // ---- inline base64 photo in the app body skips the photo fetch
+    {
+      const inlineBuf = await sharp({ create: { width: 800, height: 600, channels: 3, background: '#22c55e' } })
+        .composite([{ input: Buffer.from('<svg width="800" height="600"><text x="40" y="300" font-size="90" fill="#ffffff">inline photo</text></svg>'), top: 0, left: 0 }])
+        .jpeg({ quality: 90 }).toBuffer();
+      const body = JSON.stringify({
+        data: { image_url: fix.base + '/missing?n=99', filter_id: singleId },
+        image_base64: 'data:image/jpeg;base64,' + inlineBuf.toString('base64'),
+      });
+      const r = await post(port, '/generateFilteredImage', body, true);
+      let j = null;
+      try { j = JSON.parse(r.body); } catch (e) { /* ignore */ }
+      const url = j && j.result && j.result.outputUrl;
+      check('inline photo: dead URL + inline base64 -> 200 burned',
+        r.status === 200 && j && j.ok === true && j.frame === 'burned' && typeof url === 'string' && url.indexOf('data:image/jpeg;base64,') === 0,
+        r.status + ' frame=' + (j && j.frame) + ' inline=' + inlineBuf.length + 'b');
+    }
+    // ---- junk long string in the body must not be mistaken for a photo
+    {
+      const body = JSON.stringify({ imageUrl: fix.base + '/p?n=0', filterId: singleId, note: 'A'.repeat(6000) });
+      const r = await post(port, '/generateFilteredImage', body, true);
+      let j = null;
+      try { j = JSON.parse(r.body); } catch (e) { /* ignore */ }
+      check('inline junk: non-image base64 ignored -> 200 burned', r.status === 200 && j && j.ok === true && j.frame === 'burned', r.status + ' frame=' + (j && j.frame));
     }
 
     // ---- hosted output mode: public Host -> https /r/<id>.jpg (no data URL in JSON)

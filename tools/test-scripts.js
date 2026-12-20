@@ -413,6 +413,47 @@ function storeObj(store) {
     check('filter req: Uint8Array body decoded + signed + forwarded', capB && capB.body === bytesBody && capB.headers['X-Lalla-Filter-Sig'] === expectedSig(capB.headers['X-Lalla-Filter-Ts'], Buffer.byteLength(bytesBody, 'utf8')) && rBytes && JSON.parse(rBytes.response.body).frame === 'burned');
   }
 
+  // app-style 1.5 MB body without an inline photo -> slim canonical body, signed
+  {
+    const bigMeta = JSON.stringify({ data: { image_url: singleURL, filter_id: 'lens_korean_soft_glow' }, blob: 'x'.repeat(40000) });
+    let capBig = null;
+    const rBig = run(src, {
+      $httpClient: { post: (opts, cb) => { capBig = opts; cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'burned', result: { outputUrl: 'data:image/jpeg;base64,AAA', status: 200 } })); } },
+      $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: bigMeta }
+    });
+    let slimObj = null;
+    try { slimObj = JSON.parse(capBig.body); } catch (e) { slimObj = null; }
+    check('filter req: big metadata-only body slimmed + signed', capBig && slimObj && slimObj.image_url === singleURL && slimObj.filter_id === 'lens_korean_soft_glow' && !('blob' in slimObj) &&
+      capBig.headers['X-Lalla-Filter-Sig'] === expectedSig(capBig.headers['X-Lalla-Filter-Ts'], Buffer.byteLength(capBig.body, 'utf8')) &&
+      rBig && JSON.parse(rBig.response.body).frame === 'burned', capBig && ('body=' + capBig.body.length + 'b'));
+  }
+  // app-style body WITH an inline base64 photo -> forwarded untouched (server uses the bytes)
+  {
+    const bigPhotoBody = JSON.stringify({ data: { image_url: singleURL, filter_id: 'lens_korean_soft_glow' }, image_data: 'data:image/jpeg;base64,/9j/' + 'A'.repeat(30000) });
+    let capPh = null;
+    const rPh = run(src, {
+      $httpClient: { post: (opts, cb) => { capPh = opts; cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'burned', result: { outputUrl: 'data:image/jpeg;base64,AAA', status: 200 } })); } },
+      $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: bigPhotoBody }
+    });
+    check('filter req: big inline-photo body kept + signed', capPh && capPh.body === bigPhotoBody &&
+      capPh.headers['X-Lalla-Filter-Sig'] === expectedSig(capPh.headers['X-Lalla-Filter-Ts'], Buffer.byteLength(bigPhotoBody, 'utf8')) &&
+      rPh && JSON.parse(rPh.response.body).frame === 'burned', capPh && ('body=' + capPh.body.length + 'b'));
+  }
+  // multi-slot big metadata-only body -> slim + lalla_photos
+  {
+    const bigMulti = JSON.stringify({ data: { image_url: singleURL, filter_id: 'pb_cosmic_besties' }, blob: 'y'.repeat(40000) });
+    let capM = null;
+    const rM = run(src, {
+      $persistentStore: makeStore(),
+      $httpClient: { post: (opts, cb) => { capM = opts; cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'strip', photos: 1, slots: 4, lalla_photos: [singleURL], result: { outputUrl: 'data:image/jpeg;base64,AAA', status: 200 } })); } },
+      $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: bigMulti }
+    });
+    let slimM = null;
+    try { slimM = JSON.parse(capM.body); } catch (e) { slimM = null; }
+    check('filter req: big multi body slimmed + lalla_photos kept', capM && slimM && slimM.filter_id === 'pb_cosmic_besties' && slimM.image_url === singleURL &&
+      Array.isArray(slimM.lalla_photos) && slimM.lalla_photos.length === 1 && !('blob' in slimM) && rM && JSON.parse(rM.response.body).frame === 'strip', capM && ('body=' + capM.body.length + 'b'));
+  }
+
   // circuit breaker: failure trips, open breaker skips POST, expiry retries + clears
   // (single-base copy so the fallback list baked in locket-filter.js does not mask the breaker)
   {

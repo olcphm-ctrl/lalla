@@ -32,8 +32,14 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const dns = require('dns');
 const sharp = require('sharp');
 const geo = require('./geo.js');
+
+// Prefer IPv4 for outbound photo fetches: Firebase Storage publishes AAAA too,
+// and a broken IPv6 path on the LAN host costs 1-3s per fetch waiting for the
+// Happy Eyeballs fallback — enough to blow the Stash script timeout.
+try { dns.setDefaultResultOrder('ipv4first'); } catch (e) { /* older runtime */ }
 
 const CFG = require('./config.json');
 const CATALOG = require('../src/catalog.json');
@@ -43,7 +49,7 @@ const FILTER_DIR = path.join(ROOT, 'assets', 'filters');
 
 const BURN_SIZE = Number(CFG.burnSize) || 1600;
 const JPEG_Q = Number(CFG.jpegQuality) || 95;
-const MAX_BODY = 2 * 1024 * 1024;
+const MAX_BODY = 8 * 1024 * 1024;
 const MAX_LIST_PHOTOS = 8;
 const JSON_CT = 'application/json; charset=utf-8';
 const BUCKET = 1200; // normalized geometry space (see geo.js)
@@ -182,8 +188,50 @@ function pickUrlList(scope, keys) {
   }
   return [];
 }
+// The iOS app posts ~1.5 MB to generateFilteredImage. Some builds inline the
+// photo as base64 inside the JSON; when that exists we use it directly instead
+// of a second download from Firebase Storage (the 2-3s part of a request).
+function decodeInlineImage(s) {
+  if (typeof s !== 'string' || s.length < 4096) return null;
+  let b64 = s;
+  const m = /^data:image\/(?:jpeg|jpg|png|webp);base64,/i.exec(s);
+  if (m) b64 = s.slice(m[0].length);
+  else if (!/^[A-Za-z0-9+/=\r\n]+$/.test(s.slice(0, 256)) || !/^[A-Za-z0-9+/=\r\n]+$/.test(s.slice(-256))) return null;
+  if (b64.length > 40000000) return null;
+  let buf;
+  try { buf = Buffer.from(b64, 'base64'); } catch (e) { return null; }
+  if (buf.length < 2048) return null;
+  const jpeg = buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF;
+  const png = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47;
+  const webp = buf.slice(0, 4).toString('latin1') === 'RIFF' && buf.slice(8, 12).toString('latin1') === 'WEBP';
+  return (jpeg || png || webp) ? buf : null;
+}
+function findInlineImage(root) {
+  let best = null;
+  const stack = [root];
+  let steps = 0;
+  while (stack.length && steps < 2000) {
+    const cur = stack.pop();
+    steps++;
+    if (typeof cur === 'string') {
+      if (cur.length >= 4096) {
+        const b = decodeInlineImage(cur);
+        if (b && (!best || b.length > best.length)) best = b;
+      }
+      continue;
+    }
+    if (!cur || typeof cur !== 'object') continue;
+    if (Array.isArray(cur)) {
+      for (let i = 0; i < cur.length && i < 64; i++) stack.push(cur[i]);
+    } else {
+      for (const k of Object.keys(cur)) stack.push(cur[k]);
+    }
+  }
+  return best;
+}
+
 function extractRequest(bodyStr) {
-  let photoURL = '', filterID = '', uidHint = '', lallaPhotos = [];
+  let photoURL = '', filterID = '', uidHint = '', lallaPhotos = [], inlinePhoto = null;
   try {
     const root = JSON.parse(bodyStr);
     if (root && typeof root === 'object') {
@@ -198,6 +246,7 @@ function extractRequest(bodyStr) {
         if (!lallaPhotos.length) lallaPhotos = pickUrlList(scope, LIST_KEYS);
         if (photoURL && filterID && uidHint && lallaPhotos.length) break;
       }
+      inlinePhoto = findInlineImage(root);
     }
   } catch (e) { /* regex fallback below */ }
   if (!photoURL) {
@@ -208,18 +257,93 @@ function extractRequest(bodyStr) {
     const m = bodyStr.match(UID_RE);
     if (m) uidHint = m[1];
   }
-  return { photoURL: photoURL.trim(), filterID: filterID.trim(), uidHint: uidHint.trim(), lallaPhotos };
+  return { photoURL: photoURL.trim(), filterID: filterID.trim(), uidHint: uidHint.trim(), lallaPhotos, inlinePhoto };
+}
+
+// Body shape for diagnostics: key path -> string length (never the value).
+function bodyShape(bodyStr) {
+  try {
+    const root = JSON.parse(bodyStr);
+    const out = [];
+    const walk = (o, prefix, depth) => {
+      if (!o || typeof o !== 'object' || depth > 2) return;
+      for (const k of Object.keys(o)) {
+        const v = o[k];
+        const p = prefix ? prefix + '.' + k : k;
+        if (typeof v === 'string') out.push(p + ':' + v.length);
+        else if (v && typeof v === 'object') walk(v, p, depth + 1);
+        else out.push(p + ':' + typeof v);
+      }
+    };
+    walk(root, '', 0);
+    return out.slice(0, 40).join(',');
+  } catch (e) { return 'raw-string'; }
 }
 
 // ---------------------------------------------------------------- networking
+// Firebase Storage URLs from the app carry an explicit :443/ that some CDNs
+// treat as a distinct cache key; strip default ports so the fetch hits the
+// same edge the phone already warmed up.
+function normalizePhotoUrl(u) {
+  return String(u || '').trim().replace(/^(https?:\/\/[^\/]+?):(?:80|443)(\/)/i, '$1$2');
+}
+
+// Photo cache: a photobooth strip re-fetches the same session URLs on every
+// step. Keep decoded bytes in RAM briefly so step 4 only fetches photo 4.
+const photoCache = new Map(); // normalized url -> { buf, at }
+const PHOTO_TTL_MS = 10 * 60 * 1000;
+const PHOTO_MAX = 48;
+const PHOTO_CACHE_BYTES = 64 * 1024 * 1024;
+let photoCacheBytes = 0;
+function photoCacheDrop(url) {
+  const rec = photoCache.get(url);
+  if (!rec) return;
+  photoCacheBytes -= rec.buf.length;
+  photoCache.delete(url);
+}
+function photoCacheGet(url) {
+  const rec = photoCache.get(url);
+  if (!rec) return null;
+  if (Date.now() - rec.at > PHOTO_TTL_MS) { photoCacheDrop(url); return null; }
+  photoCache.delete(url);
+  photoCache.set(url, rec);
+  return rec.buf;
+}
+function photoCacheSet(url, buf) {
+  if (!url || !buf || buf.length === 0 || buf.length > 8 * 1024 * 1024) return;
+  photoCacheDrop(url);
+  photoCache.set(url, { buf, at: Date.now() });
+  photoCacheBytes += buf.length;
+  while (photoCache.size > PHOTO_MAX || photoCacheBytes > PHOTO_CACHE_BYTES) {
+    const oldest = photoCache.keys().next().value;
+    if (oldest === undefined) break;
+    photoCacheDrop(oldest);
+  }
+}
+// Inline photo from the app body wins over a network fetch; otherwise cache or fetch.
+async function getPhoto(url, inlineBuf) {
+  const key = normalizePhotoUrl(url);
+  if (inlineBuf && inlineBuf.length) {
+    photoCacheSet(key, inlineBuf);
+    return inlineBuf;
+  }
+  const hit = photoCacheGet(key);
+  if (hit) return hit;
+  const buf = await fetchPhoto(key || url);
+  photoCacheSet(key, buf);
+  return buf;
+}
+
 async function fetchPhoto(url) {
+  const target = normalizePhotoUrl(url);
+  const t0 = Date.now();
   let lastErr = null;
   let backoff = 300;
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt > 0) await new Promise(r => setTimeout(r, backoff));
     backoff *= 3;
     try {
-      const resp = await fetch(url, {
+      const resp = await fetch(target, {
         redirect: 'follow',
         headers: { 'User-Agent': 'Locket/3938', 'Accept': 'image/*,*/*' },
         signal: AbortSignal.timeout(20000),
@@ -234,6 +358,8 @@ async function fetchPhoto(url) {
       const buf = Buffer.from(ab);
       if (buf.length === 0) { lastErr = new Error('photo empty'); continue; }
       if (buf.length > (CFG.maxPhotoBytes || 26214400)) throw new Error('photo too large');
+      const ms = Date.now() - t0;
+      if (ms > 800) console.log('[' + new Date().toISOString() + '] fetchPhoto slow ms=' + ms + ' bytes=' + buf.length + ' attempt=' + (attempt + 1) + ' url=' + target.slice(0, 140));
       return buf;
     } catch (e) {
       lastErr = e;
@@ -356,9 +482,9 @@ function mockJSON(photoURL) {
 }
 
 // --------------------------------------------------------------- burn single
-async function burnSingle(entry) {
+async function burnSingle(entry, inlineBuf) {
   const size = BURN_SIZE;
-  const photoBuf = await fetchPhoto(entry.photoURL);
+  const photoBuf = await getPhoto(entry.photoURL, inlineBuf);
   const meta = await sharp(photoBuf).metadata();
   if (!meta.width || !meta.height) throw new Error('photo decode failed');
   const frame = await framePng(entry, size);
@@ -507,7 +633,7 @@ async function composeStrip(photos, entry, rects) {
 
 // Stateless strip: the client carries the URL list (persistentStore), so any
 // instance can rebuild the strip after a cold start or on another region.
-async function composeStateless(photoURL, list, entry, rects) {
+async function composeStateless(photoURL, list, entry, rects, inlineBuf) {
   const slots = rects.length;
   const urls = [];
   for (const raw of list) {
@@ -517,7 +643,7 @@ async function composeStateless(photoURL, list, entry, rects) {
   }
   if (!urls.includes(photoURL)) urls.push(photoURL);
   const kept = urls.slice(-slots);
-  const results = await Promise.allSettled(kept.map(u => fetchPhoto(u)));
+  const results = await Promise.allSettled(kept.map(u => getPhoto(u, u === photoURL ? inlineBuf : null)));
   const buffers = [];
   const usedUrls = [];
   for (let i = 0; i < kept.length; i++) {
@@ -538,24 +664,24 @@ async function composeStateless(photoURL, list, entry, rects) {
   return out;
 }
 
-async function handleFilter(photoURL, filterID, uidHint, auth, lallaPhotos) {
+async function handleFilter(photoURL, filterID, uidHint, auth, lallaPhotos, inlineBuf) {
   const entry = FILTERS.get(filterID);
   if (!entry) return mockJSON(photoURL);
   const eff = Object.assign({}, entry, { photoURL });
 
   if (entry.slots <= 1) {
-    return burnSingle(eff);
+    return burnSingle(eff, inlineBuf);
   }
 
   const rects = geo.sanitizeRects(entry.rects || geo.fallbackRects(entry.layout, entry.slots), entry.slots);
   if (Array.isArray(lallaPhotos) && lallaPhotos.length) {
-    return composeStateless(photoURL, lallaPhotos, eff, rects);
+    return composeStateless(photoURL, lallaPhotos, eff, rects, inlineBuf);
   }
 
   const key = stripSessionKey(photoURL, auth, filterID, uidHint);
-  if (!key) return burnSingle(eff);
+  if (!key) return burnSingle(eff, inlineBuf);
 
-  const photoBuf = await fetchPhoto(photoURL);
+  const photoBuf = await getPhoto(photoURL, inlineBuf);
   const thumb = await stripThumb(photoBuf);
   const { snapshot, urls, complete } = addToStripSession(key, photoURL, thumb, rects.length);
   const jpeg = await composeStrip(snapshot, eff, rects);
@@ -592,12 +718,13 @@ async function handleFilterPost(req, res) {
 
   const t0 = Date.now();
   const ex = extractRequest(bodyStr);
+  const shape = bodyShape(bodyStr);
   if (!/^https?:\/\//i.test(ex.photoURL)) {
     return sendJson(res, 400, { ok: false, error: { message: 'photoURL missing', status: 'BAD_REQUEST' } });
   }
   try {
     const auth = headerValue(req.headers, 'authorization');
-    const out = await handleFilter(ex.photoURL, ex.filterID, ex.uidHint, auth, ex.lallaPhotos);
+    const out = await handleFilter(ex.photoURL, ex.filterID, ex.uidHint, auth, ex.lallaPhotos, ex.inlinePhoto);
     // Public host (tunnel / Vercel / domain) -> hosted https URL; LAN/localhost
     // -> inline data URL. LALLA_URL_MODE=data forces inline even on public hosts.
     const base = process.env.LALLA_URL_MODE === 'data' ? '' : requestBase(req);
@@ -619,9 +746,12 @@ async function handleFilterPost(req, res) {
       (out.slots ? ' photos=' + out.photos + '/' + out.slots + (out.complete ? ' complete' : '') : '') +
       (out.stateless ? ' stateless' : '') +
       (base ? ' hosted=' + base : '') +
-      ' bytes=' + payload.length + ' copies=' + copies + ' ms=' + (Date.now() - t0));
+      ' bytes=' + payload.length + ' copies=' + copies +
+      ' inline=' + (ex.inlinePhoto ? ex.inlinePhoto.length : 0) +
+      ' shape=' + shape + ' ms=' + (Date.now() - t0));
   } catch (e) {
-    console.error('[' + new Date().toISOString() + '] filter id=' + ex.filterID + ' ERROR ' + (e && e.message));
+    console.error('[' + new Date().toISOString() + '] filter id=' + ex.filterID + ' ERROR ' + (e && e.message) +
+      ' inline=' + (ex.inlinePhoto ? ex.inlinePhoto.length : 0) + ' shape=' + shape + ' ms=' + (Date.now() - t0));
     sendJson(res, 502, { ok: false, error: { message: 'compositor error: ' + (e && e.message), status: 'UPSTREAM_UNAVAILABLE' } });
   }
 }
@@ -649,10 +779,13 @@ function serveResult(req, res, pathname) {
   const m = /^\/r\/([a-f0-9]{32})\.jpg$/.exec(pathname);
   if (!m) return send(res, 404, 'text/plain', 'not found');
   const rec = resultStore.get(m[1]);
+  const ua = headerValue(req.headers, 'user-agent').slice(0, 48);
   if (!rec || Date.now() - rec.created > RESULT_TTL_MS) {
     if (rec) resultStore.delete(m[1]);
+    console.log('[' + new Date().toISOString() + '] GET /r/ 404 id=' + m[1].slice(0, 8) + ' ua=' + ua);
     return send(res, 404, 'text/plain', 'not found');
   }
+  console.log('[' + new Date().toISOString() + '] GET /r/ 200 id=' + m[1].slice(0, 8) + ' bytes=' + rec.buf.length + ' ua=' + ua);
   res.writeHead(200, {
     'Content-Type': 'image/jpeg',
     'Content-Length': rec.buf.length,
@@ -673,7 +806,7 @@ async function handle(req, res) {
   if (req.method === 'GET' && pathname === '/health') return send(res, 200, 'text/plain', 'ok');
   if (req.method === 'GET' && pathname === '/') {
     return sendJson(res, 200, {
-      ok: true, service: 'lalla-filter-server', version: '6.2.0',
+      ok: true, service: 'lalla-filter-server', version: '6.3.0',
       filters: FILTERS.size,
       multiSlot: FILTERS.size ? [...FILTERS.values()].filter(f => f.slots > 1).length : 0,
       hdFrames: HD_FRAMES,

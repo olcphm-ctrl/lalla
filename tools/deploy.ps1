@@ -200,11 +200,11 @@ try {
                 Write-Host ("  assets/filters/*: {0} files ({1} png + {2} webp)" -f @($stagedPaths | Where-Object { $_ -match '^assets/filters/' }).Count, $pngFiles.Count, $webpFiles.Count)
             }
             else {
-                $msg = "locket v6.2: hosted https output_url (/r/<id>.jpg) + 3s timeout + base breaker`n`n" +
-                       "server: handler.js hostedResult + result store RAM 15min + GET /r/<id>.jpg (public host only; LAN keeps data URL), LALLA_URL_MODE=data escape hatch`n" +
-                       "locket-filter.js: multi-base fallback (tunnel + LAN), 3s timeout/base, per-base circuit breaker lalla_base_down_v1 120s, response fills output_url fields from request, mock on no-httpClient/all-bases-down`n" +
-                       "tools: gen-filter.js repeatable --base, test-scripts 117 checks, test-server 47 checks (hosted mode, /r/, Vercel handler)`n" +
-                       "README: v6.2 tunnel/hosted mode docs + Couldn't apply filter troubleshooting`n" +
+                $msg = "locket v6.3: fast data-URL path for phone + 10s client timeout + adaptive body`n`n" +
+                       "server: handler.js inline base64 photo extraction (skips slow Firebase fetch) + URL photo cache 10min/64MB + ipv4first + :443 normalize + bodyShape/inline timing logs; LALLA_URL_MODE=data default for live tunnel (hosted /r/ kept for public hosts)`n" +
+                       "locket-filter.js: timeout 10s/base (was 3s, tripped breaker mid-response), big metadata-only bodies slimmed to {image_url,filter_id,+uid,+lalla_photos}, big bodies carrying an inline photo forwarded intact`n" +
+                       "tools: test-server 49 checks (inline photo, junk base64), test-scripts 120 checks (slim body, inline kept, multi slim)`n" +
+                       "README: v6.3 diagnosis + troubleshooting update`n" +
                        "assets/filters: 211 HD webp + 366 png = 577 frames; 520 filters / 224 multi-slot"
                 $log = Git-Run (@('-c', 'user.name=loc', '-c', 'user.email=loc@users.noreply.github.com') +
                                 @('commit', '-m', $msg))
