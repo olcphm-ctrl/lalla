@@ -1,0 +1,593 @@
+// handler.js — lalla filter compositor core (single-photo burn + photobooth strip).
+// Runtime : Node >= 18 + sharp (see package.json / server/package.json)
+// Used by : server/server.js (local/LAN HTTP server), api/index.js (Vercel),
+//           Dockerfile (always-on container, PORT 7860 for HF Spaces).
+//
+// Routes
+//   GET  /health                     -> "ok"
+//   GET  /                           -> service info (JSON)
+//   GET  /assets/filters/<file>      -> frame png/webp served from ../assets/filters
+//   POST /generateFilteredImage      -> signed; burn one frame or compose a
+//                                       photobooth strip, returns Locket-shaped JSON
+//   POST /applyFilter                -> alias of /generateFilteredImage
+//
+// Signature (same code as locket-filter.js):
+//   ts  = unix seconds (header X-Lalla-Filter-Ts)
+//   len = UTF-8 byte length of the POST body
+//   sig = fnv1a32(key+":"+ts+":"+len) + fnv1a32(ts+":"+key+":"+salt+":"+len)  (X-Lalla-Filter-Sig)
+//
+// Photobooth sessions
+//   stateless : body carries `lalla_photos` (array of photo URLs already taken in
+//               the current strip, max = slots; current photoURL is appended if
+//               missing). Fetch all in parallel, old dead URLs are dropped, the
+//               current photo failing is an error. Works on serverless hosts
+//               (Vercel) because the client (locket-filter.js persistentStore)
+//               owns the session. Response adds `stateless:true`,
+//               `lalla_photos:[kept urls]`.
+//   RAM       : no `lalla_photos` in the body -> in-memory session keyed by
+//               uid+filter (old behaviour, best on a long-running host).
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const sharp = require('sharp');
+const geo = require('./geo.js');
+
+const CFG = require('./config.json');
+const CATALOG = require('../src/catalog.json');
+const GEO = require('../src/geo.json');
+const ROOT = path.resolve(__dirname, '..');
+const FILTER_DIR = path.join(ROOT, 'assets', 'filters');
+
+const BURN_SIZE = Number(CFG.burnSize) || 1600;
+const JPEG_Q = Number(CFG.jpegQuality) || 95;
+const MAX_BODY = 2 * 1024 * 1024;
+const MAX_LIST_PHOTOS = 8;
+const JSON_CT = 'application/json; charset=utf-8';
+const BUCKET = 1200; // normalized geometry space (see geo.js)
+
+// ------------------------------------------------------------------ catalog
+const FILTERS = new Map();
+let HD_FRAMES = 0;
+for (const rec of CATALOG.f) {
+  const id = rec[0];
+  const ov = (GEO.overrides && GEO.overrides[id]) || null;
+  const slots = ov && ov.slots ? ov.slots : rec[8];
+  const layout = ov && ov.layout ? ov.layout : CATALOG.lays[rec[9]];
+  const g = GEO.rects && GEO.rects[id];
+  const file = String(rec[6] || '').split('?')[0];
+  if (/\.webp$/i.test(file)) HD_FRAMES++;
+  FILTERS.set(id, {
+    id,
+    title: rec[1] || id,
+    colors: [rec[3] || '#FDE68A', rec[4] || '#FBCFE8', rec[5] || '#BFDBFE'],
+    file,
+    slots,
+    layout,
+    rects: g ? g.map(a => ({ x: a[0], y: a[1], w: a[2], h: a[3] })) : null,
+  });
+}
+
+// ------------------------------------------------------------------- helpers
+function fnv1a32(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x1000193);
+  }
+  return ('00000000' + (h >>> 0).toString(16)).slice(-8);
+}
+function expectedSig(ts, len) {
+  return fnv1a32(CFG.key + ':' + ts + ':' + len) +
+         fnv1a32(ts + ':' + CFG.key + ':' + CFG.salt + ':' + len);
+}
+function safeEqual(a, b) {
+  const ba = Buffer.from(String(a));
+  const bb = Buffer.from(String(b));
+  return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
+}
+
+function headerValue(headers, name) {
+  if (!headers) return '';
+  if (headers[name] !== undefined) return String(headers[name]);
+  const lower = name.toLowerCase();
+  for (const k of Object.keys(headers)) {
+    if (k.toLowerCase() === lower) return String(headers[k]);
+  }
+  return '';
+}
+
+function send(res, status, contentType, body, extraHeaders) {
+  const buf = Buffer.isBuffer(body) ? body : Buffer.from(String(body), 'utf8');
+  const headers = Object.assign({
+    'Content-Type': contentType,
+    'Content-Length': buf.length,
+  }, extraHeaders || {});
+  res.writeHead(status, headers);
+  res.end(buf);
+}
+function sendJson(res, status, obj) {
+  send(res, status, JSON_CT, JSON.stringify(obj), { 'Cache-Control': 'no-store' });
+}
+
+// Accepts every body shape a host may hand us:
+//   raw stream (http.createServer), Buffer, string, or an already-parsed value
+//   (Vercel Node runtime sets req.body to the parsed JSON object). The client
+//   signs JSON.stringify(root) of the body it sends, so re-stringifying the
+//   parsed object here yields byte-identical JSON.
+function readBody(req, maxBytes) {
+  if (req.body !== undefined && req.body !== null) {
+    let buf;
+    if (Buffer.isBuffer(req.body)) buf = req.body;
+    else if (typeof req.body === 'string') buf = Buffer.from(req.body, 'utf8');
+    else buf = Buffer.from(JSON.stringify(req.body), 'utf8');
+    if (buf.length > maxBytes) {
+      return Promise.reject(Object.assign(new Error('body too large'), { code: 'TOO_LARGE' }));
+    }
+    return Promise.resolve(buf);
+  }
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    let done = false;
+    req.on('data', (chunk) => {
+      if (done) return;
+      const b = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      total += b.length;
+      if (total > maxBytes) {
+        done = true;
+        reject(Object.assign(new Error('body too large'), { code: 'TOO_LARGE' }));
+        if (typeof req.destroy === 'function') req.destroy();
+        return;
+      }
+      chunks.push(b);
+    });
+    req.on('end', () => { if (!done) { done = true; resolve(Buffer.concat(chunks)); } });
+    req.on('error', (e) => { if (!done) { done = true; reject(e); } });
+  });
+}
+
+// ------------------------------------------------------- request extraction
+// Mirrors the reference ExtractPhotoURLAndFilterID + ExtractUIDHint.
+const PHOTO_KEYS = ['imageUrl', 'image_url', 'inputUrl', 'input_url', 'downloadUrl', 'download_url', 'photoUrl', 'photo_url', 'url'];
+const FILTER_KEYS = ['filterId', 'filter_id', 'filterUid', 'filter_uid', 'filter', 'id'];
+const UID_KEYS = ['original_app_user_id', 'userId', 'user_id', 'uid'];
+const LIST_KEYS = ['lalla_photos', 'lallaPhotos'];
+const PHOTO_RE = /https?:\/\/[^\s"'<>\\)]+\.(?:jpg|jpeg|png|webp|heic)[^\s"'<>\\)]*/i;
+const UID_RE = /"(?:original_app_user_id|user_id|userid|uid)"\s*:\s*"([^"]{4,64})"/i;
+
+function pickString(scope, keys) {
+  for (const k of keys) {
+    const v = scope[k];
+    if (typeof v === 'string' && v) return v;
+  }
+  return '';
+}
+function pickUrlList(scope, keys) {
+  for (const k of keys) {
+    const v = scope[k];
+    if (!Array.isArray(v)) continue;
+    const out = [];
+    for (const item of v) {
+      if (typeof item !== 'string') continue;
+      const u = item.trim();
+      if (!/^https?:\/\//i.test(u)) continue;
+      if (out.includes(u)) continue;
+      out.push(u);
+      if (out.length >= MAX_LIST_PHOTOS) break;
+    }
+    if (out.length) return out;
+  }
+  return [];
+}
+function extractRequest(bodyStr) {
+  let photoURL = '', filterID = '', uidHint = '', lallaPhotos = [];
+  try {
+    const root = JSON.parse(bodyStr);
+    if (root && typeof root === 'object') {
+      const scopes = [root];
+      if (root.data && typeof root.data === 'object') scopes.push(root.data);
+      if (root.request && typeof root.request === 'object') scopes.push(root.request);
+      if (root.params && typeof root.params === 'object') scopes.push(root.params);
+      for (const scope of scopes) {
+        if (!photoURL) photoURL = pickString(scope, PHOTO_KEYS);
+        if (!filterID) filterID = pickString(scope, FILTER_KEYS);
+        if (!uidHint) uidHint = pickString(scope, UID_KEYS);
+        if (!lallaPhotos.length) lallaPhotos = pickUrlList(scope, LIST_KEYS);
+        if (photoURL && filterID && uidHint && lallaPhotos.length) break;
+      }
+    }
+  } catch (e) { /* regex fallback below */ }
+  if (!photoURL) {
+    const m = bodyStr.match(PHOTO_RE);
+    if (m) photoURL = m[0].replace(/\\u0026/g, '&').replace(/\\/g, '');
+  }
+  if (!uidHint) {
+    const m = bodyStr.match(UID_RE);
+    if (m) uidHint = m[1];
+  }
+  return { photoURL: photoURL.trim(), filterID: filterID.trim(), uidHint: uidHint.trim(), lallaPhotos };
+}
+
+// ---------------------------------------------------------------- networking
+async function fetchPhoto(url) {
+  let lastErr = null;
+  let backoff = 300;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) await new Promise(r => setTimeout(r, backoff));
+    backoff *= 3;
+    try {
+      const resp = await fetch(url, {
+        redirect: 'follow',
+        headers: { 'User-Agent': 'Locket/3938', 'Accept': 'image/*,*/*' },
+        signal: AbortSignal.timeout(20000),
+      });
+      if (resp.status === 429 || resp.status >= 500) {
+        lastErr = new Error('photo fetch ' + resp.status);
+        try { await resp.arrayBuffer(); } catch (e) { /* drain */ }
+        continue;
+      }
+      if (!resp.ok) { lastErr = new Error('photo fetch ' + resp.status); break; }
+      const ab = await resp.arrayBuffer();
+      const buf = Buffer.from(ab);
+      if (buf.length === 0) { lastErr = new Error('photo empty'); continue; }
+      if (buf.length > (CFG.maxPhotoBytes || 26214400)) throw new Error('photo too large');
+      return buf;
+    } catch (e) {
+      lastErr = e;
+      if (/too large/i.test(String(e && e.message))) break;
+    }
+  }
+  throw lastErr || new Error('photo fetch failed');
+}
+
+// --------------------------------------------------------------- frame cache
+const frameCache = new Map(); // `${id}@${size}` -> Buffer PNG (alpha) resized to size
+async function framePng(entry, size) {
+  const key = entry.id + '@' + size;
+  const hit = frameCache.get(key);
+  if (hit) { frameCache.delete(key); frameCache.set(key, hit); return hit; }
+  if (!/^[A-Za-z0-9_.\-]+\.(png|webp)$/i.test(entry.file)) throw new Error('bad frame file');
+  const file = path.join(FILTER_DIR, entry.file);
+  const buf = await sharp(file).resize(size, size, { fit: 'fill' }).png().toBuffer();
+  frameCache.set(key, buf);
+  while (frameCache.size > 32) frameCache.delete(frameCache.keys().next().value);
+  return buf;
+}
+
+// ------------------------------------------------------------- locket JSON
+// Compact shape: the dataURL appears exactly 3 times (result.outputUrl,
+// result.data.output_url — the field the Locket app reads — and data.output_url).
+// The old 20-copy body was ~14 MB for a real 512 KB JPEG and blew Vercel's
+// 4.5 MB response limit; 3 copies stay under ~2.1 MB for the same photo.
+function locketJSON(dataURL, width, height, frame) {
+  const data = { output_url: dataURL, status: 200 };
+  const result = {
+    outputUrl: dataURL,
+    status: 200,
+    is_locked: false, is_gold: true, is_premium: true,
+    requires_gold: false, requires_subscription: false,
+    is_subscribed: true, unlocked: true,
+    data: { output_url: dataURL, status: 200 },
+  };
+  return {
+    ok: true, frame: frame || 'burned', width, height,
+    result, data,
+  };
+}
+function mockJSON(photoURL) {
+  return locketJSON(photoURL, 0, 0, 'mock');
+}
+
+// --------------------------------------------------------------- burn single
+async function burnSingle(entry) {
+  const size = BURN_SIZE;
+  const photoBuf = await fetchPhoto(entry.photoURL);
+  const meta = await sharp(photoBuf).metadata();
+  if (!meta.width || !meta.height) throw new Error('photo decode failed');
+  const frame = await framePng(entry, size);
+  const jpeg = await sharp(photoBuf)
+    .rotate()
+    .resize(size, size, { fit: 'cover', position: sharp.strategy.attention })
+    .composite([{ input: frame, blend: 'over' }])
+    .jpeg({ quality: JPEG_Q, chromaSubsampling: '4:4:4' })
+    .toBuffer();
+  return locketJSON('data:image/jpeg;base64,' + jpeg.toString('base64'), size, size, 'burned');
+}
+
+// ----------------------------------------------------------------- strip
+const stripSessions = new Map(); // key -> { photos: Buffer[], urls: string[], updated: number }
+const STRIP_TTL_MS = (Number(CFG.sessionTtlMin) || 60) * 60 * 1000;
+const STRIP_MAX = Number(CFG.maxSessions) || 200;
+
+const STRIP_UID_RE = /(?:^|\/|%2f|%2F)users(?:\/|%2f|%2F)([A-Za-z0-9_-]{8,})/;
+const STRIP_UID_CLEAN = /^[A-Za-z0-9_-]{4,64}$/;
+
+function stripSessionKey(photoURL, auth, filterID, uidHint) {
+  const id = String(filterID || '').toLowerCase();
+  if (uidHint && STRIP_UID_CLEAN.test(uidHint)) return 'u:' + uidHint + '|' + id;
+  const m = String(photoURL || '').match(STRIP_UID_RE);
+  if (m) return 'u:' + m[1] + '|' + id;
+  const a = String(auth || '').trim();
+  if (a) return 'a:' + crypto.createHash('sha256').update(a).digest('hex').slice(0, 16) + '|' + id;
+  return '';
+}
+
+function pruneSessions(now) {
+  for (const [k, s] of stripSessions) {
+    if (now - s.updated > STRIP_TTL_MS) stripSessions.delete(k);
+  }
+  while (stripSessions.size > STRIP_MAX) {
+    let oldestKey = '', oldest = Infinity;
+    for (const [k, s] of stripSessions) if (s.updated < oldest) { oldest = s.updated; oldestKey = k; }
+    if (!oldestKey) break;
+    stripSessions.delete(oldestKey);
+  }
+}
+
+function addToStripSession(key, photoURL, jpeg, slots) {
+  const now = Date.now();
+  pruneSessions(now);
+  let sess = stripSessions.get(key);
+  if (!sess) { sess = { photos: [], urls: [], updated: now }; stripSessions.set(key, sess); }
+  if (!sess.urls.includes(photoURL)) {
+    sess.photos.push(jpeg);
+    sess.urls.push(photoURL);
+    sess.updated = now;
+  }
+  if (slots > 0 && sess.photos.length > slots) {
+    sess.photos = [jpeg];
+    sess.urls = [photoURL];
+    sess.updated = now;
+  }
+  const snapshot = sess.photos.slice();
+  const urls = sess.urls.slice();
+  const complete = slots > 0 && snapshot.length >= slots;
+  if (complete) stripSessions.delete(key);
+  return { snapshot, urls, complete };
+}
+
+// Shrink the captured photo for session storage (target <= 680 KB).
+const STRIP_PROFILES = [[1800, 93], [1400, 92], [1150, 90], [950, 88], [800, 85]];
+async function stripThumb(photoBuf) {
+  let out = null;
+  for (const [side, quality] of STRIP_PROFILES) {
+    out = await sharp(photoBuf).rotate()
+      .resize(side, side, { fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality }).toBuffer();
+    if (out.length <= 680000) break;
+  }
+  return out;
+}
+
+const guideCache = new Map();
+function svgGuide(w, h, entry, index, total) {
+  const c1 = entry.colors[1], c2 = entry.colors[2];
+  const label = geo.guideLabel(index, total) || (index + 1) + '/' + total;
+  const main = 'Ảnh ' + (index + 1) + '/' + total;
+  const fs1 = Math.max(18, Math.round(Math.min(w, h) * 0.13));
+  const fs2 = Math.max(12, Math.round(Math.min(w, h) * 0.085));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/>
+  </linearGradient></defs>
+  <rect width="${w}" height="${h}" fill="url(#g)"/>
+  <rect x="${Math.round(w * 0.04)}" y="${Math.round(h * 0.04)}" width="${Math.round(w * 0.92)}" height="${Math.round(h * 0.92)}"
+        rx="${Math.round(Math.min(w, h) * 0.06)}" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="${Math.max(2, Math.round(Math.min(w, h) * 0.012))}" stroke-dasharray="${Math.round(Math.min(w, h) * 0.05)} ${Math.round(Math.min(w, h) * 0.035)}"/>
+  <text x="50%" y="${Math.round(h * 0.47)}" text-anchor="middle" dominant-baseline="middle"
+        font-family="Helvetica, Arial, sans-serif" font-size="${fs1}" font-weight="700" fill="#ffffff" fill-opacity="0.96">${main}</text>
+  <text x="50%" y="${Math.round(h * 0.62)}" text-anchor="middle" dominant-baseline="middle"
+        font-family="Helvetica, Arial, sans-serif" font-size="${fs2}" font-weight="500" fill="#ffffff" fill-opacity="0.85">${label}</text>
+</svg>`;
+  return Buffer.from(svg, 'utf8');
+}
+async function guidePng(w, h, entry, index, total) {
+  const key = entry.id + '|' + w + 'x' + h + '|' + index + '/' + total;
+  const hit = guideCache.get(key);
+  if (hit) return hit;
+  const png = await sharp(svgGuide(w, h, entry, index, total)).png().toBuffer();
+  guideCache.set(key, png);
+  while (guideCache.size > 96) guideCache.delete(guideCache.keys().next().value);
+  return png;
+}
+
+function rectPx(r, cw, ch) {
+  const x = Math.max(0, Math.round(r.x * cw / BUCKET));
+  const y = Math.max(0, Math.round(r.y * ch / BUCKET));
+  const x1 = Math.min(cw, Math.round((r.x + r.w) * cw / BUCKET));
+  const y1 = Math.min(ch, Math.round((r.y + r.h) * ch / BUCKET));
+  return { x, y, w: Math.max(1, x1 - x), h: Math.max(1, y1 - y) };
+}
+
+async function composeStrip(photos, entry, rects) {
+  const cw = BURN_SIZE, ch = BURN_SIZE;
+  const layers = [];
+  const total = rects.length;
+  for (let i = 0; i < total; i++) {
+    const dst = rectPx(rects[i], cw, ch);
+    if (i < photos.length) {
+      // 3% bleed so a few pixels of geo drift never leave a white seam.
+      const padX = Math.max(1, Math.floor(dst.w * 3 / 100));
+      const padY = Math.max(1, Math.floor(dst.h * 3 / 100));
+      const bx = Math.max(0, dst.x - padX), by = Math.max(0, dst.y - padY);
+      const bw = Math.min(cw, dst.x + dst.w + padX) - bx;
+      const bh = Math.min(ch, dst.y + dst.h + padY) - by;
+      const img = await sharp(photos[i]).resize(bw, bh, { fit: 'cover', position: sharp.strategy.attention })
+        .jpeg({ quality: 95 }).toBuffer();
+      layers.push({ input: img, left: bx, top: by });
+    } else {
+      const g = await guidePng(dst.w, dst.h, entry, i, total);
+      layers.push({ input: g, left: dst.x, top: dst.y });
+    }
+  }
+  const frame = await framePng(entry, cw);
+  layers.push({ input: frame, left: 0, top: 0 });
+  const jpeg = await sharp({ create: { width: cw, height: ch, channels: 3, background: '#ffffff' } })
+    .composite(layers)
+    .jpeg({ quality: JPEG_Q, chromaSubsampling: '4:4:4' })
+    .toBuffer();
+  return jpeg;
+}
+
+// Stateless strip: the client carries the URL list (persistentStore), so any
+// instance can rebuild the strip after a cold start or on another region.
+async function composeStateless(photoURL, list, entry, rects) {
+  const slots = rects.length;
+  const urls = [];
+  for (const raw of list) {
+    const u = String(raw || '').trim();
+    if (!/^https?:\/\//i.test(u)) continue;
+    if (!urls.includes(u)) urls.push(u);
+  }
+  if (!urls.includes(photoURL)) urls.push(photoURL);
+  const kept = urls.slice(-slots);
+  const results = await Promise.allSettled(kept.map(u => fetchPhoto(u)));
+  const buffers = [];
+  const usedUrls = [];
+  for (let i = 0; i < kept.length; i++) {
+    const r = results[i];
+    if (r.status === 'fulfilled') { buffers.push(r.value); usedUrls.push(kept[i]); continue; }
+    if (kept[i] === photoURL) throw (r.reason || new Error('photo fetch failed'));
+    // an older photo URL died (expired CDN link) -> drop it, keep the strip alive
+  }
+  if (!buffers.length) throw new Error('no photos in strip');
+  const thumbs = await Promise.all(buffers.map(b => stripThumb(b)));
+  const jpeg = await composeStrip(thumbs, entry, rects);
+  const out = locketJSON('data:image/jpeg;base64,' + jpeg.toString('base64'), BURN_SIZE, BURN_SIZE, 'strip');
+  out.photos = thumbs.length;
+  out.slots = slots;
+  out.complete = thumbs.length >= slots;
+  out.stateless = true;
+  out.lalla_photos = usedUrls;
+  return out;
+}
+
+async function handleFilter(photoURL, filterID, uidHint, auth, lallaPhotos) {
+  const entry = FILTERS.get(filterID);
+  if (!entry) return mockJSON(photoURL);
+  const eff = Object.assign({}, entry, { photoURL });
+
+  if (entry.slots <= 1) {
+    return burnSingle(eff);
+  }
+
+  const rects = geo.sanitizeRects(entry.rects || geo.fallbackRects(entry.layout, entry.slots), entry.slots);
+  if (Array.isArray(lallaPhotos) && lallaPhotos.length) {
+    return composeStateless(photoURL, lallaPhotos, eff, rects);
+  }
+
+  const key = stripSessionKey(photoURL, auth, filterID, uidHint);
+  if (!key) return burnSingle(eff);
+
+  const photoBuf = await fetchPhoto(photoURL);
+  const thumb = await stripThumb(photoBuf);
+  const { snapshot, urls, complete } = addToStripSession(key, photoURL, thumb, rects.length);
+  const jpeg = await composeStrip(snapshot, eff, rects);
+  const out = locketJSON('data:image/jpeg;base64,' + jpeg.toString('base64'), BURN_SIZE, BURN_SIZE, 'strip');
+  out.photos = snapshot.length;
+  out.slots = rects.length;
+  out.complete = complete;
+  out.lalla_photos = urls;
+  return out;
+}
+
+// ------------------------------------------------------------------ routing
+async function handleFilterPost(req, res) {
+  let body;
+  try { body = await readBody(req, MAX_BODY); }
+  catch (e) {
+    const status = e.code === 'TOO_LARGE' ? 413 : 400;
+    return sendJson(res, status, { ok: false, error: { message: e.message, status: 'BAD_REQUEST' } });
+  }
+  const ts = headerValue(req.headers, 'x-lalla-filter-ts');
+  const sig = headerValue(req.headers, 'x-lalla-filter-sig');
+  if (!ts || !sig) return sendJson(res, 403, { ok: false, error: { message: 'missing signature headers', status: 'FORBIDDEN' } });
+  const tsNum = Number(ts);
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!Number.isFinite(tsNum) || Math.abs(nowSec - tsNum) > (Number(CFG.maxSkewSec) || 300)) {
+    return sendJson(res, 403, { ok: false, error: { message: 'stale timestamp', status: 'FORBIDDEN' } });
+  }
+  const bodyStr = body.toString('utf8');
+  const len = Buffer.byteLength(bodyStr, 'utf8');
+  if (!safeEqual(expectedSig(String(ts), String(len)), String(sig))) {
+    console.warn('[bad sig]', (req.socket && req.socket.remoteAddress) || headerValue(req.headers, 'x-forwarded-for'), 'ts=' + ts, 'len=' + len);
+    return sendJson(res, 403, { ok: false, error: { message: 'bad signature', status: 'FORBIDDEN' } });
+  }
+
+  const t0 = Date.now();
+  const ex = extractRequest(bodyStr);
+  if (!/^https?:\/\//i.test(ex.photoURL)) {
+    return sendJson(res, 400, { ok: false, error: { message: 'photoURL missing', status: 'BAD_REQUEST' } });
+  }
+  try {
+    const auth = headerValue(req.headers, 'authorization');
+    const out = await handleFilter(ex.photoURL, ex.filterID, ex.uidHint, auth, ex.lallaPhotos);
+    // Vercel caps function responses at 4.5 MB. A 3-copy body with a 1 MB
+    // JPEG sits at ~3.9 MB; if a very busy frame pushes it over the soft
+    // limit, drop the redundant data.output_url copy (the app reads
+    // result.data.output_url) instead of losing the image.
+    const limit = Number(process.env.LALLA_RESPONSE_LIMIT) || 4300000;
+    let payload = JSON.stringify(out);
+    let copies = 3;
+    if (payload.length > limit && out.data && out.data.output_url !== undefined) {
+      delete out.data.output_url;
+      payload = JSON.stringify(out);
+      copies = 2;
+    }
+    send(res, 200, JSON_CT, payload, { 'Cache-Control': 'no-store' });
+    console.log('[' + new Date().toISOString() + '] filter id=' + ex.filterID + ' frame=' + out.frame +
+      (out.slots ? ' photos=' + out.photos + '/' + out.slots + (out.complete ? ' complete' : '') : '') +
+      (out.stateless ? ' stateless' : '') +
+      ' bytes=' + payload.length + ' copies=' + copies + ' ms=' + (Date.now() - t0));
+  } catch (e) {
+    console.error('[' + new Date().toISOString() + '] filter id=' + ex.filterID + ' ERROR ' + (e && e.message));
+    sendJson(res, 502, { ok: false, error: { message: 'compositor error: ' + (e && e.message), status: 'UPSTREAM_UNAVAILABLE' } });
+  }
+}
+
+function serveAsset(req, res, pathname) {
+  const name = pathname.slice('/assets/filters/'.length);
+  if (!/^[A-Za-z0-9_.\-]+\.(png|jpg|jpeg|webp)$/i.test(name) || name.indexOf('..') !== -1) {
+    return send(res, 400, 'text/plain', 'bad name');
+  }
+  const file = path.join(FILTER_DIR, name);
+  if (path.dirname(file) !== FILTER_DIR) return send(res, 400, 'text/plain', 'bad name');
+  fs.readFile(file, (err, buf) => {
+    if (err) return send(res, 404, 'text/plain', 'not found');
+    const ext = path.extname(name).toLowerCase();
+    const ct = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+    res.writeHead(200, {
+      'Content-Type': ct, 'Content-Length': buf.length,
+      'Cache-Control': 'public, max-age=86400', 'Access-Control-Allow-Origin': '*',
+    });
+    res.end(buf);
+  });
+}
+
+// Universal entry: node http server (server/server.js) and Vercel (api/index.js).
+async function handle(req, res) {
+  let url;
+  try { url = new URL(req.url || '/', 'http://localhost'); } catch (e) { return send(res, 400, 'text/plain', 'bad request'); }
+  let pathname;
+  try { pathname = decodeURIComponent(url.pathname); } catch (e) { return send(res, 400, 'text/plain', 'bad request'); }
+
+  if (req.method === 'GET' && pathname === '/health') return send(res, 200, 'text/plain', 'ok');
+  if (req.method === 'GET' && pathname === '/') {
+    return sendJson(res, 200, {
+      ok: true, service: 'lalla-filter-server', version: '6.1.0',
+      filters: FILTERS.size,
+      multiSlot: FILTERS.size ? [...FILTERS.values()].filter(f => f.slots > 1).length : 0,
+      hdFrames: HD_FRAMES,
+      burnSize: BURN_SIZE,
+      routes: ['/health', '/assets/filters/<file>', 'POST /generateFilteredImage', 'POST /applyFilter'],
+    });
+  }
+  if (req.method === 'GET' && pathname.startsWith('/assets/filters/')) return serveAsset(req, res, pathname);
+  if (req.method === 'POST' && (pathname === '/generateFilteredImage' || pathname === '/applyFilter')) {
+    return handleFilterPost(req, res);
+  }
+  sendJson(res, 404, { ok: false, error: { message: 'not found', status: 'NOT_FOUND' } });
+}
+
+module.exports = { handle, handleFilter, FILTERS, locketJSON, extractRequest, readBody, framePng };

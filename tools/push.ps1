@@ -53,7 +53,7 @@ if ($LASTEXITCODE -eq 0) {
 if (git status --porcelain) {
   git add -A
   git -c user.name='olcphm-ctrl' -c user.email='olcphm-ctrl@users.noreply.github.com' `
-      commit -q -m 'bundle v6: 520 filter RC + 577 frame PNG + photobooth compositor + stash-config'
+      commit -q -m 'bundle v6.1: 211 HD webp frames + geo reading order + always-on compositor (Vercel/Docker) + stateless strip'
 }
 
 Write-Host ("files in commit : " + (git ls-tree -r --name-only HEAD | Measure-Object).Count)
@@ -76,9 +76,16 @@ $tmp = Join-Path $env:TEMP ('lalla-verify-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $tmp | Out-Null
 $checks = @(
   'stash-config.yaml',
+  'api/index.js',
+  'vercel.json',
+  'Dockerfile',
+  'server/handler.js',
   'assets/filters/pb_cosmic_besties.png',
   'assets/filters/pb_instant_4cut.png',
   'assets/filters/lens_korean_soft_glow.png',
+  'assets/filters/pb_khung4_kuromi_no_tim.webp',
+  'assets/filters/pb_single_denim_ripped.webp',
+  'src/geo.json',
   'locket-rc.js',
   'locket-filter.js'
 )

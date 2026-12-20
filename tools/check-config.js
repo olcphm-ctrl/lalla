@@ -182,8 +182,11 @@ const geoPath = path.join(ROOT, 'src', 'geo.json');
 const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
 const geo = JSON.parse(fs.readFileSync(geoPath, 'utf8'));
 const filterDir = path.join(ROOT, 'assets', 'filters');
-const pngFiles = fs.existsSync(filterDir) ? fs.readdirSync(filterDir).filter(f => /\.png$/i.test(f)) : [];
-check('assets: filters dir has PNGs', pngFiles.length >= catalog.f.length, pngFiles.length + ' PNGs / ' + catalog.f.length + ' filters');
+const assetFiles = fs.existsSync(filterDir) ? fs.readdirSync(filterDir).filter(f => /\.(png|webp)$/i.test(f)) : [];
+const pngFiles = assetFiles.filter(f => /\.png$/i.test(f));
+const webpFiles = assetFiles.filter(f => /\.webp$/i.test(f));
+check('assets: filters dir has PNG/WebP frames', assetFiles.length >= catalog.f.length,
+  pngFiles.length + ' png + ' + webpFiles.length + ' webp = ' + assetFiles.length + ' / ' + catalog.f.length + ' filters');
 
 const missingFiles = [];
 for (const r of catalog.f) {
@@ -191,6 +194,16 @@ for (const r of catalog.f) {
   for (const f of files) if (!fs.existsSync(path.join(filterDir, f))) missingFiles.push(f);
 }
 check('assets: every catalog file exists', missingFiles.length === 0, missingFiles.slice(0, 8).join(', ') || 'ok');
+
+const hdRows = catalog.f.filter(r => /\.webp(\?|$)/i.test(String(r[6] || '')));
+const hdManifestPath = path.join(ROOT, 'assets', 'hd-manifest.json');
+let hdManifest = null;
+try { hdManifest = JSON.parse(fs.readFileSync(hdManifestPath, 'utf8')); } catch (e) { hdManifest = null; }
+const hdManifestN = hdManifest && hdManifest.frames ? Object.keys(hdManifest.frames).length : -1;
+check('assets: HD webp rows + manifest match', hdRows.length > 0 && hdRows.length === hdManifestN && hdRows.length === webpFiles.length,
+  hdRows.length + ' webp rows | manifest ' + hdManifestN + ' | files ' + webpFiles.length);
+const hdRowsMissingToken = hdRows.filter(r => String(r[6]).indexOf('?v=hd-') === -1);
+check('assets: HD rows carry hd token', hdRowsMissingToken.length === 0, hdRowsMissingToken.slice(0, 5).map(r => r[0]).join(', ') || 'ok');
 
 const catSha = crypto.createHash('sha256').update(fs.readFileSync(catalogPath)).digest('hex').slice(0, 16);
 check('geo: catalogSha matches catalog.json', geo.catalogSha === catSha, geo.catalogSha + ' vs ' + catSha);
@@ -200,15 +213,75 @@ check('geo: every multi-slot filter has rects or override', uncoveredGeo.length 
   multiIds.length + ' multi | ' + Object.keys(geo.rects || {}).length + ' rects | ' + Object.keys(geo.overrides || {}).length + ' overrides');
 const badOverride = Object.keys(geo.overrides || {}).filter(id => !catalog.f.some(r => r[0] === id));
 check('geo: overrides reference catalog ids', badOverride.length === 0, badOverride.join(', ') || 'ok');
+const lays = catalog.lays || [];
+const badOverrideShape = Object.entries(geo.overrides || {}).filter(([id, ov]) =>
+  !ov || !(Number.isInteger(ov.slots) && ov.slots >= 1 && ov.slots <= 5) || !lays.includes(ov.layout));
+check('geo: overrides have valid slots/layout', badOverrideShape.length === 0,
+  badOverrideShape.map(([id]) => id).join(', ') || Object.keys(geo.overrides || {}).length + ' overrides');
 check('geo: no fallback multi frames', (geo.fallback || 0) === 0, 'fallback=' + geo.fallback);
+
+// Effective multi slots must equal the rect count; single-slot frames carry no rects.
+const slotMismatch = [];
+let effectiveMulti = 0;
+for (const r of catalog.f) {
+  const id = r[0];
+  const ov = (geo.overrides || {})[id];
+  const eff = ov && ov.slots ? ov.slots : r[8];
+  const rr = (geo.rects || {})[id];
+  if (eff > 1) {
+    effectiveMulti++;
+    if (!rr || rr.length !== eff) slotMismatch.push(id + ':' + (rr ? rr.length : 0) + '!=' + eff);
+  } else if (rr && rr.length) {
+    slotMismatch.push(id + ':single-with-rects');
+  }
+}
+check('geo: effective multi rects length === slots', slotMismatch.length === 0,
+  slotMismatch.slice(0, 6).join(', ') || effectiveMulti + ' multi, ' + Object.keys(geo.rects || {}).length + ' rects');
+
+function readingOrder(rects) {
+  if (!Array.isArray(rects) || rects.length < 2) return rects;
+  const hs = rects.map(r => r[3]).sort((a, b) => a - b);
+  const med = hs[Math.floor(hs.length / 2)];
+  const tol = Math.max(20, Math.round(med * 0.35));
+  const items = rects.map(r => ({ r }));
+  items.sort((a, b) => (a.r[1] - b.r[1]) || (a.r[0] - b.r[0]));
+  const rows = [];
+  for (const it of items) {
+    let row = null;
+    for (const rw of rows) if (Math.abs(rw.y - it.r[1]) <= tol) { row = rw; break; }
+    if (!row) { row = { y: it.r[1], items: [] }; rows.push(row); }
+    row.items.push(it);
+  }
+  rows.sort((a, b) => a.y - b.y);
+  const out = [];
+  for (const rw of rows) {
+    rw.items.sort((a, b) => a.r[0] - b.r[0]);
+    for (const it of rw.items) out.push(it.r);
+  }
+  return out;
+}
+const orderExempt = geo.orderExempt || [];
+const badOrder = [];
+for (const [id, rr] of Object.entries(geo.rects || {})) {
+  if (orderExempt.includes(id)) continue;
+  const sorted = readingOrder(rr.map(q => q.slice()));
+  const same = rr.every((q, i) => q[0] === sorted[i][0] && q[1] === sorted[i][1] && q[2] === sorted[i][2] && q[3] === sorted[i][3]);
+  if (!same) badOrder.push(id);
+}
+check('geo: rects in reading order (manual-order exempt)', badOrder.length === 0,
+  badOrder.slice(0, 6).join(', ') || ((Object.keys(geo.rects || {}).length - orderExempt.length) + ' checked, ' + orderExempt.length + ' exempt'));
 
 // ------------------------------------------------------------- built scripts
 const rcSrc = fs.existsSync(path.join(ROOT, 'locket-rc.js')) ? fs.readFileSync(path.join(ROOT, 'locket-rc.js'), 'utf8') : '';
 check('locket-rc.js: camera_filter_config embedded', rcSrc.indexOf('camera_filter_config') !== -1 && rcSrc.indexOf('remoteFilters') !== -1);
 check('locket-rc.js: celebrity_filter_config embedded', rcSrc.indexOf('celebrity_filter_config') !== -1 && rcSrc.indexOf('locket_admin_custom') !== -1);
 check('locket-rc.js: 520 filters baked', rcSrc.indexOf('pb_cosmic_besties') !== -1 && rcSrc.indexOf('pb_khung1_han_toan') !== -1);
+const hdRcMissing = hdRows.filter(r => rcSrc.indexOf(String(r[6])) === -1);
+check('locket-rc.js: HD webp URLs + hd token baked', hdRows.length > 0 && hdRcMissing.length === 0,
+  hdRows.length + ' HD rows' + (hdRcMissing.length ? ', missing ' + hdRcMissing.slice(0, 3).map(r => r[0]).join(',') : ''));
 const filterSrc = fs.existsSync(path.join(ROOT, 'locket-filter.js')) ? fs.readFileSync(path.join(ROOT, 'locket-filter.js'), 'utf8') : '';
 check('locket-filter.js: signed POST + mock fallback', filterSrc.indexOf('X-Lalla-Filter-Sig') !== -1 && filterSrc.indexOf("frame: 'mock'") !== -1);
+check('locket-filter.js: stateless strip session baked', filterSrc.indexOf('lalla_photos') !== -1 && filterSrc.indexOf('$persistentStore') !== -1 && filterSrc.indexOf('lalla_strip_v2') !== -1 && /var MULTI = \{/.test(filterSrc));
 const needNames = ['locket_region', 'locket_filter_req', 'locket_filter_resp', 'locket_api'];
 const scriptNames = new Set(scripts.map(s => s.name));
 const missingScripts = needNames.filter(n => !scriptNames.has(n));

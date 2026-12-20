@@ -1,17 +1,18 @@
 <#
 .SYNOPSIS
-    Publish the lalla v6.0 Stash bundle to GitHub (olcphm-ctrl/lalla).
+    Publish the lalla v6.1 Stash bundle to GitHub (olcphm-ctrl/lalla).
 
 .DESCRIPTION
     Clones the repo into a throwaway directory, copies every local artifact
-    (scripts, stash-config.yaml, README.md, src/*.json, server/*, tools/*,
-    assets/filters/*.png - never server/node_modules), commits, pushes with a
-    PAT passed via http.extraHeader (never written to .git/config), then
-    re-downloads the pushed files and compares SHA-256 against local bytes.
+    (scripts, stash-config.yaml, README.md, package.json, vercel.json, Dockerfile,
+    api/*, src/*.json, server/*, tools/*, assets/filters/*.png + *.webp - never
+    server/node_modules), commits, pushes with a PAT passed via http.extraHeader
+    (never written to .git/config), then re-downloads the pushed files and
+    compares SHA-256 against local bytes.
 
-    Verification uses System.Net.WebClient.DownloadFile to a temp file, so PNG
-    and JS bytes are hashed exactly as stored (no text decoding). Every text /
-    code file is verified plus 3 PNG samples (first, middle, last by name).
+    Verification uses System.Net.WebClient.DownloadFile to a temp file, so PNG,
+    WebP and JS bytes are hashed exactly as stored (no text decoding). Every
+    text / code file is verified plus PNG and HD WebP frame samples.
 
 .PARAMETER Token
     GitHub PAT with contents:write. Defaults to $env:GH_TOKEN or $env:GITHUB_TOKEN.
@@ -40,26 +41,33 @@ $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $rootFiles = @(
     'stash-config.yaml', 'README.md',
     'locket-header.js', 'locket-sub.js', 'locket-rc.js',
-    'locket-api.js', 'locket-region.js', 'locket-filter.js'
+    'locket-api.js', 'locket-region.js', 'locket-filter.js',
+    'package.json', 'vercel.json', 'Dockerfile', '.dockerignore', '.vercelignore'
 )
 $serverFiles = @(
-    'server/server.js', 'server/geo.js', 'server/config.json',
+    'server/server.js', 'server/handler.js', 'server/geo.js', 'server/config.json',
     'server/package.json', 'server/package-lock.json'
 )
 
 $srcDir = Join-Path $root 'src'
 $toolsDir = Join-Path $root 'tools'
+$apiDir = Join-Path $root 'api'
 $assetsDir = Join-Path $root 'assets\filters'
 
 if (-not (Test-Path $srcDir)) { throw "missing dir: $srcDir" }
 if (-not (Test-Path $toolsDir)) { throw "missing dir: $toolsDir" }
+if (-not (Test-Path $apiDir)) { throw "missing dir: $apiDir" }
 if (-not (Test-Path $assetsDir)) { throw "missing dir: $assetsDir" }
 
+$apiFiles = @(Get-ChildItem $apiDir -File | Sort-Object Name | ForEach-Object { 'api/' + $_.Name })
 $srcFiles = @(Get-ChildItem $srcDir -File | Sort-Object Name | ForEach-Object { 'src/' + $_.Name })
 $toolsFiles = @(Get-ChildItem $toolsDir -File | Sort-Object Name | ForEach-Object { 'tools/' + $_.Name })
-$assetFiles = @(Get-ChildItem $assetsDir -File -Filter '*.png' | Sort-Object Name | ForEach-Object { 'assets/filters/' + $_.Name })
+$allAssetFiles = @(Get-ChildItem $assetsDir -File | Where-Object { $_.Extension -in '.png', '.webp' } | Sort-Object Name)
+$assetFiles = @($allAssetFiles | ForEach-Object { 'assets/filters/' + $_.Name })
+$pngFiles = @($allAssetFiles | Where-Object { $_.Extension -eq '.png' })
+$webpFiles = @($allAssetFiles | Where-Object { $_.Extension -eq '.webp' })
 
-$files = @($rootFiles) + $srcFiles + $serverFiles + $toolsFiles + $assetFiles
+$files = @($rootFiles) + $apiFiles + $srcFiles + $serverFiles + $toolsFiles + $assetFiles
 
 # ---------------------------------------------------------------- git helper
 # Native stderr is not an exception. Capture it as text, keep $LASTEXITCODE explicit.
@@ -87,8 +95,8 @@ foreach ($f in $files) {
 if ($missing.Count -gt 0) { throw ("missing local files:`n  " + ($missing -join "`n  ")) }
 
 $cat = Get-Content (Join-Path $root 'src\catalog.json') -Raw | ConvertFrom-Json
-if ($assetFiles.Count -lt $cat.f.Count) {
-    throw "assets/filters has $($assetFiles.Count) PNG, catalog has $($cat.f.Count) filters"
+if ($allAssetFiles.Count -lt $cat.f.Count) {
+    throw "assets/filters has $($allAssetFiles.Count) frame files ($($pngFiles.Count) png + $($webpFiles.Count) webp), catalog has $($cat.f.Count) filters"
 }
 if (-not $DryRun -and -not $Token) {
     throw "no token. set `$env:GH_TOKEN or pass -Token. (public read works without one, push does not)"
@@ -100,10 +108,14 @@ foreach ($f in $files) {
     $p = Join-Path $root ($f -replace '/', '\')
     $h = (Get-FileHash $p -Algorithm SHA256).Hash.ToLower()
     $localHash[$f] = $h
-    Write-Host ("  {0,-32} {1,8} bytes  {2}" -f $f, (Get-Item $p).Length, $h.Substring(0, 16))
+    if ($f -notmatch '^assets/filters/') {
+        Write-Host ("  {0,-32} {1,8} bytes  {2}" -f $f, (Get-Item $p).Length, $h.Substring(0, 16))
+    }
 }
-Write-Host ("  total: {0} files (`$root={1}, src={2}, server={3}, tools={4}, assets={5})" -f `
-    $files.Count, $rootFiles.Count, $srcFiles.Count, $serverFiles.Count, $toolsFiles.Count, $assetFiles.Count)
+$assetBytes = ($allAssetFiles | Measure-Object -Property Length -Sum).Sum
+Write-Host ("  assets/filters/*                {0} files ({1} png + {2} webp), {3:N0} bytes" -f $assetFiles.Count, $pngFiles.Count, $webpFiles.Count, $assetBytes)
+Write-Host ("  total: {0} files (`$root={1}, api={2}, src={3}, server={4}, tools={5}, assets={6})" -f `
+    $files.Count, $rootFiles.Count, $apiFiles.Count, $srcFiles.Count, $serverFiles.Count, $toolsFiles.Count, $assetFiles.Count)
 
 # ---------------------------------------------------------------- clone
 $work = Join-Path $env:TEMP ('lalla-deploy-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -166,15 +178,16 @@ try {
                 Git-Run @('diff', '--cached', '--name-status') |
                     Where-Object { $_ -and ($_ -notmatch 'assets/filters/') } |
                     ForEach-Object { Write-Host "  $_" }
-                Write-Host ("  assets/filters/*.png: {0} files" -f @($stagedPaths | Where-Object { $_ -match '^assets/filters/' }).Count)
+                Write-Host ("  assets/filters/*: {0} files ({1} png + {2} webp)" -f @($stagedPaths | Where-Object { $_ -match '^assets/filters/' }).Count, $pngFiles.Count, $webpFiles.Count)
             }
             else {
-                $msg = "locket v6.0: Gold vinh vien + photobooth compositor (520 filter / 223 multi-slot)`n`n" +
-                       "scripts: locket-header, locket-sub, locket-rc, locket-api, locket-region, locket-filter`n" +
-                       "stash-config.yaml: 14 scripts, 30 mitm hosts, Locket rules before googleapis`n" +
-                       "src: catalog, geo, captions, entries (gen-rc/gen-filter/gen-geo sources)`n" +
-                       "server: signed compositor (sharp) + geo rects, config.json`n" +
-                       "assets/filters: 577 PNG (520 base + 57 live)`n" +
+                $msg = "locket v6.1: HD frames 211 webp + photobooth always-on (Vercel/Docker)`n`n" +
+                       "assets/filters: 211 HD webp (hd-20261220-v1, 1080-1920px) + 366 png = 577 frames`n" +
+                       "src: catalog webp URLs + geo reading order (224 multi, 6 manual, 2 order-exempt)`n" +
+                       "server: handler.js shared core (stateless lalla_photos strip, compact locketJSON, webp frames); server.js thin LAN wrapper`n" +
+                       "api/index.js + vercel.json + Dockerfile + package.json: always-on hosting`n" +
+                       "locket-filter.js: MULTI 224, persistentStore strip session, canonical body signed after lalla_photos append`n" +
+                       "locket-rc.js: 520 filters, HD webp URLs baked`n" +
                        "tools: check-config, test-scripts, test-server, gen-rc, gen-filter, gen-geo, deploy"
                 $log = Git-Run (@('-c', 'user.name=loc', '-c', 'user.email=loc@users.noreply.github.com') +
                                 @('commit', '-m', $msg))
@@ -202,12 +215,17 @@ if (-not $pushed) { Write-Host "`n== remote already up to date" -ForegroundColor
 # WebClient.DownloadFile keeps PNG/JS byte-exact (Invoke-WebRequest text decode does not).
 Write-Host "`n== verify raw URLs (WebClient.DownloadFile, SHA-256)" -ForegroundColor Cyan
 
-$verifyList = @($rootFiles) + $srcFiles + $serverFiles + $toolsFiles
-if ($assetFiles.Count -gt 0) {
-    $verifyList += $assetFiles[0]
-    $verifyList += $assetFiles[[int]($assetFiles.Count / 2)]
-    $verifyList += $assetFiles[$assetFiles.Count - 1]
+$verifyList = @($rootFiles) + $apiFiles + $srcFiles + $serverFiles + $toolsFiles
+$assetSampleNames = @()
+if ($pngFiles.Count -gt 0) {
+    $assetSampleNames += @($pngFiles[0].Name, $pngFiles[[int]($pngFiles.Count / 2)].Name, $pngFiles[$pngFiles.Count - 1].Name)
 }
+foreach ($n in @('pb_khung4_kuromi_no_tim.webp', 'cmt_locket.webp')) {
+    if (Test-Path (Join-Path $assetsDir $n)) { $assetSampleNames += $n }
+}
+if ($webpFiles.Count -gt 0) { $assetSampleNames += $webpFiles[$webpFiles.Count - 1].Name }
+$assetSampleNames = @($assetSampleNames | Select-Object -Unique)
+foreach ($n in $assetSampleNames) { $verifyList += ('assets/filters/' + $n) }
 
 function Get-RemoteSha256 {
     param([string]$Url)
@@ -252,5 +270,5 @@ foreach ($f in $verifyList) {
 }
 
 if ($fail) { throw "$fail file(s) did not match after push" }
-Write-Host ("`n== deployed: {0} verified ({1} text/code + 3 PNG samples), 0 mismatches; {2} PNG pushed" -f `
-    $verifyList.Count, ($verifyList.Count - 3), $assetFiles.Count) -ForegroundColor Green
+Write-Host ("`n== deployed: {0} verified ({1} text/code + {2} frame samples), 0 mismatches; {3} frames pushed ({4} png + {5} webp)" -f `
+    $verifyList.Count, ($verifyList.Count - $assetSampleNames.Count), $assetSampleNames.Count, $assetFiles.Count, $pngFiles.Count, $webpFiles.Count) -ForegroundColor Green

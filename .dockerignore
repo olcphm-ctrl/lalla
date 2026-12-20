@@ -1,0 +1,16 @@
+.git
+.gitignore
+.gitattributes
+.vercelignore
+.dockerignore
+Dockerfile
+vercel.json
+README.md
+stash-config.yaml
+locket-*.js
+tools
+server/node_modules
+server/.hd-cache
+server/*.log
+*.log
+outputs
