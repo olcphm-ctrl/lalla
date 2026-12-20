@@ -1,10 +1,7 @@
-# deps + runtime noise - not part of the served bundle
+# deps + runtime noise — not part of the served bundle
 server/node_modules/
-server/.hd-cache/
 server/*.log
 *.log
 _*.js
-.vercel/
-.vercel
 .DS_Store
 Thumbs.db

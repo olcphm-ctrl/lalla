@@ -11,8 +11,7 @@ const DETECT_MERGE_GAP_RATIO = 0.015;
 function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
 // A min-area transparent component is frame noise (outside margin, ribbon,
-// corner trim) when it touches the canvas edge and is thin / ragged / huge /
-// an exterior full-height side strip or full-width top/bottom strip.
+// corner trim) when it touches the canvas edge and is thin / ragged / huge.
 function isNoise(bx, W, H) {
   const w = bx.x1 - bx.x0 + 1, h = bx.y1 - bx.y0 + 1;
   const bboxArea = w * h;
@@ -20,11 +19,6 @@ function isNoise(bx, W, H) {
   const edges = (bx.x0 <= 1 ? 1 : 0) + (bx.y0 <= 1 ? 1 : 0) +
                 (bx.x1 >= W - 2 ? 1 : 0) + (bx.y1 >= H - 2 ? 1 : 0);
   if (edges === 0) return false;
-  // Exterior margin strips: full-height transparent band hugging the left or
-  // right edge (<=30% of the width), or full-width band on top/bottom
-  // (<=30% of the height). These are frame cut-outs, never photo windows.
-  if (h >= 0.95 * H && w <= 0.3 * W && (bx.x0 <= 1 || bx.x1 >= W - 2)) return true;
-  if (w >= 0.95 * W && h <= 0.3 * H && (bx.y0 <= 1 || bx.y1 >= H - 2)) return true;
   if (edges >= 3 && bx.area < 0.5 * bboxArea) return true;      // ragged border blob
   if (edges >= 2 && Math.min(w, h) <= 0.2 * minSide) return true; // edge strip / corner sliver
   if (Math.min(w, h) <= 0.13 * minSide) return true;             // thin edge decoration band

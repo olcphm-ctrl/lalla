@@ -1,5 +1,4 @@
-// test-scripts.js — chạy toàn bộ script trong VM giả lập Stash, kiểm tra payload v6.2
-// (HMAC-free FNV signature, HD webp URLs, strip session trong $persistentStore)
+// test-scripts.js — chạy toàn bộ script trong VM giả lập Stash, kiểm tra payload v6.0
 // Usage: node tools/test-scripts.js
 'use strict';
 const fs = require('fs');
@@ -35,20 +34,6 @@ function fnv1a32(s) {
 function expectedSig(ts, len) {
   return fnv1a32(CFG.key + ':' + ts + ':' + len) +
          fnv1a32(ts + ':' + CFG.key + ':' + CFG.salt + ':' + len);
-}
-// Stash/Loon-style persistent store stub: read(key) -> string|null, write(value, key)
-function makeStore() {
-  const data = {};
-  return {
-    data,
-    read(key) { return Object.prototype.hasOwnProperty.call(data, key) ? data[key] : null; },
-    write(value, key) { data[key] = value; return true; },
-  };
-}
-function storeObj(store) {
-  const raw = store.data['lalla_strip_v2'];
-  if (!raw) return {};
-  try { return JSON.parse(raw); } catch (e) { return null; }
 }
 
 // ============================================================ locket-header.js
@@ -194,9 +179,6 @@ function storeObj(store) {
   const byId = {};
   for (const f of cam.remoteFilters) byId[f.id] = f;
   check('rc: remote filter URLs point to raw GitHub assets', cam.remoteFilters.every(f => f.imageUrl.indexOf('https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/assets/filters/') === 0 && /\?v=/.test(f.imageUrl)));
-  const webpRows = cam.remoteFilters.filter(f => /\.webp(\?|$)/i.test(f.imageUrl));
-  check('rc: 211 HD webp frames carry hd token', webpRows.length === 211 && webpRows.every(f => f.imageUrl.indexOf('.webp?v=hd-20261220-v1&s=') !== -1), webpRows.length + ' webp');
-  check('rc: kuromi HD URL baked', byId.pb_khung4_kuromi_no_tim && byId.pb_khung4_kuromi_no_tim.imageUrl === 'https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/assets/filters/pb_khung4_kuromi_no_tim.webp?v=hd-20261220-v1&s=efbec8a49f3a', byId.pb_khung4_kuromi_no_tim && byId.pb_khung4_kuromi_no_tim.imageUrl);
   check('rc: caption pb_khung2_khi_tinh_iu_den -> 1 / single_1', byId.pb_khung2_khi_tinh_iu_den && byId.pb_khung2_khi_tinh_iu_den.slots === 1 && byId.pb_khung2_khi_tinh_iu_den.layout === 'single_1');
   check('rc: geo override pb_4cut_tet_clipboard -> 2 / multi_2', byId.pb_4cut_tet_clipboard && byId.pb_4cut_tet_clipboard.slots === 2 && byId.pb_4cut_tet_clipboard.layout === 'multi_2');
   check('rc: geo override pb_khung1_han_toan -> 1 / single_1', byId.pb_khung1_han_toan && byId.pb_khung1_han_toan.slots === 1 && byId.pb_khung1_han_toan.layout === 'single_1');
@@ -338,30 +320,13 @@ function storeObj(store) {
     $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: { 'User-Agent': 'Locket/3938', 'Content-Type': 'application/json', 'Authorization': 'Bearer tok' }, body: reqBody }
   });
   check('filter req: posts to compositor base', captured && captured.url === target && /^https?:\/\//.test(bakedBase), captured && captured.url);
-  let sent = null;
-  try { sent = JSON.parse(captured.body); } catch (e) { sent = null; }
-  check('filter req: multi-slot body keeps fields + adds lalla_photos', sent && sent.imageUrl === photoURL && sent.filterId === 'pb_cosmic_besties' && sent.uid === 'user_abc123' && sent.note === 'Ảnh 😀' &&
-    Array.isArray(sent.lalla_photos) && sent.lalla_photos.length === 1 && sent.lalla_photos[0] === photoURL && captured.body === JSON.stringify(sent),
-    sent && ('photos=' + JSON.stringify(sent.lalla_photos)));
+  check('filter req: body forwarded unchanged', captured && captured.body === reqBody);
   const ts = captured && captured.headers['X-Lalla-Filter-Ts'];
   const sig = captured && captured.headers['X-Lalla-Filter-Sig'];
-  const len = Buffer.byteLength(captured.body, 'utf8');
+  const len = Buffer.byteLength(reqBody, 'utf8');
   check('filter req: FNV signature matches server (UTF-8 len)', /^\d+$/.test(String(ts)) && sig === expectedSig(ts, len), 'len=' + len + ' sig=' + sig);
   check('filter req: forwards auth + UA + content-type', captured && captured.headers['Authorization'] === 'Bearer tok' && captured.headers['User-Agent'] === 'Locket/3938' && captured.headers['Content-Type'] === 'application/json');
   check('filter req: success short-circuits response', r && r.response && r.response.status === 200 && JSON.parse(r.response.body).frame === 'burned');
-
-  // single-slot filter: body must stay byte-identical, no strip store touched
-  let cap1 = null;
-  const singleStore = makeStore();
-  const singleURL = 'https://cdn.locketcamera.com/users/user_single01/photo.jpg';
-  const singleBody = JSON.stringify({ imageUrl: singleURL, filterId: 'lens_korean_soft_glow', uid: 'user_single01' });
-  const rSingle = run(src, {
-    $persistentStore: singleStore,
-    $httpClient: { post: (opts, cb) => { cap1 = opts; cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'burned', result: { outputUrl: 'data:image/jpeg;base64,AAA', status: 200 } })); } },
-    $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: { 'Content-Type': 'application/json' }, body: singleBody }
-  });
-  check('filter req: single-slot body byte-identical (no lalla_photos)', cap1 && cap1.body === singleBody && cap1.body.indexOf('lalla_photos') === -1);
-  check('filter req: single-slot leaves strip store untouched', singleStore.data['lalla_strip_v2'] === undefined && rSingle && JSON.parse(rSingle.response.body).frame === 'burned');
 
   const rErr = run(src, {
     $httpClient: { post: (opts, cb) => cb(new Error('connect ECONNREFUSED'), null, null) },
@@ -394,205 +359,11 @@ function storeObj(store) {
   });
   check('filter req: missing photoURL passes through', rNoPhoto && Object.keys(rNoPhoto).length === 0 && !called);
 
-  // no $httpClient (URL-rewrite engine): fail fast with a mock, never rewrite to the LAN base
-  const rNoHttp = run(src, {
+  // URL-rewrite engine fallback (no $httpClient)
+  const rRewrite = run(src, {
     $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: { Host: 'api.locketcamera.com', 'Content-Length': '10', 'User-Agent': 'Locket/3938' }, body: reqBody }
   });
-  let noHttpJson = null;
-  try { noHttpJson = JSON.parse(rNoHttp.response.body); } catch (e) { /* ignore */ }
-  check('filter req: no-$httpClient -> immediate mock 200 (original photo)', rNoHttp && rNoHttp.response && rNoHttp.response.status === 200 && noHttpJson && noHttpJson.ok === true && noHttpJson.frame === 'mock' && noHttpJson.result.outputUrl === photoURL && noHttpJson.result.data.output_url === photoURL);
-
-  // body as Uint8Array (binary-mode engines hand $request.body as bytes)
-  {
-    const bytesBody = JSON.stringify({ data: { image_url: singleURL, filter_id: 'lens_korean_soft_glow' } });
-    let capB = null;
-    const rBytes = run(src, {
-      $httpClient: { post: (opts, cb) => { capB = opts; cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'burned', result: { outputUrl: 'https://cdn.example/x.jpg', status: 200 } })); } },
-      $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: new Uint8Array(Buffer.from(bytesBody, 'utf8')) }
-    });
-    check('filter req: Uint8Array body decoded + signed + forwarded', capB && capB.body === bytesBody && capB.headers['X-Lalla-Filter-Sig'] === expectedSig(capB.headers['X-Lalla-Filter-Ts'], Buffer.byteLength(bytesBody, 'utf8')) && rBytes && JSON.parse(rBytes.response.body).frame === 'burned');
-  }
-
-  // app-style 1.5 MB body without an inline photo -> slim canonical body, signed
-  {
-    const bigMeta = JSON.stringify({ data: { image_url: singleURL, filter_id: 'lens_korean_soft_glow' }, blob: 'x'.repeat(40000) });
-    let capBig = null;
-    const rBig = run(src, {
-      $httpClient: { post: (opts, cb) => { capBig = opts; cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'burned', result: { outputUrl: 'data:image/jpeg;base64,AAA', status: 200 } })); } },
-      $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: bigMeta }
-    });
-    let slimObj = null;
-    try { slimObj = JSON.parse(capBig.body); } catch (e) { slimObj = null; }
-    check('filter req: big metadata-only body slimmed + signed', capBig && slimObj && slimObj.image_url === singleURL && slimObj.filter_id === 'lens_korean_soft_glow' && !('blob' in slimObj) &&
-      capBig.headers['X-Lalla-Filter-Sig'] === expectedSig(capBig.headers['X-Lalla-Filter-Ts'], Buffer.byteLength(capBig.body, 'utf8')) &&
-      rBig && JSON.parse(rBig.response.body).frame === 'burned', capBig && ('body=' + capBig.body.length + 'b'));
-  }
-  // app-style body WITH an inline base64 photo -> forwarded untouched (server uses the bytes)
-  {
-    const bigPhotoBody = JSON.stringify({ data: { image_url: singleURL, filter_id: 'lens_korean_soft_glow' }, image_data: 'data:image/jpeg;base64,/9j/' + 'A'.repeat(30000) });
-    let capPh = null;
-    const rPh = run(src, {
-      $httpClient: { post: (opts, cb) => { capPh = opts; cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'burned', result: { outputUrl: 'data:image/jpeg;base64,AAA', status: 200 } })); } },
-      $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: bigPhotoBody }
-    });
-    check('filter req: big inline-photo body kept + signed', capPh && capPh.body === bigPhotoBody &&
-      capPh.headers['X-Lalla-Filter-Sig'] === expectedSig(capPh.headers['X-Lalla-Filter-Ts'], Buffer.byteLength(bigPhotoBody, 'utf8')) &&
-      rPh && JSON.parse(rPh.response.body).frame === 'burned', capPh && ('body=' + capPh.body.length + 'b'));
-  }
-  // multi-slot big metadata-only body -> slim + lalla_photos
-  {
-    const bigMulti = JSON.stringify({ data: { image_url: singleURL, filter_id: 'pb_cosmic_besties' }, blob: 'y'.repeat(40000) });
-    let capM = null;
-    const rM = run(src, {
-      $persistentStore: makeStore(),
-      $httpClient: { post: (opts, cb) => { capM = opts; cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'strip', photos: 1, slots: 4, lalla_photos: [singleURL], result: { outputUrl: 'data:image/jpeg;base64,AAA', status: 200 } })); } },
-      $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: bigMulti }
-    });
-    let slimM = null;
-    try { slimM = JSON.parse(capM.body); } catch (e) { slimM = null; }
-    check('filter req: big multi body slimmed + lalla_photos kept', capM && slimM && slimM.filter_id === 'pb_cosmic_besties' && slimM.image_url === singleURL &&
-      Array.isArray(slimM.lalla_photos) && slimM.lalla_photos.length === 1 && !('blob' in slimM) && rM && JSON.parse(rM.response.body).frame === 'strip', capM && ('body=' + capM.body.length + 'b'));
-  }
-
-  // circuit breaker: failure trips, open breaker skips POST, expiry retries + clears
-  // (single-base copy so the fallback list baked in locket-filter.js does not mask the breaker)
-  {
-    const cfgM0 = src.match(/var CFG = (\{[^}]*\});/);
-    const liveCfg0 = JSON.parse(cfgM0[1]);
-    const singleSrc = src.replace(cfgM0[0], 'var CFG = ' + JSON.stringify(Object.assign({}, liveCfg0, { base: bakedBase, bases: [bakedBase] })) + ';');
-    const store = makeStore();
-    const reqThis = { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: JSON.stringify({ imageUrl: photoURL, filterId: 'pb_cosmic_besties', uid: 'user_abc123' }) };
-    let posts = 0;
-    const rFail = run(singleSrc, {
-      $persistentStore: store,
-      $httpClient: { post: (opts, cb) => { posts++; cb(new Error('timeout'), null, null); } },
-      $request: reqThis
-    });
-    let br = {};
-    try { br = JSON.parse(store.data['lalla_base_down_v1'] || '{}'); } catch (e) { br = {}; }
-    check('filter breaker: failure trips breaker for base + mock', posts === 1 && typeof br[bakedBase] === 'number' && br[bakedBase] > Date.now() && JSON.parse(rFail.response.body).frame === 'mock', 'posts=' + posts);
-    const rSkip = run(singleSrc, {
-      $persistentStore: store,
-      $httpClient: { post: (opts, cb) => { posts++; cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'burned', result: { outputUrl: photoURL, status: 200 } })); } },
-      $request: reqThis
-    });
-    check('filter breaker: open -> mock without POST', posts === 1 && JSON.parse(rSkip.response.body).frame === 'mock', 'posts=' + posts);
-    store.data['lalla_base_down_v1'] = JSON.stringify({ [bakedBase]: Date.now() - 1 });
-    const rRecover = run(singleSrc, {
-      $persistentStore: store,
-      $httpClient: { post: (opts, cb) => { posts++; cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'burned', result: { outputUrl: photoURL, status: 200 } })); } },
-      $request: reqThis
-    });
-    check('filter breaker: expired -> retries, success clears key', posts === 2 && JSON.parse(rRecover.response.body).frame === 'burned' && !store.data['lalla_base_down_v1'], 'posts=' + posts);
-  }
-
-  // multi-base fallback: dead base trips its own breaker, next base serves
-  {
-    const cfgMatch = src.match(/var CFG = (\{[^}]*\});/);
-    const liveCfg = JSON.parse(cfgMatch[1]);
-    const deadBase = 'http://127.0.0.1:1';
-    const multiSrc = src.replace(cfgMatch[0], 'var CFG = ' + JSON.stringify(Object.assign({}, liveCfg, { base: deadBase, bases: [deadBase, bakedBase] })) + ';');
-    const store = makeStore();
-    const tried = [];
-    const rMulti = run(multiSrc, {
-      $persistentStore: store,
-      $httpClient: {
-        post: (opts, cb) => {
-          tried.push(opts.url);
-          if (opts.url.indexOf(deadBase) === 0) cb(new Error('ECONNREFUSED'), null, null);
-          else cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'burned', result: { outputUrl: photoURL, status: 200 } }));
-        }
-      },
-      $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: JSON.stringify({ data: { image_url: photoURL, filter_id: 'lens_korean_soft_glow' } }) }
-    });
-    let br2 = {};
-    try { br2 = JSON.parse(store.data['lalla_base_down_v1'] || '{}'); } catch (e) { br2 = {}; }
-    check('filter multi-base: dead base -> fallback base serves, breaker remembers dead only',
-      tried.length === 2 && tried[0] === deadBase + '/generateFilteredImage' && tried[1] === target &&
-      JSON.parse(rMulti.response.body).frame === 'burned' && typeof br2[deadBase] === 'number' && br2[bakedBase] === undefined,
-      tried.join(' -> '));
-  }
-
-  // ---- persistent strip session: 4 captures via $persistentStore (stateless host)
-  {
-    const store = makeStore();
-    const filterId = 'pb_khung4_kuromi_no_tim';
-    const urls = [1, 2, 3, 4].map(i => 'https://cdn.locketcamera.com/users/user_sess001/p' + i + '.jpg');
-    const stripKey = filterId + '|user_sess001';
-    const posts = [];
-    const sessions = [];
-    let allSigOk = true, stepOk = true;
-    for (let i = 0; i < 4; i++) {
-      const body = JSON.stringify({ imageUrl: urls[i], filterId });
-      const rStep = run(src, {
-        $persistentStore: store,
-        $httpClient: {
-          post: (opts, cb) => {
-            posts.push(opts);
-            const sentBody = JSON.parse(opts.body);
-            const photos = sentBody.lalla_photos || [];
-            const okSig = opts.headers['X-Lalla-Filter-Sig'] === expectedSig(opts.headers['X-Lalla-Filter-Ts'], Buffer.byteLength(opts.body, 'utf8'));
-            if (!okSig) allSigOk = false;
-            cb(null, { status: 200 }, JSON.stringify({
-              ok: true, frame: 'strip', photos: photos.length, slots: 4, complete: photos.length >= 4,
-              lalla_photos: photos, result: { outputUrl: 'data:image/jpeg;base64,AAA', status: 200 }
-            }));
-          }
-        },
-        $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok' }, body }
-      }, 10000);
-      const st = storeObj(store);
-      const entry = st && st[stripKey];
-      sessions.push({ sent: JSON.parse(posts[i].body).lalla_photos, entry: entry ? entry.u.slice() : null, resp: JSON.parse(rStep.response.body) });
-      if (i < 3) {
-        if (!entry || entry.u.length !== i + 1 || entry.f !== filterId) stepOk = false;
-      } else if (entry) {
-        stepOk = false;
-      }
-      if (i === 0) {
-        // session key = filterID|uid derived from the /users/<id>/ photo path
-        if (!entry || Object.keys(st).length !== 1) stepOk = false;
-      }
-    }
-    check('filter session: 4 steps chain lalla_photos [1]..[1..4]', stepOk && sessions.every((s, i) =>
-      s.sent.length === i + 1 && s.sent.every((u, k) => u === urls[k])), sessions.map(s => s.sent.length).join('→'));
-    check('filter session: store holds partial list then clears on complete', sessions[0].entry && sessions[0].entry.join(',') === urls[0] &&
-      sessions[1].entry.join(',') === urls.slice(0, 2).join(',') && sessions[2].entry.join(',') === urls.slice(0, 3).join(',') && sessions[3].entry === null,
-      sessions.map(s => s.entry ? s.entry.length : 'x').join('→'));
-    check('filter session: every POST signature matches its canonical body', allSigOk && posts.every(p => p.body === JSON.stringify(JSON.parse(p.body))));
-    check('filter session: 4th response complete=true, store key empty', sessions[3].resp.complete === true && sessions[3].resp.frame === 'strip' && !store.data['lalla_strip_v2']);
-
-    // server error / mock must NOT touch the stored session
-    const store2 = makeStore();
-    const seed = {};
-    seed[stripKey] = { f: filterId, u: urls.slice(0, 2), t: Date.now() };
-    store2.data['lalla_strip_v2'] = JSON.stringify(seed);
-    const rErrStep = run(src, {
-      $persistentStore: store2,
-      $httpClient: { post: (opts, cb) => cb(new Error('timeout'), null, null) },
-      $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: JSON.stringify({ imageUrl: urls[2], filterId }) }
-    }, 10000);
-    const afterErr = storeObj(store2);
-    check('filter session: error leaves stored session unchanged + returns mock', JSON.stringify(afterErr[stripKey].u) === JSON.stringify(urls.slice(0, 2)) && JSON.parse(rErrStep.response.body).frame === 'mock');
-    const rMockStep = run(src, {
-      $persistentStore: store2,
-      $httpClient: { post: (opts, cb) => cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'mock', result: { outputUrl: urls[2], status: 200 } })) },
-      $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: JSON.stringify({ imageUrl: urls[2], filterId }) }
-    }, 10000);
-    check('filter session: mock response leaves stored session unchanged', JSON.stringify(storeObj(store2)[stripKey].u) === JSON.stringify(urls.slice(0, 2)) && JSON.parse(rMockStep.response.body).frame === 'mock');
-
-    // response without lalla_photos -> fall back to the list we sent; stale entry pruned
-    const store3 = makeStore();
-    store3.data['lalla_strip_v2'] = JSON.stringify({ 'pb_x|old': { f: 'pb_x', u: ['https://cdn.locketcamera.com/users/stale001/p1.jpg'], t: Date.now() - 999999 } });
-    const rFallback = run(src, {
-      $persistentStore: store3,
-      $httpClient: { post: (opts, cb) => cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'strip', photos: 1, slots: 4, complete: false, result: { outputUrl: 'data:image/jpeg;base64,AAA', status: 200 } })) },
-      $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: JSON.stringify({ imageUrl: urls[0], filterId }) }
-    }, 10000);
-    const st3 = storeObj(store3);
-    check('filter session: falls back to sent list when response omits lalla_photos', st3[stripKey] && st3[stripKey].u.length === 1 && st3[stripKey].u[0] === urls[0] && JSON.parse(rFallback.response.body).frame === 'strip');
-    check('filter session: stale store entry pruned (TTL)', st3['pb_x|old'] === undefined);
-  }
+  check('filter req: no-$httpClient fallback rewrites URL', rRewrite && rRewrite.url === target && rRewrite.headers && rRewrite.headers['X-Lalla-Filter-Sig'] && rRewrite.headers['Host'] === undefined && rRewrite.headers['Content-Length'] === undefined);
 
   // response phase
   const respRun = (body, status) => run(src, {
@@ -611,24 +382,6 @@ function storeObj(store) {
   check('filter resp: empty body synthesized 200 gold', rResp3.status === 200 && oResp3.ok === true && oResp3.result.status === 200 && oResp3.result.is_gold === true && oResp3.result.unlocked === true);
   const rResp4 = respRun('not-json', 200);
   check('filter resp: invalid JSON synthesized 200', rResp4.status === 200 && JSON.parse(rResp4.body).result.status === 200);
-
-  // upstream error / missing output URL -> fill the original photo URL from $request
-  const rRespFill = run(src, {
-    $request: { url: 'https://api.locketcamera.com/generateFilteredImage', body: JSON.stringify({ data: { image_url: photoURL, filter_id: 'pb_cosmic_besties' } }) },
-    $response: { status: 500, body: JSON.stringify({ error: { message: 'boom' }, result: { status: 500, is_gold: false } }) }
-  });
-  const oRespFill = JSON.parse(rRespFill.body);
-  check('filter resp: missing outputUrl -> fills from $request photo', rRespFill.status === 200 && oRespFill.result.outputUrl === photoURL && oRespFill.result.output_url === photoURL &&
-    oRespFill.result.data.output_url === photoURL && oRespFill.result.data.outputUrl === photoURL && oRespFill.data.output_url === photoURL &&
-    oRespFill.result.is_gold === true && oRespFill.result.status === 200, 'url=' + (oRespFill.result.outputUrl || 'none'));
-
-  // body as Uint8Array (binary-mode response)
-  const rRespBytes = run(src, {
-    $request: { url: 'https://api.locketcamera.com/generateFilteredImage', body: '' },
-    $response: { status: 200, body: new Uint8Array(Buffer.from(JSON.stringify({ result: { data: { output_url: 'https://cdn.example/out.jpg' } } }), 'utf8')) }
-  });
-  const oRespBytes = JSON.parse(rRespBytes.body);
-  check('filter resp: Uint8Array body parsed, https output kept', rRespBytes.status === 200 && oRespBytes.result.data.output_url === 'https://cdn.example/out.jpg' && oRespBytes.result.status === 200);
 }
 
 console.log('\n' + (fail === 0 ? 'ALL PASSED' : fail + ' FAILED') + ' (' + pass + ' checks)');
