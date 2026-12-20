@@ -1,7 +1,10 @@
-# Stash config — bộ locket-*.js v6.0 (Gold ổn định + photobooth compositor)
-# Đổi so với v5.0: thêm locket-api.js, locket-region.js, locket-filter.js, Rev.cat,
-# Remote Config realtime/alias hosts, Locket API/Cloud Functions/storage.
-# Script lấy từ raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/<tên>.js
+# Stash config — bộ locket-*.js v7.0 (Gold ổn định + photobooth ghép khung ngay trên điện thoại)
+# v7.0: locket-filter.js tự tải khung PNG từ raw.githubusercontent.com rồi ghép bằng codec JS
+# chạy trong Stash — KHÔNG cần PC, KHÔNG cần server LAN, KHÔNG cần chung WiFi với máy tính.
+# Bỏ 4 nhóm filter (Photobooth Idol, Bìa Tạp Chí & Check-in, Màu Pro LUT, Filter Màu & Retro)
+# -> còn 414 filter / 16 nhóm. Script lấy từ raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/<tên>.js
+# Dán config này vào Stash (Cấu hình mới), rồi xoá + thêm lại provider locket_filter_req /
+# locket_filter_resp / locket_rc (hoặc xoá cache Stash) để tải bản mới.
 
 mode: rule
 log-level: warning
@@ -149,7 +152,7 @@ http:
       binary-mode: false
       timeout: 15
 
-    # ---------------- Locket Gold v6 ----------------
+    # ---------------- Locket Gold v7 ----------------
     # Request: xoá 4 header điều kiện (ETag/If-Modified) cho RevenueCat + Remote Config + Locket API
     - match: '^https?:\/\/(?:api\.(?:revenuecat\.com|rc-backup\.com)|rev\.cat|firebaseremoteconfig\.googleapis\.com|firebaseremoteconfigrealtime\.googleapis\.com|firebaseremoteconfig\.google\.com|www\.remoteconfig\.googleapis\.com|(?:api\.)?locketcamera\.com|locket\.camera|[a-z0-9.-]+\.cloudfunctions\.net|firebasestorage\.googleapis\.com|storage\.googleapis\.com)\/'
       name: revenuecat_request_header
@@ -166,7 +169,7 @@ http:
       binary-mode: false
       timeout: 15
 
-    # Request + Response: filter/photobooth -> compositor (ky FNV-1a, fallback mock)
+    # Request + Response: filter/photobooth -> điện thoại tự ghép khung (frame raw GitHub, lỗi -> mock)
     - match: '^https?:\/\/(?:[a-z0-9-]+\.)*(?:locketcamera\.com|locket\.camera|cloudfunctions\.net)\/(?:generateFilteredImage|applyFilter)'
       name: locket_filter_req
       type: request
@@ -189,7 +192,7 @@ http:
       binary-mode: false
       timeout: 30
 
-    # Response: Firebase Remote Config -> full Gold template + 520 filter
+    # Response: Firebase Remote Config -> full Gold template + 414 filter / 16 nhóm
     - match: '^https?:\/\/(?:firebaseremoteconfig\.googleapis\.com|firebaseremoteconfigrealtime\.googleapis\.com|firebaseremoteconfig\.google\.com|www\.remoteconfig\.googleapis\.com)\/v1\/projects\/locket-4252a\/'
       name: locket_rc
       type: response

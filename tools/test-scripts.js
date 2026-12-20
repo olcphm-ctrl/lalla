@@ -1,13 +1,11 @@
-// test-scripts.js — chạy toàn bộ script trong VM giả lập Stash, kiểm tra payload v6.0
+// test-scripts.js — chạy toàn bộ script trong VM giả lập Stash, kiểm tra payload v7.0
 // Usage: node tools/test-scripts.js
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..');
-const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'server', 'config.json'), 'utf8'));
 let pass = 0, fail = 0;
 const failed = [];
 function check(name, cond, detail) {
@@ -22,18 +20,6 @@ function run(src, ctx, timeout) {
   const sandbox = Object.assign({ $done: v => out.push(v), console }, ctx);
   vm.runInNewContext(src, sandbox, { timeout: timeout || 10000 });
   return out[0];
-}
-function fnv1a32(s) {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 0x1000193);
-  }
-  return ('00000000' + (h >>> 0).toString(16)).slice(-8);
-}
-function expectedSig(ts, len) {
-  return fnv1a32(CFG.key + ':' + ts + ':' + len) +
-         fnv1a32(ts + ':' + CFG.key + ':' + CFG.salt + ':' + len);
 }
 
 // ============================================================ locket-header.js
@@ -118,6 +104,7 @@ function expectedSig(ts, len) {
 // ================================================================ locket-rc.js
 {
   const src = load('locket-rc.js');
+  const P = require('./policy.js');
   const RC_URL = 'https://firebaseremoteconfig.googleapis.com/v1/projects/locket-4252a/namespaces/firebase:fetch?key=x';
   const serverBody = JSON.stringify({
     state: 'NO_CHANGE',
@@ -172,10 +159,10 @@ function expectedSig(ts, len) {
   check('rc: camera_video_recording 60s/1080p/h265', (() => { const v = JSON.parse(e.camera_video_recording); return v.default.maximum_duration === 60000 && v.default.size === 1080 && v.default.video_codec === 'h265' && v.gold.maximum_duration === 60000; })());
   check('rc: streak_config infinite', (() => { const s = JSON.parse(e.streak_config); return s.minimum_recovery_count === 0 && s.streak_visualization === true && s.streak_visualization_style === 'gradient'; })());
 
-  // camera_filter_config + celebrity_filter_config
+  // camera_filter_config + celebrity_filter_config (v7: 414 filter / 16 group / 414 picker)
   const cam = JSON.parse(e.camera_filter_config);
-  check('rc: camera_filter_config 520 remote filters', Array.isArray(cam.remoteFilters) && cam.remoteFilters.length === 520, cam.remoteFilters && cam.remoteFilters.length);
-  check('rc: camera_filter_config 520 picker ids + 20 sheet groups', Array.isArray(cam.pickerFilters) && cam.pickerFilters.length === 520 && cam.picker_filters.length === 520 && cam.sheetFilters.length === 20 && cam.sheet_filters.length === 20);
+  check('rc: camera_filter_config 414 remote filters', Array.isArray(cam.remoteFilters) && cam.remoteFilters.length === 414, cam.remoteFilters && cam.remoteFilters.length);
+  check('rc: camera_filter_config 414 picker ids + 16 sheet groups', Array.isArray(cam.pickerFilters) && cam.pickerFilters.length === 414 && cam.picker_filters.length === 414 && cam.sheetFilters.length === 16 && cam.sheet_filters.length === 16);
   const byId = {};
   for (const f of cam.remoteFilters) byId[f.id] = f;
   check('rc: remote filter URLs point to raw GitHub assets', cam.remoteFilters.every(f => f.imageUrl.indexOf('https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/assets/filters/') === 0 && /\?v=/.test(f.imageUrl)));
@@ -185,10 +172,17 @@ function expectedSig(ts, len) {
   for (const id4 of ['pb_instant_4cut', 'pb_thanh_hoa', 'pb_nghe_an']) {
     check('rc: 4-slot frame ' + id4 + ' -> 4 / grid_2x2', byId[id4] && byId[id4].slots === 4 && byId[id4].layout === 'grid_2x2' && byId[id4].icon.sfSymbol === 'square.grid.2x2');
   }
-  const sample = byId.lens_korean_soft_glow;
-  check('rc: filter record shape', sample && sample.uid === 'lens_korean_soft_glow' && sample.name === 'Korean Soft Glow ✨' && sample.style === 'cutout' && sample.filterType === 'cutout' && sample.unlocked === true && sample.free === true && sample.overlay === true && sample.icon && sample.icon.sfSymbol === 'sparkles' && Array.isArray(sample.colors) && sample.colors.length === 2);
+  const sample = byId.pb_instant_4cut;
+  check('rc: filter record shape', sample && sample.uid === 'pb_instant_4cut' && sample.name === 'Photobooth 1 Chạm 4 Kiểu 🎞️' && sample.style === 'cutout' && sample.filterType === 'cutout' && sample.unlocked === true && sample.free === true && sample.overlay === true && sample.icon && sample.icon.sfSymbol === 'square.grid.2x2' && Array.isArray(sample.colors) && sample.colors.length === 2 && sample.colors[0] === '#F9A8D4' && sample.colors[1] === '#FDE68A');
+  const droppedGroupIds = ['group_pb_idol', 'group_mv_cover', 'group_anhtu_lut', 'group_color_presets'];
+  const camGroupIds = cam.sheetFilters.map(g => g.id);
+  check('rc: 4 dropped groups absent (16 kept)', camGroupIds.length === 16 && droppedGroupIds.every(g => camGroupIds.indexOf(g) === -1), camGroupIds.length);
+  const droppedLower = new Set([...P.droppedIds].map(id => id.toLowerCase()));
+  check('rc: 106 dropped filter ids absent from filters + picker', !cam.remoteFilters.some(f => droppedLower.has(f.id.toLowerCase())) && !cam.pickerFilters.some(id => droppedLower.has(String(id).toLowerCase())) && cam.sheetFilters.every(g => !g.filterIds.some(id => droppedLower.has(String(id).toLowerCase()))));
+  check('rc: group filterIds all resolve to kept filters', cam.sheetFilters.every(g => g.filterIds.length > 0 && g.filterIds.every(id => byId[id]) && JSON.stringify(g.filterIds) === JSON.stringify(g.filter_ids)));
+  check('rc: picker ids all resolve to kept filters', cam.pickerFilters.every(id => byId[id]) && new Set(cam.pickerFilters).size === 414);
   const cel = JSON.parse(e.celebrity_filter_config);
-  check('rc: celebrity_filter_config wraps camera config', cel.celebrityUid === 'locket_admin_custom' && cel.cameraFilterConfig && cel.cameraFilterConfig.remoteFilters.length === 520 && cel.cameraFilterConfig.pickerFilters.length === 520);
+  check('rc: celebrity_filter_config wraps camera config', cel.celebrityUid === 'locket_admin_custom' && cel.cameraFilterConfig && cel.cameraFilterConfig.remoteFilters.length === 414 && cel.cameraFilterConfig.pickerFilters.length === 414);
 
   // overlays + reaction
   const items = JSON.parse(e.overlay_items);
@@ -215,7 +209,7 @@ function expectedSig(ts, len) {
     try {
       const t2 = JSON.parse(r2.body);
       const c2 = JSON.parse(t2.entries.camera_filter_config);
-      ok = r2.status === 200 && t2.state === 'UPDATE' && t2.vip === true && c2.remoteFilters.length === 520 && t2.entries.camera_filter_sheet_enabled === 'true';
+      ok = r2.status === 200 && t2.state === 'UPDATE' && t2.vip === true && c2.remoteFilters.length === 414 && t2.entries.camera_filter_sheet_enabled === 'true';
     } catch (e) { ok = false; }
     check('rc: self-heal on ' + label, ok, r2 && r2.status);
   }
@@ -307,83 +301,527 @@ function expectedSig(ts, len) {
 }
 
 // ============================================================= locket-filter.js
-{
+// v7 offline compositor: pure-JS codecs + raw GitHub frame PNGs + $persistentStore strip.
+async function runFilterSuite() {
   const src = load('locket-filter.js');
-  const cfgM = src.match(/var CFG = (\{[^}]*\});/);
-  const bakedBase = cfgM ? JSON.parse(cfgM[1]).base : '';
-  const target = bakedBase + '/generateFilteredImage';
-  const photoURL = 'https://cdn.locketcamera.com/users/user_abc123/photo.jpg?x=1';
-  const reqBody = JSON.stringify({ imageUrl: photoURL, filterId: 'pb_cosmic_besties', uid: 'user_abc123', note: 'Ảnh 😀' });
-  let captured = null;
-  const r = run(src, {
-    $httpClient: { post: (opts, cb) => { captured = opts; cb(null, { status: 200 }, JSON.stringify({ ok: true, frame: 'burned', result: { outputUrl: 'data:image/jpeg;base64,AAA', status: 200 } })); } },
-    $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: { 'User-Agent': 'Locket/3938', 'Content-Type': 'application/json', 'Authorization': 'Bearer tok' }, body: reqBody }
-  });
-  check('filter req: posts to compositor base', captured && captured.url === target && /^https?:\/\//.test(bakedBase), captured && captured.url);
-  check('filter req: body forwarded unchanged', captured && captured.body === reqBody);
-  const ts = captured && captured.headers['X-Lalla-Filter-Ts'];
-  const sig = captured && captured.headers['X-Lalla-Filter-Sig'];
-  const len = Buffer.byteLength(reqBody, 'utf8');
-  check('filter req: FNV signature matches server (UTF-8 len)', /^\d+$/.test(String(ts)) && sig === expectedSig(ts, len), 'len=' + len + ' sig=' + sig);
-  check('filter req: forwards auth + UA + content-type', captured && captured.headers['Authorization'] === 'Bearer tok' && captured.headers['User-Agent'] === 'Locket/3938' && captured.headers['Content-Type'] === 'application/json');
-  check('filter req: success short-circuits response', r && r.response && r.response.status === 200 && JSON.parse(r.response.body).frame === 'burned');
+  const P = require('./policy.js');
+  const policyJson = JSON.parse(load('src/filter-policy.json'));
 
-  const rErr = run(src, {
-    $httpClient: { post: (opts, cb) => cb(new Error('connect ECONNREFUSED'), null, null) },
-    $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: reqBody }
-  });
-  let mErr = null;
-  try { mErr = JSON.parse(rErr.response.body); } catch (e) { /* ignore */ }
-  check('filter req: connection error -> 200 mock', rErr && rErr.response.status === 200 && mErr && mErr.ok === true && mErr.frame === 'mock' && mErr.result.outputUrl === photoURL && mErr.result.is_gold === true && mErr.result.is_locked === false && mErr.data.outputUrl === photoURL);
+  // ---------------------------------------------------------------- static
+  const cfgM = src.match(/var CFG = (\{[^\n]*\});/);
+  const catM = src.match(/var CAT = (\{[^\n]*\});/);
+  const dropM = src.match(/var DROPPED = (\{[^\n]*\});/);
+  check('filter: CFG / CAT / DROPPED parseable', !!(cfgM && catM && dropM));
+  const FCFG = JSON.parse(cfgM[1]);
+  const CAT = JSON.parse(catM[1]);
+  const DROPPED = JSON.parse(dropM[1]);
+  const frameBase = FCFG.frameBase;
+  check('filter: frameBase = raw GitHub assets', frameBase === policyJson.frameBase && frameBase === 'https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/assets/filters/', frameBase);
+  check('filter: no LAN / signature / Buffer.from leftovers', !src.includes('192.168.1.7') && !src.includes('X-Lalla-Filter-Sig') && !src.includes('Buffer.from') && !src.includes('$httpClient.post'));
+  check('filter: codecs bundled (jpeg-js + pako + UPNG)', src.includes('The input is not a PNG file') && src.includes('maxResolutionInMP') && src.includes('function decode(jpegData') && src.includes('function encode(imgData'));
+  check('filter: offline config values', FCFG.version === 7 && FCFG.size === 1024 && FCFG.quality === 80 && FCFG.minQuality === 62 && FCFG.maxJpegBytes === 280000 && FCFG.thumbSide === 720 && FCFG.thumbQuality === 72 && FCFG.sessionTtlMin === 60 && FCFG.photoTimeoutSec === 10 && FCFG.frameTimeoutSec === 8 && FCFG.scriptBudgetSec === 27 && FCFG.maxPhotoMP === 32, JSON.stringify(FCFG));
 
-  const rBad = run(src, {
-    $httpClient: { post: (opts, cb) => cb(null, { status: 502 }, 'bad gateway') },
-    $request: { url: 'https://api.locketcamera.com/index.php?action=applyFilter', headers: {}, body: JSON.stringify({ photo_url: photoURL, filter_id: 'khung_test_frame' }) }
-  });
-  check('filter req: non-200 -> mock (prefix khung_)', rBad && rBad.response.status === 200 && JSON.parse(rBad.response.body).frame === 'mock');
-  const rNotJson = run(src, {
-    $httpClient: { post: (opts, cb) => cb(null, { status: 200 }, '<html>proxy</html>') },
-    $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: JSON.stringify({ imageUrl: photoURL, filterId: 'b1spotobot_frame' }) }
-  });
-  check('filter req: 200 non-JSON -> mock (prefix b1spotobot_)', rNotJson && rNotJson.response.status === 200 && JSON.parse(rNotJson.response.body).frame === 'mock');
+  const catIds = Object.keys(CAT);
+  const dropIds = Object.keys(DROPPED);
+  const dropSet = new Set([...P.droppedIds].map(id => id.toLowerCase()));
+  check('filter: CAT = 414 kept filters', catIds.length === 414 && catIds.every(id => P.keptIds.has(id)) && P.keptFilters.every(r => Object.prototype.hasOwnProperty.call(CAT, r[0])), catIds.length);
+  check('filter: DROPPED = 106 removed ids, disjoint from CAT', dropIds.length === 106 && dropIds.every(id => dropSet.has(id) && DROPPED[id] === 1 && !CAT[id]) && catIds.every(id => !DROPPED[id]), dropIds.length);
 
-  let called = false;
-  const rPass = run(src, {
-    $httpClient: { post: (opts, cb) => { called = true; cb(null, { status: 200 }, '{}'); } },
-    $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: JSON.stringify({ imageUrl: photoURL, filterId: 'lens_native_other' }) }
-  });
-  check('filter req: non-catalog non-overlay id passes through', rPass && Object.keys(rPass).length === 0 && !called);
-  const rNoPhoto = run(src, {
-    $httpClient: { post: (opts, cb) => { called = true; cb(null, { status: 200 }, '{}'); } },
-    $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: {}, body: JSON.stringify({ filterId: 'pb_cosmic_besties' }) }
-  });
-  check('filter req: missing photoURL passes through', rNoPhoto && Object.keys(rNoPhoto).length === 0 && !called);
+  const badMeta = [];
+  const slotCounts = {};
+  for (const id of catIds) {
+    const m = CAT[id];
+    if (!Array.isArray(m) || m.length !== 5) { badMeta.push(id + ':shape'); continue; }
+    const file = m[0], slots = m[1], rects = m[4];
+    if (typeof file !== 'string' || !file || !fs.existsSync(path.join(ROOT, 'assets', 'filters', file))) badMeta.push(id + ':file');
+    if (!Number.isInteger(slots) || slots < 1) badMeta.push(id + ':slots');
+    if (rects === null) {
+      if (slots !== 1) badMeta.push(id + ':null-rects');
+    } else if (!Array.isArray(rects) || slots < 2 || rects.length !== slots * 4 || !rects.every(v => Number.isFinite(v))) {
+      badMeta.push(id + ':rects');
+    }
+    slotCounts[slots] = (slotCounts[slots] || 0) + 1;
+  }
+  check('filter: CAT metadata shape + frame files exist', badMeta.length === 0, badMeta.slice(0, 4).join(', '));
+  check('filter: slot distribution 199 / 42 / 19 / 154', slotCounts[1] === 199 && slotCounts[2] === 42 && slotCounts[3] === 19 && slotCounts[4] === 154, JSON.stringify(slotCounts));
 
-  // URL-rewrite engine fallback (no $httpClient)
-  const rRewrite = run(src, {
-    $request: { url: 'https://api.locketcamera.com/generateFilteredImage', headers: { Host: 'api.locketcamera.com', 'Content-Length': '10', 'User-Agent': 'Locket/3938' }, body: reqBody }
-  });
-  check('filter req: no-$httpClient fallback rewrites URL', rRewrite && rRewrite.url === target && rRewrite.headers && rRewrite.headers['X-Lalla-Filter-Sig'] && rRewrite.headers['Host'] === undefined && rRewrite.headers['Content-Length'] === undefined);
+  // -------------------------------------------------------- codec helpers
+  const VENDOR_DIR = path.join(ROOT, 'tools', 'vendor');
+  const jpegDecode = require(path.join(VENDOR_DIR, 'jpeg-decoder.js'));
+  const jpegEncode = require(path.join(VENDOR_DIR, 'jpeg-encoder.js'));
+  const pakoInflate = require(path.join(VENDOR_DIR, 'pako-inflate.min.js'));
+  const UPNG = (function () {
+    const usrc = fs.readFileSync(path.join(VENDOR_DIR, 'UPNG.js'), 'utf8');
+    const win = { pako: pakoInflate };
+    return new Function('window', 'module', 'require', usrc + '\nreturn window.UPNG;')(win, undefined, undefined);
+  })();
 
-  // response phase
-  const respRun = (body, status) => run(src, {
-    $request: { url: 'https://api.locketcamera.com/generateFilteredImage' },
-    $response: { status: status || 200, body: body }
+  function decodeJpeg(bytes) { return jpegDecode(bytes, { useTArray: true, formatAsRGBA: true }); }
+  function decodePngFile(file) {
+    const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'filters', file));
+    const img = UPNG.decode(bytes);
+    return { width: img.width, height: img.height, data: new Uint8Array(UPNG.toRGBA8(img)[0]) };
+  }
+  function px(img, x, y) {
+    const i = ((y | 0) * img.width + (x | 0)) * 4;
+    return [img.data[i], img.data[i + 1], img.data[i + 2], img.data[i + 3]];
+  }
+  function colorDist(a, b) {
+    return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
+  }
+  function b64Bytes(dataUrl) {
+    return new Uint8Array(Buffer.from(String(dataUrl).split(',')[1] || '', 'base64'));
+  }
+  function hexRgb(hex) {
+    return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+  }
+  function frameAlphaAt(frame, ox, oy, S) {
+    const fx = Math.min(frame.width - 1, Math.floor(ox * frame.width / S));
+    const fy = Math.min(frame.height - 1, Math.floor(oy * frame.height / S));
+    return frame.data[(fy * frame.width + fx) * 4 + 3];
+  }
+  function frameTransparentAt(frame, ox, oy, S) {
+    const fx = Math.min(frame.width - 2, Math.max(1, Math.floor(ox * frame.width / S)));
+    const fy = Math.min(frame.height - 2, Math.max(1, Math.floor(oy * frame.height / S)));
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (frame.data[((fy + dy) * frame.width + (fx + dx)) * 4 + 3] >= 8) return false;
+      }
+    }
+    return true;
+  }
+  function paintRgba(w, h, fn) {
+    const rgba = new Uint8Array(w * h * 4);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const c = fn(x, y);
+        const i = (y * w + x) * 4;
+        rgba[i] = c[0]; rgba[i + 1] = c[1]; rgba[i + 2] = c[2]; rgba[i + 3] = 255;
+      }
+    }
+    return rgba;
+  }
+  function encodeJpeg(rgba, w, h, opts) {
+    opts = opts || {};
+    const img = { data: rgba, width: w, height: h };
+    if (opts.exif) img.exifBuffer = opts.exif;
+    return new Uint8Array(jpegEncode(img, opts.quality || 92).data);
+  }
+  function makePhoto(w, h, fn, opts) { return encodeJpeg(paintRgba(w, h, fn), w, h, opts); }
+  function exifTiffOrientation(o) {
+    return new Uint8Array([
+      0x49, 0x49, 0x2A, 0x00, 0x08, 0x00, 0x00, 0x00,
+      0x01, 0x00,
+      0x12, 0x01, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00,
+      o & 255, 0x00, 0x00, 0x00,
+      0x00, 0x00, 0x00, 0x00
+    ]);
+  }
+  function slotRectPx(flat, idx, S) {
+    const b = idx * 4;
+    const x = Math.max(0, Math.round(flat[b] * S / 1200));
+    const y = Math.max(0, Math.round(flat[b + 1] * S / 1200));
+    const x1 = Math.min(S, Math.round((flat[b] + flat[b + 2]) * S / 1200));
+    const y1 = Math.min(S, Math.round((flat[b + 1] + flat[b + 3]) * S / 1200));
+    return { x, y, w: Math.max(1, x1 - x), h: Math.max(1, y1 - y) };
+  }
+  function expectedPlaceholder(meta, idx, S) {
+    const r = slotRectPx(meta[4], idx, S);
+    const x = Math.floor(r.x + r.w / 2), y = Math.floor(r.y + r.h / 2);
+    const iw = Math.max(1, r.w - 1), ih = Math.max(1, r.h - 1);
+    const t = ((x - r.x) / iw + (y - r.y) / ih) * 0.5;
+    const A = hexRgb(meta[2]), B = hexRgb(meta[3]);
+    return { x, y, rgb: [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t] };
+  }
+  function slotCheckDetail(outImg, frame, meta, expectations) {
+    const parts = [];
+    let ok = true;
+    for (let s = 0; s < expectations.length; s++) {
+      const exp = expectations[s];
+      const r = slotRectPx(meta[4], s, 1024);
+      const cx = Math.floor(r.x + r.w / 2), cy = Math.floor(r.y + r.h / 2);
+      let rgb, label;
+      if (exp.photo) { rgb = exp.photo; label = 'P'; }
+      else { rgb = expectedPlaceholder(meta, s, 1024).rgb; label = 'G'; }
+      const act = px(outImg, cx, cy).slice(0, 3);
+      const fa = frameAlphaAt(frame, cx, cy, 1024);
+      const d = colorDist(act, rgb);
+      if (fa >= 8 || d > 35) ok = false;
+      parts.push(label + s + ':d' + Math.round(d) + ',a' + fa);
+    }
+    return { ok, detail: parts.join(' ') };
+  }
+
+  // ------------------------------------------------------------ run harness
+  function runFilter(options) {
+    options = options || {};
+    const script = options.src || src;
+    const store = options.store || new Map();
+    const calls = [];
+    const t0 = Date.now();
+    const request = options.request || {
+      url: 'https://api.locketcamera.com/generateFilteredImage',
+      headers: options.headers || {},
+      body: JSON.stringify(options.body || {})
+    };
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      let safety = null;
+      function finish(v) {
+        if (settled) return;
+        settled = true;
+        if (safety !== null) clearTimeout(safety);
+        resolve({ done: v, calls, store, ms: Date.now() - t0 });
+      }
+      safety = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        reject(new Error('runFilter harness timeout'));
+      }, options.waitMs || 90000);
+      const sandbox = {
+        console: { log: () => {}, warn: () => {}, error: () => {} },
+        setTimeout,
+        clearTimeout,
+        setInterval,
+        clearInterval,
+        $request: request,
+        $persistentStore: {
+          read(key) { const v = store.get(key); return typeof v === 'string' ? v : ''; },
+          write(value, key) { store.set(String(key), String(value)); return true; }
+        },
+        $httpClient: {
+          get(opts, cb) {
+            calls.push({ url: opts.url, timeout: opts.timeout, headers: opts.headers || {}, binaryMode: opts['binary-mode'] });
+            const later = fn => setTimeout(fn, 0);
+            if (opts.url.indexOf(frameBase) === 0) {
+              if (options.hangFrame) return;
+              if (options.failFrame) { later(() => cb(typeof options.failFrame === 'string' ? options.failFrame : 'timeout', null, null)); return; }
+              if (options.frameStatus) { later(() => cb(null, { status: options.frameStatus }, null)); return; }
+              if (options.frameBytes) { const b = options.frameBytes; later(() => cb(null, { status: 200 }, new Uint8Array(b))); return; }
+              const file = opts.url.slice(frameBase.length).split('?')[0];
+              const fpath = path.join(ROOT, 'assets', 'filters', file);
+              if (!fs.existsSync(fpath)) { later(() => cb('no frame ' + file, null, null)); return; }
+              const b = fs.readFileSync(fpath);
+              later(() => cb(null, { status: 200 }, new Uint8Array(b)));
+              return;
+            }
+            if (options.hangPhoto) return;
+            if (options.failPhoto) { later(() => cb(typeof options.failPhoto === 'string' ? options.failPhoto : 'timeout', null, null)); return; }
+            const spec = (options.photoMap && Object.prototype.hasOwnProperty.call(options.photoMap, opts.url))
+              ? options.photoMap[opts.url] : options.photoBytes;
+            if (!spec) { later(() => cb('no photo ' + opts.url, null, null)); return; }
+            if (spec.hang) return;
+            if (spec.error) { later(() => cb(spec.error, null, null)); return; }
+            if (spec.status) { later(() => cb(null, { status: spec.status }, null)); return; }
+            const bytes = spec.bytes || spec;
+            later(() => cb(null, { status: 200 }, new Uint8Array(bytes)));
+          }
+        },
+        $done(v) { finish(v); }
+      };
+      if (options.response !== undefined) sandbox.$response = options.response;
+      try {
+        vm.runInNewContext(script, sandbox, { timeout: 120000 });
+      } catch (e) {
+        if (safety !== null) clearTimeout(safety);
+        if (!settled) { settled = true; reject(e); }
+      }
+    });
+  }
+
+  // ------------------------------------------------------------- fixtures
+  const QUAD = { red: [230, 30, 30], green: [30, 200, 60], blue: [40, 70, 230], yellow: [240, 210, 40] };
+  const solid = c => () => c;
+  const PHOTO_RED = makePhoto(320, 240, solid(QUAD.red));
+  const PHOTO_GREEN = makePhoto(320, 240, solid(QUAD.green));
+  const PHOTO_BLUE = makePhoto(320, 240, solid(QUAD.blue));
+  const PHOTO_YELLOW = makePhoto(320, 240, solid(QUAD.yellow));
+  const PHOTO_BASE = 'https://cdn.locketcamera.com/photos/';
+  const S = FCFG.size;
+
+  // ------------------------------------------------------- 1) single burn
+  const singleId = 'pb_khung1_han_toan';
+  const singleMeta = CAT[singleId];
+  const singleFrame = decodePngFile(singleMeta[0]);
+  const quadRgba = paintRgba(480, 360, (x, y) => x < 240 ? (y < 180 ? QUAD.red : QUAD.blue) : (y < 180 ? QUAD.green : QUAD.yellow));
+  const QUAD_PHOTO = encodeJpeg(quadRgba, 480, 360, { quality: 95 });
+  const quadUrl = PHOTO_BASE + 'quad.jpg';
+  const r1 = await runFilter({ body: { imageUrl: quadUrl, filterId: singleId }, photoBytes: QUAD_PHOTO });
+  const d1 = r1.done;
+  const b1 = JSON.parse(d1.response.body);
+  check('filter req: single burn -> synthetic 200 json + no-store', d1 && d1.response && d1.response.status === 200 && /application\/json/.test(d1.response.headers['Content-Type'] || '') && /no-store/.test(d1.response.headers['Cache-Control'] || ''), d1 && d1.response && d1.response.status);
+  const url1 = b1.result && b1.result.outputUrl;
+  const copies = [
+    b1.result.outputUrl, b1.result.output_url, b1.result.url, b1.result.imageUrl, b1.result.image_url,
+    b1.result.data.outputUrl, b1.result.data.output_url, b1.result.data.url, b1.result.data.imageUrl, b1.result.data.image_url
+  ];
+  check('filter req: single body shape + 10 url copies + gold flags', b1.ok === true && b1.frame === 'burned' && b1.width === 1024 && b1.height === 1024 && typeof url1 === 'string' && url1.indexOf('data:image/jpeg;base64,') === 0 && copies.every(u => u === url1) && b1.result.status === 200 && b1.result.is_gold === true && b1.result.is_locked === false && b1.result.unlocked === true && b1.result.requires_gold === false && b1.result.requires_subscription === false && b1.error === undefined && d1.response.body.length < 3600000, 'body=' + d1.response.body.length + 'B');
+  const callUrls1 = r1.calls.map(c => c.url).sort();
+  const expUrls1 = [quadUrl, frameBase + singleMeta[0]].sort();
+  check('filter req: fetches photo + frame (binary-mode, timeouts 10/8)', r1.calls.length === 2 && JSON.stringify(callUrls1) === JSON.stringify(expUrls1) && r1.calls.every(c => c.binaryMode === true) && r1.calls.find(c => c.url === quadUrl).timeout === 10 && r1.calls.find(c => c.url.indexOf('/assets/filters/') !== -1).timeout === 8);
+  const out1 = decodeJpeg(b64Bytes(url1));
+  check('filter req: output decodes 1024x1024 JPEG', out1.width === 1024 && out1.height === 1024, out1.width + 'x' + out1.height);
+  function quadExpectedAt(ox, oy) {
+    const sw = 480, sh = 360;
+    const sc = Math.max(S / sw, S / sh);
+    const visW = S / sc, visH = S / sc;
+    const sx = (sw - visW) / 2 + (ox + 0.5) / S * visW;
+    const sy = (sh - visH) / 2 + (oy + 0.5) / S * visH;
+    return sy < 180 ? (sx < 240 ? QUAD.red : QUAD.green) : (sx < 240 ? QUAD.blue : QUAD.yellow);
+  }
+  const quadPts = [470, 820, 200, 820];
+  const quadDiag = [[470, 470], [820, 300], [200, 740], [820, 740]].map(([qx, qy]) => {
+    const exp = quadExpectedAt(qx, qy);
+    const act = px(out1, qx, qy).slice(0, 3);
+    const fa = frameAlphaAt(singleFrame, qx, qy, S);
+    return { qx, qy, d: colorDist(act, exp), fa, exp: exp.join(','), act: act.join(',') };
   });
-  const rResp1 = respRun(JSON.stringify({ error: 'x', result: { error: 'y', status: 403, is_locked: true, requires_gold: true } }), 403);
-  const oResp1 = JSON.parse(rResp1.body);
-  check('filter resp: error stripped + 200 + flags', rResp1.status === 200 && oResp1.error === undefined && oResp1.result.error === undefined && oResp1.result.status === 200 && oResp1.result.is_locked === false && oResp1.result.requires_gold === false && oResp1.result.requires_subscription === false && oResp1.result.unlocked === true && oResp1.result.is_gold === true && oResp1.ok === true);
-  const stripBody = { ok: true, frame: 'strip', photos: 4, slots: 4, complete: true, result: { outputUrl: 'data:image/jpeg;base64,AAA', status: 200, is_gold: true, unlocked: true } };
-  const rResp2 = respRun(JSON.stringify(stripBody), 200);
-  const oResp2 = JSON.parse(rResp2.body);
-  check('filter resp: good compositor body preserved', rResp2.status === 200 && oResp2.ok === true && oResp2.frame === 'strip' && oResp2.photos === 4 && oResp2.slots === 4 && oResp2.complete === true && oResp2.result.outputUrl === 'data:image/jpeg;base64,AAA' && oResp2.result.status === 200);
-  const rResp3 = respRun('', 500);
-  const oResp3 = JSON.parse(rResp3.body);
-  check('filter resp: empty body synthesized 200 gold', rResp3.status === 200 && oResp3.ok === true && oResp3.result.status === 200 && oResp3.result.is_gold === true && oResp3.result.unlocked === true);
-  const rResp4 = respRun('not-json', 200);
-  check('filter resp: invalid JSON synthesized 200', rResp4.status === 200 && JSON.parse(rResp4.body).result.status === 200);
+  check('filter req: single burn cover-crops photo quadrants correctly', quadDiag.every(q => q.fa < 8 && q.d <= 35), quadDiag.map(q => q.qx + ',' + q.qy + ':d' + Math.round(q.d) + ',a' + q.fa).join(' '));
+  let opaqueFx = -1, opaqueFy = -1, opaqueMinA = 0;
+  for (let fy = 1; fy < singleFrame.height - 1; fy++) {
+    for (let fx = 1; fx < singleFrame.width - 1; fx++) {
+      let minA = 255;
+      for (let dy = -1; dy <= 1 && minA > opaqueMinA; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const a = singleFrame.data[((fy + dy) * singleFrame.width + (fx + dx)) * 4 + 3];
+          if (a < minA) minA = a;
+        }
+      }
+      if (minA > opaqueMinA) { opaqueMinA = minA; opaqueFx = fx; opaqueFy = fy; }
+    }
+  }
+  const frameOutX = Math.floor((opaqueFx + 0.5) * S / singleFrame.width);
+  const frameOutY = Math.floor((opaqueFy + 0.5) * S / singleFrame.height);
+  const frameRgb = px(singleFrame, opaqueFx, opaqueFy).slice(0, 3);
+  const outFrameRgb = px(out1, frameOutX, frameOutY).slice(0, 3);
+  check('filter req: frame overlay composited over photo (near-opaque cell)', opaqueMinA >= 180 && colorDist(outFrameRgb, frameRgb) <= 30, 'frame[' + opaqueFx + ',' + opaqueFy + '] a' + opaqueMinA + '=' + frameRgb.join(',') + ' out=' + outFrameRgb.join(','));
+
+  // ------------------------------------------------------- 2) frame cache
+  const cacheKey = 'lf7f:' + singleMeta[0];
+  const cachedFrameB64 = r1.store.get(cacheKey);
+  const cachedFrameBytes = cachedFrameB64 ? new Uint8Array(Buffer.from(cachedFrameB64, 'base64')) : new Uint8Array(0);
+  check('filter req: frame PNG cached in $persistentStore (base64)', typeof cachedFrameB64 === 'string' && cachedFrameBytes.length > 32 && cachedFrameBytes.length < 200000 && cachedFrameBytes[0] === 137 && cachedFrameBytes[1] === 80, cachedFrameB64 && cachedFrameB64.length);
+  const r2 = await runFilter({ body: { imageUrl: PHOTO_BASE + 'red.jpg', filterId: singleId }, photoBytes: PHOTO_RED, store: r1.store });
+  const b2 = JSON.parse(r2.done.response.body);
+  check('filter req: 2nd run hits frame cache (1 http call) + renders red', r2.calls.length === 1 && r2.calls[0].url === PHOTO_BASE + 'red.jpg' && b2.frame === 'burned' && (() => { const o = decodeJpeg(b64Bytes(b2.result.outputUrl)); const p = px(o, 512, 800).slice(0, 3); return frameTransparentAt(singleFrame, 512, 800, S) && colorDist(p, QUAD.red) <= 35; })());
+
+  // ---------------------------------------------------- 3) EXIF orientation
+  function orient6FromRgba(srcRgba, sw, sh) {
+    const dw = sh, dh = sw;
+    const out = new Uint8Array(dw * dh * 4);
+    for (let y = 0; y < dh; y++) {
+      for (let x = 0; x < dw; x++) {
+        const sx = y, sy = sh - 1 - x;
+        const si = (sy * sw + sx) * 4, di = (y * dw + x) * 4;
+        out[di] = srcRgba[si]; out[di + 1] = srcRgba[si + 1]; out[di + 2] = srcRgba[si + 2]; out[di + 3] = 255;
+      }
+    }
+    return out;
+  }
+  const exif6A = encodeJpeg(quadRgba, 480, 360, { exif: exifTiffOrientation(6), quality: 95 });
+  const exif6B = encodeJpeg(orient6FromRgba(quadRgba, 480, 360), 360, 480, { quality: 95 });
+  const exA = await runFilter({ body: { imageUrl: PHOTO_BASE + 'exif-a.jpg', filterId: singleId }, photoBytes: exif6A });
+  const exB = await runFilter({ body: { imageUrl: PHOTO_BASE + 'exif-b.jpg', filterId: singleId }, photoBytes: exif6B });
+  const outExA = decodeJpeg(b64Bytes(JSON.parse(exA.done.response.body).result.outputUrl));
+  const outExB = decodeJpeg(b64Bytes(JSON.parse(exB.done.response.body).result.outputUrl));
+  let exSum = 0, exN = 0, exMax = 0;
+  for (let y = 64; y < 1024 - 64; y += 48) {
+    for (let x = 64; x < 1024 - 64; x += 48) {
+      if (!frameTransparentAt(singleFrame, x, y, S)) continue;
+      const a = px(outExA, x, y), b = px(outExB, x, y);
+      const d = Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
+      exSum += d; exN++; if (d > exMax) exMax = d;
+    }
+  }
+  const exMean = exN ? exSum / exN : 999;
+  check('filter req: EXIF orientation 6 rotates photo before cover', exN >= 40 && exMean <= 14 && exMax <= 55, 'n=' + exN + ' mean=' + exMean.toFixed(1) + ' max=' + exMax);
+
+  // ------------------------------------------------------- 4) strip 4 slots
+  const stripId = 'pb_instant_4cut';
+  const stripMeta = CAT[stripId];
+  const stripFrame = decodePngFile(stripMeta[0]);
+  const stripStore = new Map();
+  const stripHeaders = { Authorization: 'Bearer tok-strip-4' };
+  const stripUrls = [1, 2, 3, 4, 5].map(i => PHOTO_BASE + 'strip' + i + '.jpg');
+  const stripPhotos = [PHOTO_RED, PHOTO_GREEN, PHOTO_BLUE, PHOTO_YELLOW, PHOTO_RED];
+  function sessionSnap(map) {
+    const o = {};
+    for (const [k, v] of map) if (k.indexOf('lf7f:') !== 0 && v) o[k] = v;
+    return o;
+  }
+  const stripRuns = [];
+  const stripSnaps = [];
+  for (let i = 0; i < 5; i++) {
+    const rr = await runFilter({ body: { imageUrl: stripUrls[i], filterId: stripId }, headers: stripHeaders, photoBytes: stripPhotos[i], store: stripStore });
+    stripRuns.push(rr);
+    stripSnaps.push(sessionSnap(stripStore));
+  }
+  const stripBodies = stripRuns.map(r => JSON.parse(r.done.response.body));
+  check('strip: photos/slots/complete across 4-slot strip + fresh 5th', stripBodies.every(b => b.ok === true && b.frame === 'strip' && b.width === 1024 && b.height === 1024) &&
+    stripBodies.map(b => b.photos).join(',') === '1,2,3,4,1' && stripBodies.map(b => b.slots).join(',') === '4,4,4,4,4' &&
+    stripBodies.map(b => b.complete).join(',') === 'false,false,false,true,false' &&
+    stripBodies.every(b => b.result.outputUrl === b.result.data.outputUrl && b.result.outputUrl.indexOf('data:image/jpeg;base64,') === 0),
+    stripBodies.map(b => b.photos + '/' + b.slots + (b.complete ? 'C' : '')).join(' '));
+  check('strip: 4-slot response bodies stay under 3.6 MB', stripRuns.every(r => r.done.response.body.length <= 3600000), stripRuns.map(r => r.done.response.body.length).join(','));
+  check('strip: first shot fetches photo+frame, later shots photo only (cache)', stripRuns[0].calls.length === 2 && stripRuns.slice(1).every((r, i) => r.calls.length === 1 && r.calls[0].url === stripUrls[i + 1]), stripRuns.map(r => r.calls.length).join(','));
+  const stripOut = stripBodies.map(b => decodeJpeg(b64Bytes(b.result.outputUrl)));
+  check('strip: every rendered strip is 1024x1024', stripOut.every(o => o.width === 1024 && o.height === 1024));
+  const sc0 = slotCheckDetail(stripOut[0], stripFrame, stripMeta, [{ photo: QUAD.red }, { placeholder: true }, { placeholder: true }, { placeholder: true }]);
+  check('strip: shot 1 -> slot1 red + 3 pastel placeholders', sc0.ok, sc0.detail);
+  const sc1 = slotCheckDetail(stripOut[1], stripFrame, stripMeta, [{ photo: QUAD.red }, { photo: QUAD.green }, { placeholder: true }, { placeholder: true }]);
+  check('strip: shot 2 -> red, green + 2 placeholders', sc1.ok, sc1.detail);
+  const sc2 = slotCheckDetail(stripOut[2], stripFrame, stripMeta, [{ photo: QUAD.red }, { photo: QUAD.green }, { photo: QUAD.blue }, { placeholder: true }]);
+  check('strip: shot 3 -> red, green, blue + 1 placeholder', sc2.ok, sc2.detail);
+  const sc3 = slotCheckDetail(stripOut[3], stripFrame, stripMeta, [{ photo: QUAD.red }, { photo: QUAD.green }, { photo: QUAD.blue }, { photo: QUAD.yellow }]);
+  check('strip: shot 4 complete -> 4 distinct photo colors', sc3.ok, sc3.detail);
+
+  const snap0 = stripSnaps[0];
+  const metaKeys0 = Object.keys(snap0).filter(k => k.indexOf('lf7s:') === 0);
+  const thumbKeys0 = Object.keys(snap0).filter(k => k.indexOf('lf7p:') === 0);
+  let meta0 = null;
+  try { meta0 = JSON.parse(snap0[metaKeys0[0]]); } catch (e) { meta0 = null; }
+  const thumb0Bytes = thumbKeys0.length ? new Uint8Array(Buffer.from(snap0[thumbKeys0[0]], 'base64')) : new Uint8Array(0);
+  check('strip: store = 1 session meta + 1 JPEG thumb after shot 1', metaKeys0.length === 1 && thumbKeys0.length === 1 && thumbKeys0[0] === 'lf7p:' + metaKeys0[0].slice(5) + ':0' && meta0 && Array.isArray(meta0.u) && meta0.u.length === 1 && meta0.u[0] === stripUrls[0] && typeof meta0.t === 'number' && thumb0Bytes.length > 8 && thumb0Bytes[0] === 0xFF && thumb0Bytes[1] === 0xD8);
+  check('strip: thumbs grow to 2 then 3', Object.keys(stripSnaps[1]).filter(k => k.indexOf('lf7p:') === 0).length === 2 && Object.keys(stripSnaps[2]).filter(k => k.indexOf('lf7p:') === 0).length === 3);
+  check('strip: completion clears session meta + thumbs', Object.keys(stripSnaps[3]).filter(k => k.indexOf('lf7s:') === 0 || k.indexOf('lf7p:') === 0).length === 0);
+  const metaKeys4 = Object.keys(stripSnaps[4]).filter(k => k.indexOf('lf7s:') === 0);
+  let meta5 = null;
+  try { meta5 = JSON.parse(stripSnaps[4][metaKeys4[0]]); } catch (e) { meta5 = null; }
+  check('strip: 5th shot starts a fresh session for same auth', metaKeys4.length === 1 && meta5 && meta5.u.length === 1 && meta5.u[0] === stripUrls[4]);
+
+  // ---------------------------------------------------- 5) duplicate URL
+  const dupStore = new Map();
+  const dupHeaders = { Authorization: 'Bearer tok-dup' };
+  const dupA = PHOTO_BASE + 'dup-a.jpg';
+  const dupB = PHOTO_BASE + 'dup-b.jpg';
+  const rd1 = await runFilter({ body: { imageUrl: dupA, filterId: stripId }, headers: dupHeaders, photoBytes: PHOTO_RED, store: dupStore });
+  const rd2 = await runFilter({ body: { imageUrl: dupB, filterId: stripId }, headers: dupHeaders, photoBytes: PHOTO_GREEN, store: dupStore });
+  const snapD2 = JSON.stringify(sessionSnap(dupStore));
+  const rd2dup = await runFilter({ body: { imageUrl: dupB, filterId: stripId }, headers: dupHeaders, photoBytes: PHOTO_GREEN, store: dupStore });
+  const snapD3 = JSON.stringify(sessionSnap(dupStore));
+  const rbDup = JSON.parse(rd2dup.done.response.body);
+  check('strip: duplicate photo URL does not advance or rewrite session', JSON.parse(rd1.done.response.body).photos === 1 && JSON.parse(rd2.done.response.body).photos === 2 && rbDup.photos === 2 && rbDup.complete === false && snapD2 === snapD3);
+  const dupOut = decodeJpeg(b64Bytes(rbDup.result.outputUrl));
+  const dupMeta = CAT[stripId];
+  const dupFrame = decodePngFile(dupMeta[0]);
+  const sDup = slotCheckDetail(dupOut, dupFrame, dupMeta, [{ photo: QUAD.red }, { photo: QUAD.green }, { placeholder: true }, { placeholder: true }]);
+  check('strip: duplicate response still renders red + green slots', sDup.ok, sDup.detail);
+
+  // ------------------------------------------------------------ 6) TTL
+  const ttlStore = new Map();
+  const ttlHeaders = { Authorization: 'Bearer tok-ttl' };
+  const ttlA = PHOTO_BASE + 'ttl-a.jpg', ttlB = PHOTO_BASE + 'ttl-b.jpg', ttlC = PHOTO_BASE + 'ttl-c.jpg';
+  await runFilter({ body: { imageUrl: ttlA, filterId: stripId }, headers: ttlHeaders, photoBytes: PHOTO_RED, store: ttlStore });
+  const rt2 = await runFilter({ body: { imageUrl: ttlB, filterId: stripId }, headers: ttlHeaders, photoBytes: PHOTO_GREEN, store: ttlStore });
+  const ttlMetaKey = [...ttlStore.keys()].find(k => k.indexOf('lf7s:') === 0 && ttlStore.get(k));
+  let ttlMetaObj = JSON.parse(ttlStore.get(ttlMetaKey));
+  const ttlSess = ttlMetaKey.slice(5);
+  const ttlHadThumbs = !!ttlStore.get('lf7p:' + ttlSess + ':0') && !!ttlStore.get('lf7p:' + ttlSess + ':1');
+  ttlMetaObj.t = Date.now() - 61 * 60000;
+  ttlStore.set(ttlMetaKey, JSON.stringify(ttlMetaObj));
+  const rt3 = await runFilter({ body: { imageUrl: ttlC, filterId: stripId }, headers: ttlHeaders, photoBytes: PHOTO_BLUE, store: ttlStore });
+  const rbTtl = JSON.parse(rt3.done.response.body);
+  const metaAfterTtl = JSON.parse(ttlStore.get(ttlMetaKey));
+  check('strip: TTL expiry resets session and clears stale thumbs', JSON.parse(rt2.done.response.body).photos === 2 && ttlHadThumbs && rt3.done.response && rbTtl.photos === 1 && rbTtl.complete === false && metaAfterTtl.u.length === 1 && metaAfterTtl.u[0] === ttlC && !ttlStore.get('lf7p:' + ttlSess + ':1') && !!ttlStore.get('lf7p:' + ttlSess + ':0'));
+  const ttlOut = decodeJpeg(b64Bytes(rbTtl.result.outputUrl));
+  const ttlDef = CAT[stripId];
+  const sTtl = slotCheckDetail(ttlOut, decodePngFile(ttlDef[0]), ttlDef, [{ photo: QUAD.blue }, { placeholder: true }, { placeholder: true }, { placeholder: true }]);
+  check('strip: expired-session reset renders blue slot1 + placeholders', sTtl.ok, sTtl.detail);
+
+  // ------------------------------------------- 7) session keys: /users/ + uidHint
+  const twoId = 'pb_4cut_tet_clipboard';
+  const twoMeta = CAT[twoId];
+  const uidStore = new Map();
+  const uidA = 'https://cdn.locketcamera.com/users/keeper_uid_01/a.jpg';
+  const uidB = 'https://cdn.locketcamera.com/users/keeper_uid_01/b.jpg';
+  const ru1 = await runFilter({ body: { imageUrl: uidA, filterId: twoId }, photoBytes: PHOTO_RED, store: uidStore });
+  const ru2 = await runFilter({ body: { imageUrl: uidB, filterId: twoId }, photoBytes: PHOTO_GREEN, store: uidStore });
+  check('strip2: /users/<uid>/ photo URL keys the session (2 slots)', twoMeta && twoMeta[1] === 2 && JSON.parse(ru1.done.response.body).photos === 1 && JSON.parse(ru1.done.response.body).slots === 2 && JSON.parse(ru2.done.response.body).photos === 2 && JSON.parse(ru2.done.response.body).complete === true);
+  const hintStore = new Map();
+  const rh1 = await runFilter({ body: { imageUrl: PHOTO_BASE + 'hint-a.jpg', filterId: twoId, original_app_user_id: 'hint_user_01' }, photoBytes: PHOTO_RED, store: hintStore });
+  const rh2 = await runFilter({ body: { imageUrl: PHOTO_BASE + 'hint-b.jpg', filterId: twoId, original_app_user_id: 'hint_user_01' }, photoBytes: PHOTO_GREEN, store: hintStore });
+  check('strip2: original_app_user_id keys the session', JSON.parse(rh1.done.response.body).photos === 1 && JSON.parse(rh2.done.response.body).photos === 2 && JSON.parse(rh2.done.response.body).complete === true);
+
+  // ------------------------------------------------------- 8) strip 3 slots
+  const threeId = 'pb_khung3_christmas3';
+  const threeMeta = CAT[threeId];
+  const threeFrame = decodePngFile(threeMeta[0]);
+  const threeStore = new Map();
+  const threeHeaders = { Authorization: 'Bearer tok-strip-3' };
+  const threePhotos = [PHOTO_RED, PHOTO_GREEN, PHOTO_BLUE];
+  const threeBodies = [];
+  for (let i = 0; i < 3; i++) {
+    const rr = await runFilter({ body: { imageUrl: PHOTO_BASE + 'three-' + i + '.jpg', filterId: threeId }, headers: threeHeaders, photoBytes: threePhotos[i], store: threeStore });
+    threeBodies.push(JSON.parse(rr.done.response.body));
+  }
+  const threeOut = decodeJpeg(b64Bytes(threeBodies[2].result.outputUrl));
+  const sThree = slotCheckDetail(threeOut, threeFrame, threeMeta, [{ photo: QUAD.red }, { photo: QUAD.green }, { photo: QUAD.blue }]);
+  check('strip3: 3 shots accumulate -> complete + 3 slot colors', threeBodies.map(b => b.photos).join(',') === '1,2,3' && threeBodies.every(b => b.slots === 3) && threeBodies.map(b => b.complete).join(',') === 'false,false,true' && sThree.ok, sThree.detail);
+
+  // ------------------------------------------------------------ 9) routing
+  const dropUrl = PHOTO_BASE + 'drop.jpg';
+  const routeDrop = await runFilter({ body: { imageUrl: dropUrl, filterId: 'pb_cortis_ot5_real' } });
+  const rbDrop = routeDrop.done && routeDrop.done.response ? JSON.parse(routeDrop.done.response.body) : null;
+  const dropCopies = rbDrop ? [rbDrop.result.outputUrl, rbDrop.result.output_url, rbDrop.result.url, rbDrop.result.imageUrl, rbDrop.result.image_url, rbDrop.result.data.outputUrl, rbDrop.result.data.output_url, rbDrop.result.data.url, rbDrop.result.data.imageUrl, rbDrop.result.data.image_url] : [];
+  check('routing: dropped id -> mock 200 original photo, zero fetch', routeDrop.calls.length === 0 && routeDrop.done.response.status === 200 && rbDrop && rbDrop.ok === true && rbDrop.frame === 'mock' && rbDrop.width === 0 && rbDrop.height === 0 && dropCopies.length === 10 && dropCopies.every(u => u === dropUrl) && rbDrop.result.status === 200 && rbDrop.result.is_gold === true && rbDrop.result.is_locked === false && rbDrop.result.requires_gold === false && rbDrop.result.requires_subscription === false && rbDrop.result.unlocked === true, 'copies=' + dropCopies.length);
+  const routeDrop2 = await runFilter({ body: { imageUrl: PHOTO_BASE + 'drop2.jpg', filterId: 'lens_korean_soft_glow' } });
+  check('routing: dropped LUT/color filter -> mock 200', routeDrop2.calls.length === 0 && routeDrop2.done.response.status === 200 && JSON.parse(routeDrop2.done.response.body).frame === 'mock');
+  for (const overlayId of ['khung_test_frame', 'photobooth_brand_new_4cut', 'b1s_locketvip_unknown', 'sticker_b_nh_lu_n']) {
+    const ro = await runFilter({ body: { imageUrl: PHOTO_BASE + 'overlay.jpg', filterId: overlayId }, photoBytes: PHOTO_RED });
+    const roBody = ro.done && ro.done.response ? JSON.parse(ro.done.response.body) : null;
+    check('routing: unknown overlay-like id "' + overlayId + '" -> mock 200, zero fetch', ro.calls.length === 0 && ro.done.response.status === 200 && roBody && roBody.frame === 'mock' && roBody.result.outputUrl === PHOTO_BASE + 'overlay.jpg');
+  }
+  const routePass = await runFilter({ body: { imageUrl: PHOTO_BASE + 'pass.jpg', filterId: 'lens_native_other' }, photoBytes: PHOTO_RED });
+  check('routing: non-catalog non-overlay id -> passthrough {}', routePass.calls.length === 0 && routePass.done && Object.keys(routePass.done).length === 0);
+  const routeNoPhoto = await runFilter({ body: { filterId: 'pb_instant_4cut' }, photoBytes: PHOTO_RED });
+  check('routing: missing photoURL -> passthrough {}', routeNoPhoto.calls.length === 0 && routeNoPhoto.done && Object.keys(routeNoPhoto.done).length === 0);
+
+  // ----------------------------------------------------------- 10) failures
+  const failAUrl = PHOTO_BASE + 'fail-a.jpg';
+  const rFailA = await runFilter({ body: { imageUrl: failAUrl, filterId: singleId }, failPhoto: 'timeout' });
+  const bFailA = JSON.parse(rFailA.done.response.body);
+  check('failure: photo network error retries twice -> mock 200', rFailA.done.response.status === 200 && bFailA.frame === 'mock' && bFailA.result.outputUrl === failAUrl && rFailA.calls.filter(c => c.url === failAUrl).length === 2 && rFailA.calls.filter(c => c.url.indexOf('/assets/filters/') !== -1).length === 1);
+  const failBUrl = PHOTO_BASE + 'fail-b.jpg';
+  const rFailB = await runFilter({ body: { imageUrl: failBUrl, filterId: singleId }, photoMap: { [failBUrl]: { status: 500 } } });
+  check('failure: photo HTTP 500 -> mock 200 (2 attempts)', JSON.parse(rFailB.done.response.body).frame === 'mock' && rFailB.calls.filter(c => c.url === failBUrl).length === 2);
+  const rFailF = await runFilter({ body: { imageUrl: PHOTO_BASE + 'fail-f.jpg', filterId: singleId }, photoBytes: PHOTO_RED, failFrame: 'timeout' });
+  check('failure: frame fetch error -> mock 200, no photo retry', JSON.parse(rFailF.done.response.body).frame === 'mock' && rFailF.calls.filter(c => c.url.indexOf('/assets/filters/') !== -1).length === 1 && rFailF.calls.filter(c => c.url.indexOf('fail-f.jpg') !== -1).length === 1);
+  const rFailF404 = await runFilter({ body: { imageUrl: PHOTO_BASE + 'fail-f404.jpg', filterId: singleId }, photoBytes: PHOTO_RED, frameStatus: 404 });
+  check('failure: frame HTTP 404 -> mock 200', JSON.parse(rFailF404.done.response.body).frame === 'mock');
+  const badFrameStore = new Map();
+  const rBadFrame = await runFilter({ body: { imageUrl: PHOTO_BASE + 'bad-frame.jpg', filterId: singleId }, photoBytes: PHOTO_RED, frameBytes: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), store: badFrameStore });
+  check('failure: non-PNG frame bytes -> mock 200 and not cached', JSON.parse(rBadFrame.done.response.body).frame === 'mock' && ![...badFrameStore.keys()].some(k => k.indexOf('lf7f:') === 0 && badFrameStore.get(k)));
+  const gifBytes = new Uint8Array(32);
+  gifBytes[0] = 0x47; gifBytes[1] = 0x49; gifBytes[2] = 0x46; gifBytes[3] = 0x38; gifBytes[4] = 0x39; gifBytes[5] = 0x61;
+  const rBadPhoto = await runFilter({ body: { imageUrl: PHOTO_BASE + 'gif.jpg', filterId: singleId }, photoBytes: gifBytes });
+  check('failure: unsupported image bytes -> mock 200', JSON.parse(rBadPhoto.done.response.body).frame === 'mock' && rBadPhoto.done.response.status === 200);
+  const srcFast = src.replace('"scriptBudgetSec":27', '"scriptBudgetSec":0.05');
+  const wdT0 = Date.now();
+  const rWd = await runFilter({ src: srcFast, body: { imageUrl: PHOTO_BASE + 'hang.jpg', filterId: singleId }, hangPhoto: true });
+  const bWd = JSON.parse(rWd.done.response.body);
+  check('failure: 27s watchdog path -> synthetic mock 200 promptly', srcFast !== src && rWd.done.response.status === 200 && bWd.frame === 'mock' && bWd.result.outputUrl === PHOTO_BASE + 'hang.jpg' && Date.now() - wdT0 < 5000 && rWd.calls.length >= 1, (Date.now() - wdT0) + 'ms');
+
+  // -------------------------------------------------- 11) response cleaner
+  const respRun = (body, status) => runFilter({ request: { url: 'https://api.locketcamera.com/generateFilteredImage' }, response: { status: status || 200, body: body } });
+  const rr1 = await respRun(JSON.stringify({ error: 'x', result: { error: 'y', status: 403, is_locked: true, requires_gold: true } }), 403);
+  const oResp1 = JSON.parse(rr1.done.body);
+  check('filter resp: error stripped + 200 + flags', rr1.done.status === 200 && oResp1.error === undefined && oResp1.result.error === undefined && oResp1.result.status === 200 && oResp1.result.is_locked === false && oResp1.result.requires_gold === false && oResp1.result.requires_subscription === false && oResp1.result.unlocked === true && oResp1.result.is_gold === true && oResp1.ok === true && /application\/json/.test(rr1.done.headers['Content-Type'] || '') && /no-store/.test(rr1.done.headers['Cache-Control'] || ''));
+  const stripRespBody = { ok: true, frame: 'strip', photos: 4, slots: 4, complete: true, result: { outputUrl: 'data:image/jpeg;base64,AAA', status: 200, is_gold: true, unlocked: true } };
+  const rr2 = await respRun(JSON.stringify(stripRespBody), 200);
+  const oResp2 = JSON.parse(rr2.done.body);
+  check('filter resp: v7 strip body preserved', rr2.done.status === 200 && oResp2.ok === true && oResp2.frame === 'strip' && oResp2.photos === 4 && oResp2.slots === 4 && oResp2.complete === true && oResp2.result.outputUrl === 'data:image/jpeg;base64,AAA' && oResp2.result.status === 200);
+  const rr3 = await respRun('', 500);
+  const oResp3 = JSON.parse(rr3.done.body);
+  check('filter resp: empty body synthesized 200 gold', rr3.done.status === 200 && oResp3.ok === true && oResp3.result.status === 200 && oResp3.result.is_gold === true && oResp3.result.unlocked === true);
+  const rr4 = await respRun('not-json', 200);
+  check('filter resp: invalid JSON synthesized 200', rr4.done.status === 200 && JSON.parse(rr4.done.body).result.status === 200);
 }
 
-console.log('\n' + (fail === 0 ? 'ALL PASSED' : fail + ' FAILED') + ' (' + pass + ' checks)');
-if (fail) console.log('failed: ' + failed.join(' | '));
-process.exit(fail === 0 ? 0 : 1);
+runFilterSuite().then(() => {
+  console.log('\n' + (fail === 0 ? 'ALL PASSED' : fail + ' FAILED') + ' (' + pass + ' checks)');
+  if (fail) console.log('failed: ' + failed.join(' | '));
+  process.exit(fail === 0 ? 0 : 1);
+}).catch(e => {
+  console.error('SUITE ERROR', e && e.stack || e);
+  process.exit(1);
+});

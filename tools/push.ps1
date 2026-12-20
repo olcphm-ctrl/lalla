@@ -53,7 +53,7 @@ if ($LASTEXITCODE -eq 0) {
 if (git status --porcelain) {
   git add -A
   git -c user.name='olcphm-ctrl' -c user.email='284846791+olcphm-ctrl@users.noreply.github.com' `
-      commit -q -m 'bundle v6: 520 filter RC + 577 frame PNG + photobooth compositor + stash-config'
+      commit -q -m 'locket v7: photobooth offline tren dien thoai + bo 4 nhom filter (414 filter / 16 nhom)'
 }
 
 Write-Host ("files in commit : " + (git ls-tree -r --name-only HEAD | Measure-Object).Count)
@@ -78,7 +78,10 @@ $checks = @(
   'stash-config.yaml',
   'assets/filters/pb_cosmic_besties.png',
   'assets/filters/pb_instant_4cut.png',
-  'assets/filters/lens_korean_soft_glow.png',
+  'src/filter-policy.json',
+  'tools/policy.js',
+  'tools/templates/locket-filter.js.tpl',
+  'tools/vendor/UPNG.js',
   'locket-rc.js',
   'locket-filter.js'
 )

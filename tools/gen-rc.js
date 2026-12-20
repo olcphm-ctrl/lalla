@@ -1,21 +1,22 @@
 // gen-rc.js — builds ../locket-rc.js from src/*.json + server/geo overrides.
 // Usage: node tools/gen-rc.js
 //   Sources: src/entries.static.json, src/entries.extra.json, src/captions.json,
-//            src/catalog.json, src/geo.json
-//   Output : ../locket-rc.js (Firebase Remote Config response patch v6.0)
+//            src/catalog.json, src/geo.json, src/filter-policy.json (via tools/policy.js)
+//   Output : ../locket-rc.js (Firebase Remote Config response patch v7.0)
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const ROOT = path.resolve(__dirname, '..');
-const SRC = path.join(ROOT, 'src');
+const P = require('./policy.js');
+const ROOT = P.ROOT;
+const SRC = P.SRC;
 
 const staticEntries = JSON.parse(fs.readFileSync(path.join(SRC, 'entries.static.json'), 'utf8'));
 const extraEntries = JSON.parse(fs.readFileSync(path.join(SRC, 'entries.extra.json'), 'utf8'));
 const captions = JSON.parse(fs.readFileSync(path.join(SRC, 'captions.json'), 'utf8'));
-const catalog = JSON.parse(fs.readFileSync(path.join(SRC, 'catalog.json'), 'utf8'));
-const geo = JSON.parse(fs.readFileSync(path.join(SRC, 'geo.json'), 'utf8'));
+const catalog = P.catalog;
+const geo = P.geo;
 
 // normalize extras: drop _note / comment keys, stringify objects
 for (const k of Object.keys(extraEntries)) {
@@ -62,7 +63,7 @@ function assetUrl(s) {
 }
 
 const filters = [];
-for (const r of catalog.f) {
+for (const r of P.keptFilters) {
   const id = r[0];
   const ov = (geo.overrides && geo.overrides[id]) || null;
   const slots = ov && ov.slots ? ov.slots : r[8];
@@ -85,14 +86,15 @@ for (const r of catalog.f) {
 }
 
 const groups = [];
-for (const g of catalog.g) {
+for (const g of P.keptGroups) {
   groups.push({
-    id: g[0],
-    title: { en: cleanName(g[0], g[2] || g[1]), vi: cleanName(g[0], g[1]) },
-    filterIds: g[3], filter_ids: g[3],
+    id: g.id,
+    title: { en: cleanName(g.id, g.en), vi: cleanName(g.id, g.vi) },
+    filterIds: g.filterIds, filter_ids: g.filterIds,
     unlocked: true, free: true,
   });
 }
+const pickerIds = P.keptPicker;
 
 const cameraCfg = {
   showFilterButton: true, show_filter_button: true,
@@ -103,7 +105,7 @@ const cameraCfg = {
   is_subscriber: true, unlocked: true, allow_saving_all: true,
   free_filters: [], holiday_filters_enabled: true, holiday_filters_free: true,
   enabled: true,
-  pickerFilters: catalog.p, picker_filters: catalog.p,
+  pickerFilters: pickerIds, picker_filters: pickerIds,
   sheetFilters: groups, sheet_filters: groups,
   remoteFilters: filters,
 };
@@ -191,16 +193,18 @@ const J = JSON.stringify;
 
 const parts = [];
 parts.push(`/**
- * locket-rc.js  v6.0
+ * locket-rc.js  v7.0
  * Locket — Firebase Remote Config response patch (auto-heal + full filter catalog)
  *
  * Built by tools/gen-rc.js from src/*.json (85 static + 163 extras +
  * ${overlayItems.reduce((n, s) => n + s.items.length, 0)} overlay captions / ${overlayItems.length} sections + ${overlayStatus.length} status captions
- * + ${filters.length} filters / ${groups.length} groups / ${catalog.p.length} picker ids in camera_filter_config).
+ * + ${filters.length} filters / ${groups.length} groups / ${pickerIds.length} picker ids in camera_filter_config).
  *
- * v6.0:
+ * v7.0:
+ *  - bo 4 nhom filter (Photobooth Idol, Bia Tap Chi & Check-in, Mau Pro LUT, Filter Mau & Retro)
+ *    -> ${filters.length} filter / ${groups.length} nhom / ${pickerIds.length} picker ids
+ *  - camera_filter_config + celebrity_filter_config (${filters.length} filter, remoteFilters raw GitHub)
  *  - body rong / 304 / JSON hong -> van dung template day du, status 200 + no-store
- *  - camera_filter_config + celebrity_filter_config (520 filter, remoteFilters raw GitHub)
  *  - feature_gates / feature_gates_override / upsell_features: phu toan bo premium gates
  *  - legacy parameters / parameterGroups: ep gold/premium/ads/unlimited
  *  - top-level vip / is_gold / enable_gold
@@ -311,7 +315,7 @@ parts.push(`/**
     mergeMap('feature_gates_override', GATES_OVERRIDE);
     mergeMap('upsell_features', UPSELL);
 
-    // 4. B1S entries + camera filter config (520 filter)
+    // 4. B1S entries + camera filter config (${filters.length} filter)
     for (var b in B1S) {
         if (Object.prototype.hasOwnProperty.call(B1S, b)) setEntry(b, B1S[b]);
     }
@@ -404,4 +408,4 @@ console.log('bytes  :', fs.statSync(outFile).size);
 console.log('sha256 :', sha);
 console.log('static :', Object.keys(staticRest).length, '| extras:', Object.keys(extraEntries).length, '| gates:', Object.keys(featureGatesPatch).length);
 console.log('overlay:', overlayItems.length, 'sections /', overlayItems.reduce((n, s) => n + s.items.length, 0), 'items | status:', overlayStatus.length, '| dynamic:', overlayDynamic.length);
-console.log('catalog:', filters.length, 'filters |', groups.length, 'groups |', catalog.p.length, 'picker ids | cfg bytes:', cameraCfgJson.length);
+console.log('catalog:', filters.length, 'filters |', groups.length, 'groups |', pickerIds.length, 'picker ids | cfg bytes:', cameraCfgJson.length);

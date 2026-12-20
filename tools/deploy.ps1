@@ -1,13 +1,14 @@
 <#
 .SYNOPSIS
-    Publish the lalla v6.0 Stash bundle to GitHub (olcphm-ctrl/lalla).
+    Publish the lalla v7.0 Stash bundle to GitHub (olcphm-ctrl/lalla).
 
 .DESCRIPTION
     Clones the repo into a throwaway directory, copies every local artifact
-    (scripts, stash-config.yaml, README.md, src/*.json, server/*, tools/*,
-    assets/filters/*.png - never server/node_modules), commits, pushes with a
-    PAT passed via http.extraHeader (never written to .git/config), then
-    re-downloads the pushed files and compares SHA-256 against local bytes.
+    (scripts, stash-config.yaml, src/*.json, server/*, tools/*,
+    tools/vendor/*, tools/templates/*, assets/filters/*.png - never
+    server/node_modules, README.md), commits, pushes with a PAT passed via
+    http.extraHeader (never written to .git/config), then re-downloads the
+    pushed files and compares SHA-256 against local bytes.
 
     Verification uses System.Net.WebClient.DownloadFile to a temp file, so PNG
     and JS bytes are hashed exactly as stored (no text decoding). Every text /
@@ -38,7 +39,7 @@ $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 
 # ------------------------------------------------------------- file inventory
 $rootFiles = @(
-    'stash-config.yaml', 'README.md',
+    'stash-config.yaml',
     'locket-header.js', 'locket-sub.js', 'locket-rc.js',
     'locket-api.js', 'locket-region.js', 'locket-filter.js'
 )
@@ -49,17 +50,23 @@ $serverFiles = @(
 
 $srcDir = Join-Path $root 'src'
 $toolsDir = Join-Path $root 'tools'
+$vendorDir = Join-Path $toolsDir 'vendor'
+$templatesDir = Join-Path $toolsDir 'templates'
 $assetsDir = Join-Path $root 'assets\filters'
 
 if (-not (Test-Path $srcDir)) { throw "missing dir: $srcDir" }
 if (-not (Test-Path $toolsDir)) { throw "missing dir: $toolsDir" }
+if (-not (Test-Path $vendorDir)) { throw "missing dir: $vendorDir" }
+if (-not (Test-Path $templatesDir)) { throw "missing dir: $templatesDir" }
 if (-not (Test-Path $assetsDir)) { throw "missing dir: $assetsDir" }
 
 $srcFiles = @(Get-ChildItem $srcDir -File | Sort-Object Name | ForEach-Object { 'src/' + $_.Name })
 $toolsFiles = @(Get-ChildItem $toolsDir -File | Sort-Object Name | ForEach-Object { 'tools/' + $_.Name })
+$vendorFiles = @(Get-ChildItem $vendorDir -File | Sort-Object Name | ForEach-Object { 'tools/vendor/' + $_.Name })
+$templateFiles = @(Get-ChildItem $templatesDir -File | Sort-Object Name | ForEach-Object { 'tools/templates/' + $_.Name })
 $assetFiles = @(Get-ChildItem $assetsDir -File -Filter '*.png' | Sort-Object Name | ForEach-Object { 'assets/filters/' + $_.Name })
 
-$files = @($rootFiles) + $srcFiles + $serverFiles + $toolsFiles + $assetFiles
+$files = @($rootFiles) + $srcFiles + $serverFiles + $toolsFiles + $vendorFiles + $templateFiles + $assetFiles
 
 # ---------------------------------------------------------------- git helper
 # Native stderr is not an exception. Capture it as text, keep $LASTEXITCODE explicit.
@@ -102,8 +109,8 @@ foreach ($f in $files) {
     $localHash[$f] = $h
     Write-Host ("  {0,-32} {1,8} bytes  {2}" -f $f, (Get-Item $p).Length, $h.Substring(0, 16))
 }
-Write-Host ("  total: {0} files (`$root={1}, src={2}, server={3}, tools={4}, assets={5})" -f `
-    $files.Count, $rootFiles.Count, $srcFiles.Count, $serverFiles.Count, $toolsFiles.Count, $assetFiles.Count)
+Write-Host ("  total: {0} files (`$root={1}, src={2}, server={3}, tools={4}, vendor={5}, templates={6}, assets={7})" -f `
+    $files.Count, $rootFiles.Count, $srcFiles.Count, $serverFiles.Count, $toolsFiles.Count, $vendorFiles.Count, $templateFiles.Count, $assetFiles.Count)
 
 # ---------------------------------------------------------------- clone
 $work = Join-Path $env:TEMP ('lalla-deploy-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -169,13 +176,14 @@ try {
                 Write-Host ("  assets/filters/*.png: {0} files" -f @($stagedPaths | Where-Object { $_ -match '^assets/filters/' }).Count)
             }
             else {
-                $msg = "locket v6.0: Gold vinh vien + photobooth compositor (520 filter / 223 multi-slot)`n`n" +
-                       "scripts: locket-header, locket-sub, locket-rc, locket-api, locket-region, locket-filter`n" +
+                $msg = "locket v7.0: photobooth ghep khung tren dien thoai (offline, bo 4 nhom filter -> 414 filter / 16 nhom)`n`n" +
+                       "locket-filter.js: v7 offline compositor (jpeg-js + pako + UPNG, frame raw GitHub, `$persistentStore sess/thumb cache)`n" +
+                       "locket-rc.js: 414 filter / 16 nhom / 414 picker (bo Photobooth Idol, Bia Tap Chi, Mau Pro LUT, Filter Mau & Retro)`n" +
                        "stash-config.yaml: 14 scripts, 30 mitm hosts, Locket rules before googleapis`n" +
-                       "src: catalog, geo, captions, entries (gen-rc/gen-filter/gen-geo sources)`n" +
-                       "server: signed compositor (sharp) + geo rects, config.json`n" +
-                       "assets/filters: 577 PNG (520 base + 57 live)`n" +
-                       "tools: check-config, test-scripts, test-server, gen-rc, gen-filter, gen-geo, deploy"
+                       "src/filter-policy.json + tools/policy.js: dropGroups + frameBase dung chung`n" +
+                       "tools/templates/locket-filter.js.tpl + tools/vendor/*: template + codec nhung`n" +
+                       "tools: check-config, test-scripts, gen-rc, gen-filter, gen-geo, policy, deploy, push`n" +
+                       "assets/filters: 577 PNG (520 base + 57 live; app van hien picker cho 414 filter kept)"
                 $log = Git-Run (@('-c', 'user.name=olcphm-ctrl', '-c', 'user.email=284846791+olcphm-ctrl@users.noreply.github.com') +
                                 @('commit', '-m', $msg))
                 if ($script:gitCode -ne 0) { throw ("git commit failed:`n" + ($log -join "`n")) }

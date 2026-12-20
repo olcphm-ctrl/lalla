@@ -202,17 +202,51 @@ const badOverride = Object.keys(geo.overrides || {}).filter(id => !catalog.f.som
 check('geo: overrides reference catalog ids', badOverride.length === 0, badOverride.join(', ') || 'ok');
 check('geo: no fallback multi frames', (geo.fallback || 0) === 0, 'fallback=' + geo.fallback);
 
+// ------------------------------------------------------------- policy v7
+const P = require('./policy.js');
+check('policy: src/filter-policy.json v7', P.policy.version === 7);
+check('policy: 4 dropped groups', P.dropGroupIds.size === 4 && P.droppedGroups.length === 4,
+  [...P.dropGroupIds].join(', '));
+check('policy: dropped ids all exist in catalog', P.droppedNotInCatalog.length === 0,
+  P.droppedNotInCatalog.join(', ') || 'ok');
+check('policy: 414 kept / 106 dropped = ' + catalog.f.length, P.keptFilters.length === 414 && P.droppedIds.size === 106 &&
+  P.keptFilters.length + P.droppedIds.size === catalog.f.length,
+  P.keptFilters.length + ' kept / ' + P.droppedIds.size + ' dropped');
+check('policy: 16 kept groups / 414 picker ids', P.keptGroups.length === 16 &&
+  P.keptPicker.length === 414 && new Set(P.keptPicker).size === 414,
+  P.keptGroups.length + ' groups / ' + P.keptPicker.length + ' picker');
+check('policy: frameBase raw GitHub', P.policy.frameBase === 'https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/' + 'assets/filters/',
+  P.policy.frameBase);
+check('config: no LAN IP / local server URL in stash-config.yaml', !/192\.168\.|127\.0\.0\.1|:\/\/localhost/.test(src));
+
 // ------------------------------------------------------------- built scripts
 const rcSrc = fs.existsSync(path.join(ROOT, 'locket-rc.js')) ? fs.readFileSync(path.join(ROOT, 'locket-rc.js'), 'utf8') : '';
 check('locket-rc.js: camera_filter_config embedded', rcSrc.indexOf('camera_filter_config') !== -1 && rcSrc.indexOf('remoteFilters') !== -1);
 check('locket-rc.js: celebrity_filter_config embedded', rcSrc.indexOf('celebrity_filter_config') !== -1 && rcSrc.indexOf('locket_admin_custom') !== -1);
-check('locket-rc.js: 520 filters baked', rcSrc.indexOf('pb_cosmic_besties') !== -1 && rcSrc.indexOf('pb_khung1_han_toan') !== -1);
+const rcCamM = rcSrc.match(/var CAMERA_FILTER_CONFIG_JSON = ("(?:[^"\\]|\\.)*");/);
+let rcCam = null;
+try { rcCam = rcCamM ? JSON.parse(JSON.parse(rcCamM[1])) : null; } catch (e) { rcCam = null; }
+check('locket-rc.js: 414 filters / 16 groups / 414 picker ids baked',
+  !!(rcCam && rcCam.remoteFilters.length === 414 && rcCam.sheetFilters.length === 16 &&
+    rcCam.pickerFilters.length === 414 && rcCam.remoteFilters.every(f => P.keptIds.has(f.id))),
+  rcCam ? rcCam.remoteFilters.length + ' / ' + rcCam.sheetFilters.length + ' / ' + rcCam.pickerFilters.length : 'parse failed');
+const droppedGroupIds = [...P.dropGroupIds];
+const leakedGroup = droppedGroupIds.filter(g => rcSrc.indexOf('"' + g + '"') !== -1);
+check('locket-rc.js: 4 dropped groups absent', leakedGroup.length === 0, leakedGroup.join(', ') || 'ok');
+const leakedIds = P.droppedFilters.filter(r => rcSrc.indexOf('"' + r[0] + '"') !== -1).map(r => r[0]);
+check('locket-rc.js: 106 dropped filter ids absent', leakedIds.length === 0, leakedIds.slice(0, 8).join(', ') || 'ok');
 const filterSrc = fs.existsSync(path.join(ROOT, 'locket-filter.js')) ? fs.readFileSync(path.join(ROOT, 'locket-filter.js'), 'utf8') : '';
-check('locket-filter.js: signed POST + mock fallback', filterSrc.indexOf('X-Lalla-Filter-Sig') !== -1 && filterSrc.indexOf("frame: 'mock'") !== -1);
+check('locket-filter.js: v7 offline (raw frames + codecs + mock/burn/strip)',
+  filterSrc.indexOf(P.policy.frameBase) !== -1 && filterSrc.indexOf('var UPNG =') !== -1 &&
+  filterSrc.indexOf('function decode(jpegData') !== -1 && filterSrc.indexOf('function encode(imgData') !== -1 &&
+  filterSrc.indexOf("locketJSON(photoURL, 0, 0, 'mock')") !== -1 &&
+  filterSrc.indexOf("S, S, 'burned'") !== -1 && filterSrc.indexOf("S, S, 'strip'") !== -1);
+check('locket-filter.js: no LAN / server POST / signature leftovers',
+  !/192\.168\.|127\.0\.0\.1|localhost|X-Lalla-Filter-Sig|\$httpClient\.post|Buffer\.from/.test(filterSrc));
 const needNames = ['locket_region', 'locket_filter_req', 'locket_filter_resp', 'locket_api'];
 const scriptNames = new Set(scripts.map(s => s.name));
 const missingScripts = needNames.filter(n => !scriptNames.has(n));
-check('http.script: v6 Locket scripts present', missingScripts.length === 0, missingScripts.join(', ') || needNames.join(', '));
+check('http.script: v7 Locket scripts present', missingScripts.length === 0, missingScripts.join(', ') || needNames.join(', '));
 const filterReq = scripts.find(s => s.name === 'locket_filter_req');
 check('http.script: locket_filter_req require-body true', !!(filterReq && filterReq.requireBody), filterReq ? String(filterReq.requireBody) : 'missing');
 

@@ -1,0 +1,6 @@
+{
+  "version": 7,
+  "dropGroups": ["group_pb_idol", "group_mv_cover", "group_anhtu_lut", "group_color_presets"],
+  "rawBase": "https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/",
+  "frameBase": "https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/assets/filters/"
+}
