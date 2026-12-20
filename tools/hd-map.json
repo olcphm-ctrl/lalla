@@ -1,0 +1,2094 @@
+{
+  "version": 2,
+  "token": "hd-20261220-v2",
+  "generatedAt": "2026-12-20",
+  "size": 1024,
+  "frames": {
+    "cmt_locket": {
+      "src": "imgbb",
+      "ref": "cmt_locket",
+      "url": "https://i.ibb.co/q37GwBbV/cmt-locket.png",
+      "diff": 0.3
+    },
+    "pb_khung4_merry_christmas": {
+      "src": "locket-app",
+      "ref": "f_b62ce8fe7337ac1ee331d5fe",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_b62ce8fe7337ac1ee331d5fe.webp",
+      "diff": 5.6
+    },
+    "pb_khung4_christmas_palette": {
+      "src": "locket-app",
+      "ref": "f_3e73e395031b8ec21d042311",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_3e73e395031b8ec21d042311.webp",
+      "diff": 6.5
+    },
+    "pb_khung4_happy_birthday": {
+      "src": "imgbb",
+      "ref": "pb_khung4_happy_birthday",
+      "url": "https://i.ibb.co/DfqT9Gvx/pb-khung4-happy-birthday.png",
+      "diff": 2.8
+    },
+    "pb_khung4_shin1": {
+      "src": "imgbb",
+      "ref": "pb_khung4_shin1",
+      "url": "https://i.ibb.co/qMXzLW0m/pb-khung4-shin1.png",
+      "diff": 2.3
+    },
+    "pb_khung4_shin2": {
+      "src": "imgbb",
+      "ref": "pb_khung4_shin2",
+      "url": "https://i.ibb.co/SX37qV42/pb-khung4-shin2.png",
+      "diff": 2.1
+    },
+    "pb_khung4_shin3": {
+      "src": "imgbb",
+      "ref": "pb_khung4_shin3",
+      "url": "https://i.ibb.co/C5wvqhPD/pb-khung4-shin3.png",
+      "diff": 3
+    },
+    "pb_khung4_smile": {
+      "src": "imgbb",
+      "ref": "pb_khung4_smile",
+      "url": "https://i.ibb.co/JFFfmYFH/pb-khung4-smile.png",
+      "diff": 2.7
+    },
+    "pb_khung4_scrapbook_do": {
+      "src": "imgbb",
+      "ref": "pb_khung4_scrapbook_do",
+      "url": "https://i.ibb.co/6cnQVdCQ/pb-khung4-scrapbook-do.png",
+      "diff": 2.4
+    },
+    "pb_khung4_inspire_arena": {
+      "src": "imgbb",
+      "ref": "pb_khung4_inspire_arena",
+      "url": "https://i.ibb.co/DPc6g4Ly/pb-khung4-inspire-arena.png",
+      "diff": 1.6
+    },
+    "pb_khung4_my_vault": {
+      "src": "imgbb",
+      "ref": "pb_khung4_my_vault",
+      "url": "https://i.ibb.co/27mkQp7C/pb-khung4-my-vault.png",
+      "diff": 2
+    },
+    "pb_khung4_cham_bi": {
+      "src": "imgbb",
+      "ref": "pb_khung4_cham_bi",
+      "url": "https://i.ibb.co/cKGFdKSp/pb-khung4-cham-bi.png",
+      "diff": 1.8
+    },
+    "pb_khung4_cham_bi_den": {
+      "src": "imgbb",
+      "ref": "pb_khung4_cham_bi_den",
+      "url": "https://i.ibb.co/zVBL0hh6/pb-khung4-cham-bi-den.png",
+      "diff": 1.8
+    },
+    "pb_khung4_likeble": {
+      "src": "locket-app",
+      "ref": "f_cf43a033972520418665cbfe",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_cf43a033972520418665cbfe.webp",
+      "diff": 5.7
+    },
+    "pb_khung4_razzle": {
+      "src": "locket-app",
+      "ref": "f_579b6039aea0d95b28b5f71d",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_579b6039aea0d95b28b5f71d.webp",
+      "diff": 3.7
+    },
+    "pb_khung4_your_title": {
+      "src": "locket-app",
+      "ref": "f_816ce1dc93168b5eb475f1f8",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_816ce1dc93168b5eb475f1f8.webp",
+      "diff": 5.9
+    },
+    "pb_khung4_soulmate_film": {
+      "src": "imgbb",
+      "ref": "pb_khung4_soulmate_film",
+      "url": "https://i.ibb.co/C3cyySQR/pb-khung4-soulmate-film.png",
+      "diff": 2.9
+    },
+    "pb_khung4_mimi": {
+      "src": "locket-app",
+      "ref": "f_24bb1c75d8395e6bea30f51a",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_24bb1c75d8395e6bea30f51a.webp",
+      "diff": 3.9
+    },
+    "pb_khung4_fairy_film": {
+      "src": "imgbb",
+      "ref": "pb_khung4_fairy_film",
+      "url": "https://i.ibb.co/BHrQGyPf/pb-khung4-fairy-film.png",
+      "diff": 2.7
+    },
+    "pb_khung4_foto_lush": {
+      "src": "locket-app",
+      "ref": "f_b0d9355141c7551fbc2a6d72",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_b0d9355141c7551fbc2a6d72.webp",
+      "diff": 4.3
+    },
+    "pb_khung4_photoism": {
+      "src": "locket-app",
+      "ref": "f_915aaafcabccdb15b3f261a8",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_915aaafcabccdb15b3f261a8.webp",
+      "diff": 2.1
+    },
+    "pb_khung4_twinkle_booth": {
+      "src": "locket-app",
+      "ref": "f_8d71fbb1d71e1b7ef4b0297a",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_8d71fbb1d71e1b7ef4b0297a.webp",
+      "diff": 3.5
+    },
+    "pb_khung4_equinox": {
+      "src": "locket-app",
+      "ref": "f_510fab29740ae0e62657543f",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_510fab29740ae0e62657543f.webp",
+      "diff": 5.4
+    },
+    "pb_khung4_i_love_you": {
+      "src": "locket-app",
+      "ref": "f_23a0fe533e32708c0f6cf22a",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_23a0fe533e32708c0f6cf22a.webp",
+      "diff": 5.2
+    },
+    "pb_khung4_film": {
+      "src": "locket-app",
+      "ref": "f_5b2fe803451ca2e3baa8c7b8",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_5b2fe803451ca2e3baa8c7b8.webp",
+      "diff": 3.1
+    },
+    "pb_khung4_dream_cream": {
+      "src": "locket-app",
+      "ref": "f_62339f73e077f5c7a59f06d3",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_62339f73e077f5c7a59f06d3.webp",
+      "diff": 4.7
+    },
+    "pb_khung4_scrapbook": {
+      "src": "imgbb",
+      "ref": "pb_khung4_scrapbook",
+      "url": "https://i.ibb.co/tTJdynGR/pb-khung4-scrapbook.png",
+      "diff": 3.7
+    },
+    "pb_khung4_so_cool": {
+      "src": "locket-app",
+      "ref": "f_208ee2f1e0ea5297e53fcebc",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_208ee2f1e0ea5297e53fcebc.webp",
+      "diff": 4.8
+    },
+    "pb_khung4_dem_day_sao": {
+      "src": "locket-app",
+      "ref": "f_8053fc9bb8a41208caf494f5",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_8053fc9bb8a41208caf494f5.webp",
+      "diff": 4.4
+    },
+    "pb_khung4_vit_da_ngoai": {
+      "src": "locket-app",
+      "ref": "f_82d88bd88503a473e424b732",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_82d88bd88503a473e424b732.webp",
+      "diff": 6.3
+    },
+    "pb_khung4_bo_xanh": {
+      "src": "locket-app",
+      "ref": "f_aa5b9a4455dc3faaba2f24f3",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_aa5b9a4455dc3faaba2f24f3.webp",
+      "diff": 6.2
+    },
+    "pb_khung4_snoopy": {
+      "src": "locket-app",
+      "ref": "f_222c0c0ab67bb6604ad1e7a4",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_222c0c0ab67bb6604ad1e7a4.webp",
+      "diff": 7.1
+    },
+    "pb_khung4_hoi_ban_hoat_hinh": {
+      "src": "locket-app",
+      "ref": "f_2769f8bda2f2dddc759a4468",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_2769f8bda2f2dddc759a4468.webp",
+      "diff": 6.7
+    },
+    "pb_khung4_khung_long_pastel": {
+      "src": "imgbb",
+      "ref": "pb_khung4_khung_long_pastel",
+      "url": "https://i.ibb.co/b80KZ2r/pb-khung4-khung-long-pastel.png",
+      "diff": 3
+    },
+    "pb_khung4_bt21_tim": {
+      "src": "locket-app",
+      "ref": "f_6d1d4abc2beb9f2a17f6720e",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_6d1d4abc2beb9f2a17f6720e.webp",
+      "diff": 7.1
+    },
+    "pb_khung4_gau_cookie": {
+      "src": "locket-app",
+      "ref": "f_254c38ceb6b7af952f7f321a",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_254c38ceb6b7af952f7f321a.webp",
+      "diff": 7.1
+    },
+    "pb_khung4_capybara_tra_sua": {
+      "src": "locket-app",
+      "ref": "f_1a245903098fbaa16c509c33",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_1a245903098fbaa16c509c33.webp",
+      "diff": 6.2
+    },
+    "pb_khung4_pudding_vang": {
+      "src": "locket-app",
+      "ref": "f_0e07637d5ce68782be4a690e",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_0e07637d5ce68782be4a690e.webp",
+      "diff": 6.3
+    },
+    "pb_khung4_meo_tiem_banh": {
+      "src": "locket-app",
+      "ref": "f_15f927c01dc2b569a2249b18",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_15f927c01dc2b569a2249b18.webp",
+      "diff": 6.6
+    },
+    "pb_khung4_cinnamoroll_may_xanh": {
+      "src": "locket-app",
+      "ref": "f_448aa13d5e3371e5caf33a9b",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_448aa13d5e3371e5caf33a9b.webp",
+      "diff": 6.2
+    },
+    "pb_khung4_minions": {
+      "src": "locket-app",
+      "ref": "f_68544cc50695ad0a79862889",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_68544cc50695ad0a79862889.webp",
+      "diff": 6.7
+    },
+    "pb_khung4_tiem_banh_mat_ong": {
+      "src": "locket-app",
+      "ref": "f_3d1c9af489313e76521bf6d3",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_3d1c9af489313e76521bf6d3.webp",
+      "diff": 7.1
+    },
+    "pb_khung4_totoro_rung_xanh": {
+      "src": "locket-app",
+      "ref": "f_b15e0b81610f2f3382a45232",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_b15e0b81610f2f3382a45232.webp",
+      "diff": 6.9
+    },
+    "pb_khung4_kuromi_no_tim": {
+      "src": "locket-app",
+      "ref": "f_616a4898629c59d52320a61f",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_616a4898629c59d52320a61f.webp",
+      "diff": 6.3
+    },
+    "pb_khung4_cho_vang_cau_vong": {
+      "src": "locket-app",
+      "ref": "f_9c5993f4dc24eb955a7f8c42",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_9c5993f4dc24eb955a7f8c42.webp",
+      "diff": 7.6
+    },
+    "pb_khung4_conan_trinh_tham": {
+      "src": "locket-app",
+      "ref": "f_0acf19071fa746931e5ad558",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_0acf19071fa746931e5ad558.webp",
+      "diff": 6.9
+    },
+    "pb_khung4_tho_dau_tay": {
+      "src": "locket-app",
+      "ref": "f_42beea058e96624453e86f07",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_42beea058e96624453e86f07.webp",
+      "diff": 5.7
+    },
+    "pb_khung4_cinnamoroll_thien_than": {
+      "src": "locket-app",
+      "ref": "f_5dd56e955d1b87f63f0ab1c7",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_5dd56e955d1b87f63f0ab1c7.webp",
+      "diff": 6
+    },
+    "pb_khung4_bt21_do": {
+      "src": "locket-app",
+      "ref": "f_7696eef65ba7aae1a02132de",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_7696eef65ba7aae1a02132de.webp",
+      "diff": 6.9
+    },
+    "pb_khung4_capybara_ca_phe": {
+      "src": "locket-app",
+      "ref": "f_463288744ca3473583e5e75f",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_463288744ca3473583e5e75f.webp",
+      "diff": 5.2
+    },
+    "pb_khung4_my_melody_hong": {
+      "src": "locket-app",
+      "ref": "f_2f47997ff51c6ad7477ee88c",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_2f47997ff51c6ad7477ee88c.webp",
+      "diff": 6.4
+    },
+    "pb_khung4_loopy_tra_sua": {
+      "src": "locket-app",
+      "ref": "f_f596ccf9f1eb722401d4a6db",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_f596ccf9f1eb722401d4a6db.webp",
+      "diff": 6.5
+    },
+    "pb_khung4_koala_may_xanh": {
+      "src": "locket-app",
+      "ref": "f_17461758b2768f487491a033",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_17461758b2768f487491a033.webp",
+      "diff": 6.4
+    },
+    "pb_khung4_totoro": {
+      "src": "locket-app",
+      "ref": "f_ea9d7d09a7655e659332a6a9",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_ea9d7d09a7655e659332a6a9.webp",
+      "diff": 7
+    },
+    "pb_khung4_kuromi_tim": {
+      "src": "locket-app",
+      "ref": "f_d179dfba1943f3adce38c5f5",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_d179dfba1943f3adce38c5f5.webp",
+      "diff": 7.5
+    },
+    "pb_khung4_gau_ngu_trang_sao": {
+      "src": "locket-app",
+      "ref": "f_e465002e18531237a4a29772",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_e465002e18531237a4a29772.webp",
+      "diff": 5.4
+    },
+    "pb_khung4_bt21_party": {
+      "src": "imgbb",
+      "ref": "pb_khung4_bt21_party",
+      "url": "https://i.ibb.co/Y4JGdtRB/pb-khung4-bt21-party.png",
+      "diff": 3.1
+    },
+    "pb_khung4_scrapbook_xanh": {
+      "src": "imgbb",
+      "ref": "pb_khung4_scrapbook_xanh",
+      "url": "https://i.ibb.co/xK7ybYPr/pb-khung4-scrapbook-xanh.png",
+      "diff": 2.1
+    },
+    "pb_khung4_vit_vuon_hoa": {
+      "src": "locket-app",
+      "ref": "f_9b1ab99753671dc46d00e032",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_9b1ab99753671dc46d00e032.webp",
+      "diff": 5.6
+    },
+    "pb_khung4_bts": {
+      "src": "locket-app",
+      "ref": "f_9324fe9693149664ca1c27d4",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_9324fe9693149664ca1c27d4.webp",
+      "diff": 6
+    },
+    "pb_khung4_conan": {
+      "src": "locket-app",
+      "ref": "f_f77f2fdf8d747f962de1a199",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_f77f2fdf8d747f962de1a199.webp",
+      "diff": 6
+    },
+    "pb_khung4_cortis": {
+      "src": "locket-app",
+      "ref": "f_56bc6044edcfeda9ffa662e3",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_56bc6044edcfeda9ffa662e3.webp",
+      "diff": 6.4
+    },
+    "pb_khung4_doraemon": {
+      "src": "locket-app",
+      "ref": "f_c44bd0b0687529ffeab710ec",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_c44bd0b0687529ffeab710ec.webp",
+      "diff": 6.1
+    },
+    "pb_khung4_dragon_ball": {
+      "src": "locket-app",
+      "ref": "f_a8d202a74f120e7071385111",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_a8d202a74f120e7071385111.webp",
+      "diff": 6
+    },
+    "pb_khung4_one_piece": {
+      "src": "locket-app",
+      "ref": "f_3fd3a1ffa770944442833a30",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_3fd3a1ffa770944442833a30.webp",
+      "diff": 6.5
+    },
+    "pb_khung4_thuy_thu_mat_trang": {
+      "src": "locket-app",
+      "ref": "f_47b042f1bc481563d2d27045",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_47b042f1bc481563d2d27045.webp",
+      "diff": 5.4
+    },
+    "pb_khung4_shin_cau_vong": {
+      "src": "locket-app",
+      "ref": "f_ceabce7ab09d4060d0e5e8ed",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_ceabce7ab09d4060d0e5e8ed.webp",
+      "diff": 6.3
+    },
+    "pb_khung2_merry_christmas": {
+      "src": "locket-app",
+      "ref": "f_6e10a22cf03a05793addaea0",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_6e10a22cf03a05793addaea0.webp",
+      "diff": 6
+    },
+    "pb_khung2_soulmate": {
+      "src": "locket-app",
+      "ref": "f_8b743e8107062cc78422f5bd",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_8b743e8107062cc78422f5bd.webp",
+      "diff": 3.8
+    },
+    "pb_khung2_monkey": {
+      "src": "imgbb",
+      "ref": "pb_khung2_monkey",
+      "url": "https://i.ibb.co/8DdVxVHj/pb-khung2-monkey.png",
+      "diff": 3
+    },
+    "pb_khung2_love_postcard": {
+      "src": "locket-app",
+      "ref": "f_586c6e1766afdcb905fb6f37",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_586c6e1766afdcb905fb6f37.webp",
+      "diff": 3.2
+    },
+    "pb_khung2_camera_pic": {
+      "src": "locket-app",
+      "ref": "f_16317e2b5966073d2834c9a6",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_16317e2b5966073d2834c9a6.webp",
+      "diff": 6
+    },
+    "pb_khung2_anhdep": {
+      "src": "locket-app",
+      "ref": "f_7313dc0194591470298672ed",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_7313dc0194591470298672ed.webp",
+      "diff": 4.9
+    },
+    "pb_khung2_anhco": {
+      "src": "locket-app",
+      "ref": "f_3041c79821b7e2d07c4f803e",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_3041c79821b7e2d07c4f803e.webp",
+      "diff": 4.6
+    },
+    "pb_khung2_di_choi_thoi": {
+      "src": "locket-app",
+      "ref": "f_62d13f5c77a9bad469fca3ea",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_62d13f5c77a9bad469fca3ea.webp",
+      "diff": 4.5
+    },
+    "pb_khung2_len_do": {
+      "src": "locket-app",
+      "ref": "f_1e60e18977d3c4b6aa4db581",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_1e60e18977d3c4b6aa4db581.webp",
+      "diff": 4.5
+    },
+    "pb_khung2_tin_nong": {
+      "src": "locket-app",
+      "ref": "f_31186bc3f60cd4258e5ba263",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_31186bc3f60cd4258e5ba263.webp",
+      "diff": 4.4
+    },
+    "pb_khung2_thang_ngay_ben_nhau": {
+      "src": "locket-app",
+      "ref": "f_c2091fd74bfeccef17d7f2aa",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_c2091fd74bfeccef17d7f2aa.webp",
+      "diff": 2.3
+    },
+    "pb_khung2_may_anh": {
+      "src": "locket-app",
+      "ref": "f_4db32677619ee34a3b1a6f26",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_4db32677619ee34a3b1a6f26.webp",
+      "diff": 4.9
+    },
+    "pb_khung2_ki_niem": {
+      "src": "imgbb",
+      "ref": "pb_khung2_ki_niem",
+      "url": "https://i.ibb.co/R4TL68B5/pb-khung2-ki-niem.png",
+      "diff": 1.8
+    },
+    "pb_khung2_khi_tinh_iu_den": {
+      "src": "imgbb",
+      "ref": "pb_khung2_khi_tinh_iu_den",
+      "url": "https://i.ibb.co/Df2479jr/pb-khung2-khi-tinh-iu-den.png",
+      "diff": 0.9
+    },
+    "pb_khung2_khi_e_vang": {
+      "src": "imgbb",
+      "ref": "pb_khung2_khi_e_vang",
+      "url": "https://i.ibb.co/XkXPC558/pb-khung2-khi-e-vang.png",
+      "diff": 2.2
+    },
+    "pb_khung2_dieu_em_uoc_ao": {
+      "src": "imgbb",
+      "ref": "pb_khung2_dieu_em_uoc_ao",
+      "url": "https://i.ibb.co/zVgvLwkx/pb-khung2-dieu-em-uoc-ao.png",
+      "diff": 3.2
+    },
+    "pb_khung2_thelove": {
+      "src": "locket-app",
+      "ref": "f_ad5eb891834548ef69df9d6c",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_ad5eb891834548ef69df9d6c.webp",
+      "diff": 7.6
+    },
+    "pb_khung2_outfit": {
+      "src": "locket-app",
+      "ref": "f_67d72670cd7f60c72d21be55",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_67d72670cd7f60c72d21be55.webp",
+      "diff": 2.7
+    },
+    "pb_khung2_thu_tinh": {
+      "src": "locket-app",
+      "ref": "f_c2396612e25de53d9c0556d8",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_c2396612e25de53d9c0556d8.webp",
+      "diff": 4.1
+    },
+    "pb_khung2_cuoi_vespa": {
+      "src": "locket-app",
+      "ref": "f_eacb74851e3d8f56c579d967",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_eacb74851e3d8f56c579d967.webp",
+      "diff": 4
+    },
+    "pb_khung2_cinnamoroll": {
+      "src": "locket-app",
+      "ref": "f_147de2c7e4af61b7cfb9f68b",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_147de2c7e4af61b7cfb9f68b.webp",
+      "diff": 5.2
+    },
+    "pb_khung3_christmas1": {
+      "src": "locket-app",
+      "ref": "f_9d48575613c238d62fc3aa74",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_9d48575613c238d62fc3aa74.webp",
+      "diff": 3.2
+    },
+    "pb_khung3_christmas2": {
+      "src": "locket-app",
+      "ref": "f_b35dc6c30030bf2389326ab9",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_b35dc6c30030bf2389326ab9.webp",
+      "diff": 4.6
+    },
+    "pb_khung3_christmas3": {
+      "src": "locket-app",
+      "ref": "f_bba9ee52005a1b4b6fe4ef8f",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_bba9ee52005a1b4b6fe4ef8f.webp",
+      "diff": 3.5
+    },
+    "pb_khung3_we_are_friend": {
+      "src": "locket-app",
+      "ref": "f_e6dec7e846056e82f7068507",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_e6dec7e846056e82f7068507.webp",
+      "diff": 5.1
+    },
+    "pb_khung3_taste_of_love": {
+      "src": "locket-app",
+      "ref": "f_c9a86012cc76b2d4c166325d",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_c9a86012cc76b2d4c166325d.webp",
+      "diff": 4.6
+    },
+    "pb_khung3_google": {
+      "src": "locket-app",
+      "ref": "f_ecb2f344b5223085f3d7d9fb",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_ecb2f344b5223085f3d7d9fb.webp",
+      "diff": 7.1
+    },
+    "pb_khung3_photo_iphone": {
+      "src": "locket-app",
+      "ref": "f_bcfa14deb417680434017590",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_bcfa14deb417680434017590.webp",
+      "diff": 3.3
+    },
+    "pb_khung3_polaroid2": {
+      "src": "locket-app",
+      "ref": "f_bf282071d929b4368ac55210",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_bf282071d929b4368ac55210.webp",
+      "diff": 5.4
+    },
+    "pb_khung3_da_bao": {
+      "src": "locket-app",
+      "ref": "f_38fa5570b341d87ca1f94217",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_38fa5570b341d87ca1f94217.webp",
+      "diff": 2.4
+    },
+    "pb_khung3_mothaiba": {
+      "src": "locket-app",
+      "ref": "f_459df19b7e05e22014689cd8",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_459df19b7e05e22014689cd8.webp",
+      "diff": 4.2
+    },
+    "pb_khung3_ngay_mai_tuoi_sang": {
+      "src": "locket-app",
+      "ref": "f_9100b8cd559c568d1362701c",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_9100b8cd559c568d1362701c.webp",
+      "diff": 3.4
+    },
+    "pb_khung3_memory": {
+      "src": "locket-app",
+      "ref": "f_927089290bdc5aed4f35e435",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_927089290bdc5aed4f35e435.webp",
+      "diff": 4.7
+    },
+    "pb_khung3_vinyl": {
+      "src": "locket-app",
+      "ref": "f_473c4af4ca3caa7f914a9cda",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_473c4af4ca3caa7f914a9cda.webp",
+      "diff": 3.2
+    },
+    "pb_khung3_polaroid": {
+      "src": "locket-app",
+      "ref": "f_efec888d6cfb7d1bf9947bc1",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_efec888d6cfb7d1bf9947bc1.webp",
+      "diff": 5.5
+    },
+    "pb_khung3_photodump": {
+      "src": "locket-app",
+      "ref": "f_0ee9bf0deb403958d34a9520",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_0ee9bf0deb403958d34a9520.webp",
+      "diff": 4.2
+    },
+    "pb_khung3_hoi_ban_than": {
+      "src": "locket-app",
+      "ref": "f_bea256617e894b87d5d9c2a3",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_bea256617e894b87d5d9c2a3.webp",
+      "diff": 5.6
+    },
+    "pb_khung3_hen_nha": {
+      "src": "locket-app",
+      "ref": "f_315f27e3d43138d675f27bf1",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_315f27e3d43138d675f27bf1.webp",
+      "diff": 4.8
+    },
+    "pb_khung3_love_so_much": {
+      "src": "locket-app",
+      "ref": "f_2dfc5c827bb9d6356da1627b",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_2dfc5c827bb9d6356da1627b.webp",
+      "diff": 5.2
+    },
+    "pb_khung1_color": {
+      "src": "imgbb",
+      "ref": "pb_khung1_color",
+      "url": "https://i.ibb.co/nMzqD0Ds/pb-khung1-color.png",
+      "diff": 2.7
+    },
+    "pb_khung1_meow": {
+      "src": "imgbb",
+      "ref": "pb_khung1_meow",
+      "url": "https://i.ibb.co/yc6B63Tf/pb-khung1-meow.png",
+      "diff": 2.2
+    },
+    "pb_khung1_nen_mua": {
+      "src": "imgbb",
+      "ref": "pb_khung1_nen_mua",
+      "url": "https://i.ibb.co/fd23DWTx/pb-khung1-nen-mua.png",
+      "diff": 2.5
+    },
+    "pb_khung1_meme_meo": {
+      "src": "imgbb",
+      "ref": "pb_khung1_meme_meo",
+      "url": "https://i.ibb.co/bj7F0CjH/pb-khung1-meme-meo.png",
+      "diff": 3.9
+    },
+    "pb_khung1_mona_lisa": {
+      "src": "imgbb",
+      "ref": "pb_khung1_mona_lisa",
+      "url": "https://i.ibb.co/sp0VdQR6/pb-khung1-mona-lisa.png",
+      "diff": 2.5
+    },
+    "pb_khung1_locket_camera": {
+      "src": "imgbb",
+      "ref": "pb_khung1_locket_camera",
+      "url": "https://i.ibb.co/qM92BZJN/pb-khung1-locket-camera.png",
+      "diff": 0.4
+    },
+    "pb_khung1_spotify_hong": {
+      "src": "imgbb",
+      "ref": "pb_khung1_spotify_hong",
+      "url": "https://i.ibb.co/Bd85vXd/pb-khung1-spotify-hong.png",
+      "diff": 2.1
+    },
+    "pb_khung1_camfuji": {
+      "src": "imgbb",
+      "ref": "pb_khung1_camfuji",
+      "url": "https://i.ibb.co/gFTKZ7Nb/pb-khung1-camfuji.png",
+      "diff": 1.3
+    },
+    "pb_khung1_messi": {
+      "src": "imgbb",
+      "ref": "pb_khung1_messi",
+      "url": "https://i.ibb.co/vv68Hb1k/pb-khung1-messi.png",
+      "diff": 3
+    },
+    "pb_khung1_ronaldo_cup": {
+      "src": "imgbb",
+      "ref": "pb_khung1_ronaldo_cup",
+      "url": "https://i.ibb.co/4wTX3mjr/pb-khung1-ronaldo-cup.png",
+      "diff": 2.3
+    },
+    "pb_khung1_menu_ios": {
+      "src": "imgbb",
+      "ref": "pb_khung1_menu_ios",
+      "url": "https://i.ibb.co/SwYnwHbk/pb-khung1-menu-ios.png",
+      "diff": 1.8
+    },
+    "pb_khung1_the_hinh": {
+      "src": "imgbb",
+      "ref": "pb_khung1_the_hinh",
+      "url": "https://i.ibb.co/qY56FK9t/pb-khung1-the-hinh.png",
+      "diff": 2.9
+    },
+    "pb_khung1_iphone": {
+      "src": "imgbb",
+      "ref": "pb_khung1_iphone",
+      "url": "https://i.ibb.co/1tNyKJLS/pb-khung1-iphone.png",
+      "diff": 2.6
+    },
+    "pb_khung1_tivi": {
+      "src": "imgbb",
+      "ref": "pb_khung1_tivi",
+      "url": "https://i.ibb.co/LD3FTZPQ/pb-khung1-tivi.png",
+      "diff": 1.7
+    },
+    "pb_khung1_the_gioi_cua_2_ta": {
+      "src": "imgbb",
+      "ref": "pb_khung1_the_gioi_cua_2_ta",
+      "url": "https://i.ibb.co/5xFnwjQV/pb-khung1-the-gioi-cua-2-ta.png",
+      "diff": 1.6
+    },
+    "pb_khung1_selflove": {
+      "src": "imgbb",
+      "ref": "pb_khung1_selflove",
+      "url": "https://i.ibb.co/GQyrqhWR/pb-khung1-selflove.png",
+      "diff": 1.7
+    },
+    "pb_khung1_ptb": {
+      "src": "imgbb",
+      "ref": "pb_khung1_ptb",
+      "url": "https://i.ibb.co/kddzGfK/pb-khung1-ptb.png",
+      "diff": 1.8
+    },
+    "pb_khung1_oi_tinh_yeu": {
+      "src": "imgbb",
+      "ref": "pb_khung1_oi_tinh_yeu",
+      "url": "https://i.ibb.co/n461YLp/pb-khung1-oi-tinh-yeu.png",
+      "diff": 1.6
+    },
+    "pb_khung1_card": {
+      "src": "imgbb",
+      "ref": "pb_khung1_card",
+      "url": "https://i.ibb.co/Kpnz06yQ/pb-khung1-card.png",
+      "diff": 2.1
+    },
+    "pb_khung1_love_e_nhiu": {
+      "src": "imgbb",
+      "ref": "pb_khung1_love_e_nhiu",
+      "url": "https://i.ibb.co/Ps6kjFsQ/pb-khung1-love-e-nhiu.png",
+      "diff": 2
+    },
+    "pb_khung1_ki_niem_tuoi_dep": {
+      "src": "imgbb",
+      "ref": "pb_khung1_ki_niem_tuoi_dep",
+      "url": "https://i.ibb.co/DfdLM7yc/pb-khung1-ki-niem-tuoi-dep.png",
+      "diff": 1.9
+    },
+    "pb_khung1_ins": {
+      "src": "imgbb",
+      "ref": "pb_khung1_ins",
+      "url": "https://i.ibb.co/NdLq5Pwz/pb-khung1-ins.png",
+      "diff": 1.7
+    },
+    "pb_khung1_hoi_chieu_troi_mua": {
+      "src": "imgbb",
+      "ref": "pb_khung1_hoi_chieu_troi_mua",
+      "url": "https://i.ibb.co/0RrmCJD5/pb-khung1-hoi-chieu-troi-mua.png",
+      "diff": 2
+    },
+    "pb_khung1_dia": {
+      "src": "imgbb",
+      "ref": "pb_khung1_dia",
+      "url": "https://i.ibb.co/nsQ6fQc1/pb-khung1-dia.png",
+      "diff": 2.4
+    },
+    "pb_khung1_chuong_cuoi": {
+      "src": "imgbb",
+      "ref": "pb_khung1_chuong_cuoi",
+      "url": "https://i.ibb.co/jP9pjPwm/pb-khung1-chuong-cuoi.png",
+      "diff": 2.1
+    },
+    "pb_khung1_maytinh": {
+      "src": "imgbb",
+      "ref": "pb_khung1_maytinh",
+      "url": "https://i.ibb.co/HTkvY33t/pb-khung1-maytinh.png",
+      "diff": 2.2
+    },
+    "pb_khung1_mat_tin_hieu": {
+      "src": "imgbb",
+      "ref": "pb_khung1_mat_tin_hieu",
+      "url": "https://i.ibb.co/dsxhDbBK/pb-khung1-mat-tin-hieu.png",
+      "diff": 1.5
+    },
+    "pb_khung1_khong_buong": {
+      "src": "imgbb",
+      "ref": "pb_khung1_khong_buong",
+      "url": "https://i.ibb.co/7x6Pb2xD/pb-khung1-khong-buong.png",
+      "diff": 2.6
+    },
+    "pb_khung1_thu_tinh": {
+      "src": "imgbb",
+      "ref": "pb_khung1_thu_tinh",
+      "url": "https://i.ibb.co/fzcF9MPq/pb-khung1-thu-tinh.png",
+      "diff": 3.5
+    },
+    "pb_khung1_cute": {
+      "src": "imgbb",
+      "ref": "pb_khung1_cute",
+      "url": "https://i.ibb.co/jZw0VqSS/pb-khung1-cute.png",
+      "diff": 2.3
+    },
+    "pb_khung1_anh_tho": {
+      "src": "imgbb",
+      "ref": "pb_khung1_anh_tho",
+      "url": "https://i.ibb.co/7tVQDWxp/pb-khung1-anh-tho.png",
+      "diff": 3.1
+    },
+    "pb_khung1_matmoc": {
+      "src": "imgbb",
+      "ref": "pb_khung1_matmoc",
+      "url": "https://i.ibb.co/zThTFkT7/pb-khung1-matmoc.png",
+      "diff": 2.3
+    },
+    "pb_khung1_luffy": {
+      "src": "imgbb",
+      "ref": "pb_khung1_luffy",
+      "url": "https://i.ibb.co/VcYsmTw7/pb-khung1-luffy.png",
+      "diff": 2.7
+    },
+    "pb_khung1_chua_som": {
+      "src": "imgbb",
+      "ref": "pb_khung1_chua_som",
+      "url": "https://i.ibb.co/0y80G7tC/pb-khung1-chua-som.png",
+      "diff": 0.7
+    },
+    "trend_bang_tin_khan": {
+      "src": "imgbb",
+      "ref": "trend_bang_tin_khan",
+      "url": "https://i.ibb.co/zVNyZmhM/trend-bang-tin-khan.png",
+      "diff": 0.7
+    },
+    "trend_ve_giu_xe": {
+      "src": "imgbb",
+      "ref": "trend_ve_giu_xe",
+      "url": "https://i.ibb.co/LXjg2rpn/trend-ve-giu-xe.png",
+      "diff": 0.6
+    },
+    "trend_vo_hoc_sinh": {
+      "src": "imgbb",
+      "ref": "trend_vo_hoc_sinh",
+      "url": "https://i.ibb.co/fzf9t7gN/trend-vo-hoc-sinh.png",
+      "diff": 0.5
+    },
+    "trend_giao_vien_cham_bai": {
+      "src": "imgbb",
+      "ref": "trend_giao_vien_cham_bai",
+      "url": "https://i.ibb.co/ynSG9Ynm/trend-giao-vien-cham-bai.png",
+      "diff": 1
+    },
+    "trend_nhiem_vu_hom_nay_la": {
+      "src": "imgbb",
+      "ref": "trend_nhiem_vu_hom_nay_la",
+      "url": "https://i.ibb.co/7qS3qny/trend-nhiem-vu-hom-nay-la.png",
+      "diff": 0.6
+    },
+    "trend_hoa_don_di_choi": {
+      "src": "imgbb",
+      "ref": "trend_hoa_don_di_choi",
+      "url": "https://i.ibb.co/8DPcgyKx/trend-hoa-don-di-choi.png",
+      "diff": 0.4
+    },
+    "trend_binh_luan_duoc_ghim": {
+      "src": "imgbb",
+      "ref": "trend_binh_luan_duoc_ghim",
+      "url": "https://i.ibb.co/k6SVcsCb/trend-binh-luan-duoc-ghim.png",
+      "diff": 0.5
+    },
+    "trend_camera_an_ninh": {
+      "src": "imgbb",
+      "ref": "trend_camera_an_ninh",
+      "url": "https://i.ibb.co/67hwdL0f/trend-camera-an-ninh.png",
+      "diff": 0.4
+    },
+    "trend_thong_bao_ngan_hang": {
+      "src": "imgbb",
+      "ref": "trend_thong_bao_ngan_hang",
+      "url": "https://i.ibb.co/H6KZYDb/trend-thong-bao-ngan-hang.png",
+      "diff": 0.6
+    },
+    "trend_chat_nhom_leak": {
+      "src": "imgbb",
+      "ref": "trend_chat_nhom_leak",
+      "url": "https://i.ibb.co/dv7KFzX/trend-chat-nhom-leak.png",
+      "diff": 0.7
+    },
+    "cmt_phai_luon_tu_te": {
+      "src": "imgbb",
+      "ref": "cmt_phai_luon_tu_te",
+      "url": "https://i.ibb.co/Jw1FkgJk/cmt-phai-luon-tu-te.png",
+      "diff": 0.7
+    },
+    "cmt_chi_can_mot_vet_xuoc": {
+      "src": "imgbb",
+      "ref": "cmt_chi_can_mot_vet_xuoc",
+      "url": "https://i.ibb.co/whcktGzW/cmt-chi-can-mot-vet-xuoc.png",
+      "diff": 0.6
+    },
+    "cmt_siuu": {
+      "src": "imgbb",
+      "ref": "cmt_siuu",
+      "url": "https://i.ibb.co/YBkxjvM7/cmt-siuu.png",
+      "diff": 0.4
+    },
+    "cmt_sontung": {
+      "src": "imgbb",
+      "ref": "cmt_sontung",
+      "url": "https://i.ibb.co/9mWdMbgm/cmt-sontung.png",
+      "diff": 0.8
+    },
+    "cmt_xinh": {
+      "src": "imgbb",
+      "ref": "cmt_xinh",
+      "url": "https://i.ibb.co/Dm5Y52t/cmt-xinh.png",
+      "diff": 0.4
+    },
+    "cmt_posst": {
+      "src": "imgbb",
+      "ref": "cmt_posst",
+      "url": "https://i.ibb.co/8Qq1Khx/cmt-posst.png",
+      "diff": 0.6
+    },
+    "cmt_flash": {
+      "src": "imgbb",
+      "ref": "cmt_flash",
+      "url": "https://i.ibb.co/qLQJ1F97/cmt-flash.png",
+      "diff": 0.6
+    },
+    "cmt_duanma": {
+      "src": "imgbb",
+      "ref": "cmt_duanma",
+      "url": "https://i.ibb.co/k2cNRWTC/cmt-duanma.png",
+      "diff": 0.5
+    },
+    "cmt_dichup": {
+      "src": "imgbb",
+      "ref": "cmt_dichup",
+      "url": "https://i.ibb.co/ZzddktL0/cmt-dichup.png",
+      "diff": 0.4
+    },
+    "cmt_chuano": {
+      "src": "imgbb",
+      "ref": "cmt_chuano",
+      "url": "https://i.ibb.co/tMKs5gNC/cmt-chuano.png",
+      "diff": 0.5
+    },
+    "cmt_anhdim": {
+      "src": "imgbb",
+      "ref": "cmt_anhdim",
+      "url": "https://i.ibb.co/B5bs5SRh/cmt-anhdim.png",
+      "diff": 0.6
+    },
+    "pb_khung1_khong_can_ai_duyet": {
+      "src": "imgbb",
+      "ref": "pb_khung1_khong_can_ai_duyet",
+      "url": "https://i.ibb.co/cKH8Rdws/pb-khung1-khong-can-ai-duyet.png",
+      "diff": 1.8
+    },
+    "pb_khung1_ban_la_gi_ma_toi_phai_ban_tam": {
+      "src": "imgbb",
+      "ref": "pb_khung1_ban_la_gi_ma_toi_phai_ban_tam",
+      "url": "https://i.ibb.co/FkWgZq1z/pb-khung1-ban-la-gi-ma-toi-phai-ban-tam.png",
+      "diff": 1
+    },
+    "pb_khung1_ong_troi_that_bat_cong": {
+      "src": "imgbb",
+      "ref": "pb_khung1_ong_troi_that_bat_cong",
+      "url": "https://i.ibb.co/xKKnjMLF/pb-khung1-ong-troi-that-bat-cong.png",
+      "diff": 2.5
+    },
+    "pb_khung1_yeu_giau_chu_co_phai_yeu_dau_dau_ma_doi_ghen": {
+      "src": "imgbb",
+      "ref": "pb_khung1_yeu_giau_chu_co_phai_yeu_dau_dau_ma_doi_ghen",
+      "url": "https://i.ibb.co/ycxrqHKN/pb-khung1-yeu-giau-chu-co-phai-yeu-dau-dau-ma-doi-ghen.png",
+      "diff": 2
+    },
+    "pb_khung1_me_con_dien": {
+      "src": "imgbb",
+      "ref": "pb_khung1_me_con_dien",
+      "url": "https://i.ibb.co/KcJtD23M/pb-khung1-me-con-dien.png",
+      "diff": 1.2
+    },
+    "pb_khung1_thieu_vang_ngot_ngao_cua_em": {
+      "src": "imgbb",
+      "ref": "pb_khung1_thieu_vang_ngot_ngao_cua_em",
+      "url": "https://i.ibb.co/SFkZcdP/pb-khung1-thieu-vang-ngot-ngao-cua-em.png",
+      "diff": 4.4
+    },
+    "pb_khung1_loi_cua_tao_a": {
+      "src": "imgbb",
+      "ref": "pb_khung1_loi_cua_tao_a",
+      "url": "https://i.ibb.co/8nkgRQmy/pb-khung1-loi-cua-tao-a.png",
+      "diff": 1.9
+    },
+    "pb_khung1_tao_song_sao": {
+      "src": "imgbb",
+      "ref": "pb_khung1_tao_song_sao",
+      "url": "https://i.ibb.co/CswzX5RP/pb-khung1-tao-song-sao.png",
+      "diff": 1.6
+    },
+    "pb_khung1_tuyet_vong": {
+      "src": "imgbb",
+      "ref": "pb_khung1_tuyet_vong",
+      "url": "https://i.ibb.co/M5sDVhjp/pb-khung1-tuyet-vong.png",
+      "diff": 1.2
+    },
+    "pb_khung1_dech_quan_tam": {
+      "src": "imgbb",
+      "ref": "pb_khung1_dech_quan_tam",
+      "url": "https://i.ibb.co/XfncCV2Z/pb-khung1-dech-quan-tam.png",
+      "diff": 1.1
+    },
+    "pb_khung1_met5_ma_cai_toi5m1": {
+      "src": "imgbb",
+      "ref": "pb_khung1_met5_ma_cai_toi5m1",
+      "url": "https://i.ibb.co/BVqZKT5r/pb-khung1-met5-ma-cai-toi5m1.png",
+      "diff": 1.1
+    },
+    "pb_khung1_99_phan_tram_co_the_la_ngai": {
+      "src": "imgbb",
+      "ref": "pb_khung1_99_phan_tram_co_the_la_ngai",
+      "url": "https://i.ibb.co/NdGF9t1R/pb-khung1-99-phan-tram-co-the-la-ngai.png",
+      "diff": 1.3
+    },
+    "pb_khung1_noi_ko_buon_la_noi_doi": {
+      "src": "imgbb",
+      "ref": "pb_khung1_noi_ko_buon_la_noi_doi",
+      "url": "https://i.ibb.co/27hGzd1Q/pb-khung1-noi-ko-buon-la-noi-doi.png",
+      "diff": 1.7
+    },
+    "pb_khung1_mo_long_lan_nao_la_du_ma_lan_do": {
+      "src": "imgbb",
+      "ref": "pb_khung1_mo_long_lan_nao_la_du_ma_lan_do",
+      "url": "https://i.ibb.co/5xjV2GF4/pb-khung1-mo-long-lan-nao-la-du-ma-lan-do.png",
+      "diff": 1.3
+    },
+    "pb_khung1_uoc_gi_buon_cung_ra_tien": {
+      "src": "imgbb",
+      "ref": "pb_khung1_uoc_gi_buon_cung_ra_tien",
+      "url": "https://i.ibb.co/SwVsK9Pc/pb-khung1-uoc-gi-buon-cung-ra-tien.png",
+      "diff": 0.7
+    },
+    "pb_khung1_han_toan": {
+      "src": "imgbb",
+      "ref": "pb_khung1_han_toan",
+      "url": "https://i.ibb.co/99y2GRK7/pb-khung1-han-toan.png",
+      "diff": 0.8
+    },
+    "pb_khung1_khong_tin_dan_ong": {
+      "src": "imgbb",
+      "ref": "pb_khung1_khong_tin_dan_ong",
+      "url": "https://i.ibb.co/mFM1dfKx/pb-khung1-khong-tin-dan-ong.png",
+      "diff": 0.8
+    },
+    "pb_khung1_kho_do_danh": {
+      "src": "imgbb",
+      "ref": "pb_khung1_kho_do_danh",
+      "url": "https://i.ibb.co/YB9Y74jR/pb-khung1-kho-do-danh.png",
+      "diff": 0.4
+    },
+    "pb_khung1_xinh_gai_tinh_quai": {
+      "src": "imgbb",
+      "ref": "pb_khung1_xinh_gai_tinh_quai",
+      "url": "https://i.ibb.co/fGnn4btD/pb-khung1-xinh-gai-tinh-quai.png",
+      "diff": 0.5
+    },
+    "pb_khung1_song_basic": {
+      "src": "imgbb",
+      "ref": "pb_khung1_song_basic",
+      "url": "https://i.ibb.co/KjS2Fnq0/pb-khung1-song-basic.png",
+      "diff": 0.6
+    },
+    "pb_khung1_hoang_tu_am_o": {
+      "src": "imgbb",
+      "ref": "pb_khung1_hoang_tu_am_o",
+      "url": "https://i.ibb.co/HLmd2z15/pb-khung1-hoang-tu-am-o.png",
+      "diff": 0.9
+    },
+    "frame_sky_diary": {
+      "src": "locket-app",
+      "ref": "f_ff1d54821eb4d59617a02a47",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_ff1d54821eb4d59617a02a47.webp",
+      "diff": 6.6
+    },
+    "frame_berry_days": {
+      "src": "locket-app",
+      "ref": "f_3d6711eaa23b36e6aedcfb30",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_3d6711eaa23b36e6aedcfb30.webp",
+      "diff": 7.5
+    },
+    "frame_happy_snap": {
+      "src": "locket-app",
+      "ref": "f_2cf76f6203a7016ef575ba58",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_2cf76f6203a7016ef575ba58.webp",
+      "diff": 5.8
+    },
+    "pb_ripped_paper_4cut": {
+      "src": "locket-app",
+      "ref": "f_57ba15b2897ac3c24713f461",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_57ba15b2897ac3c24713f461.webp",
+      "diff": 5.5
+    },
+    "pb_denim_ripped_2x2": {
+      "src": "locket-app",
+      "ref": "f_2fda372409e86ff34eca6cfd",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_2fda372409e86ff34eca6cfd.webp",
+      "diff": 5.8
+    },
+    "pb_holo_4cut": {
+      "src": "locket-app",
+      "ref": "f_f2d0eddc7c95fad26248f87e",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_f2d0eddc7c95fad26248f87e.webp",
+      "diff": 5.3
+    },
+    "pb_scrapbook_ripped_4cut": {
+      "src": "locket-app",
+      "ref": "f_469fb2aa798f87eace32a3ff",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_469fb2aa798f87eace32a3ff.webp",
+      "diff": 4.6
+    },
+    "photobooth_4cut": {
+      "src": "locket-app",
+      "ref": "f_5af81058f80ef5e0d798872a",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_5af81058f80ef5e0d798872a.webp",
+      "diff": 5.4
+    },
+    "pb_khung2_polaroid_vintage": {
+      "src": "locket-app",
+      "ref": "f_9c59fcb4dba32a7c0b58e760",
+      "url": "https://raw.githubusercontent.com/ngocminhvn/locket-app/main/assets/photobooth/frames/f_9c59fcb4dba32a7c0b58e760.webp",
+      "diff": 4.7
+    },
+    "sticker_binh_luan_minh_tue": {
+      "src": "imgbb",
+      "ref": "cmt_binh_luan_minh_tue",
+      "url": "https://i.ibb.co/4n4MNd0q/cmt-binh-luan-minh-tue.png",
+      "diff": 0.3
+    },
+    "frame_classic_pb": {
+      "src": "imgbb",
+      "ref": "pb_khung1_frame_classic_pb",
+      "url": "https://i.ibb.co/chvrZsq6/pb-khung1-frame-classic-pb.png",
+      "diff": 0.4
+    },
+    "khung_hoa_pastel_vien_xanh_xinh": {
+      "src": "imgbb",
+      "ref": "pb_khung1_hoa_pastel_vien_xanh_xinh",
+      "url": "https://i.ibb.co/V0JVKzCz/pb-khung1-hoa-pastel-vien-xanh-xinh.png",
+      "diff": 0.4
+    },
+    "khung_khong_gian_xanh_pastel": {
+      "src": "imgbb",
+      "ref": "pb_khung1_khong_gian_xanh_pastel",
+      "url": "https://i.ibb.co/PsM4mFBY/pb-khung1-khong-gian-xanh-pastel.png",
+      "diff": 0.5
+    },
+    "khung_ngoi_sao_hong_pastel": {
+      "src": "imgbb",
+      "ref": "pb_khung1_ngoi_sao_hong_pastel",
+      "url": "https://i.ibb.co/JMjCMTq/pb-khung1-ngoi-sao-hong-pastel.png",
+      "diff": 0.5
+    },
+    "khung_pastel_so_hai_cau": {
+      "src": "imgbb",
+      "ref": "pb_khung1_pastel_so_hai_cau",
+      "url": "https://i.ibb.co/QFPpT42Q/pb-khung1-pastel-so-hai-cau.png",
+      "diff": 0.5
+    },
+    "khung_xanh_tay_sao_vang": {
+      "src": "imgbb",
+      "ref": "pb_khung1_xanh_tay_sao_vang",
+      "url": "https://i.ibb.co/twnZnRCK/pb-khung1-xanh-tay-sao-vang.png",
+      "diff": 0.6
+    },
+    "sinh_nhat_hello_kitty": {
+      "src": "imgbb",
+      "ref": "pb_khung1_sinh_nhat_hello_kitty",
+      "url": "https://i.ibb.co/Mx5cRQ41/pb-khung1-sinh-nhat-hello-kitty.png",
+      "diff": 0.6
+    },
+    "khung_pastel_vien_ren": {
+      "src": "imgbb",
+      "ref": "pb_khung1_pastel_vien_ren",
+      "url": "https://i.ibb.co/pvH98V12/pb-khung1-pastel-vien-ren.png",
+      "diff": 0.7
+    },
+    "photobooth_cute": {
+      "src": "imgbb",
+      "ref": "pb_khung1_photobooth_cute",
+      "url": "https://i.ibb.co/rftzQtJ8/pb-khung1-photobooth-cute.png",
+      "diff": 0.7
+    },
+    "khung_anh_hellokitty_v_sao": {
+      "src": "imgbb",
+      "ref": "pb_khung1_anh_hellokitty_v_sao",
+      "url": "https://i.ibb.co/KpBH441P/pb-khung1-anh-hellokitty-v-sao.png",
+      "diff": 0.8
+    },
+    "khung_spiderred": {
+      "src": "imgbb",
+      "ref": "pb_khung1_spiderred",
+      "url": "https://i.ibb.co/DPDXpXDH/pb-khung1-spiderred.png",
+      "diff": 0.8
+    },
+    "khung_hello_kitty_pastel_ngot_ngao": {
+      "src": "imgbb",
+      "ref": "pb_khung1_hello_kitty_pastel_ngot_ngao",
+      "url": "https://i.ibb.co/21DKfDpd/pb-khung1-hello-kitty-pastel-ngot-ngao.png",
+      "diff": 1
+    },
+    "khung_shin_chan": {
+      "src": "imgbb",
+      "ref": "pb_khung1_shin_chan",
+      "url": "https://i.ibb.co/j9GqnqzG/pb-khung1-shin-chan.png",
+      "diff": 1
+    },
+    "pb_single_film_nostalgia": {
+      "src": "imgbb",
+      "ref": "pb_khung1_film_nostalgia",
+      "url": "https://i.ibb.co/1f56bB2H/pb-khung1-film-nostalgia.png",
+      "diff": 1.2
+    },
+    "pb_single_y2k_silver_holo": {
+      "src": "imgbb",
+      "ref": "pb_khung1_y2k_silver_holo",
+      "url": "https://i.ibb.co/wZbz4TGv/pb-khung1-y2k-silver-holo.png",
+      "diff": 1.3
+    },
+    "pb_single_denim_ripped": {
+      "src": "imgbb",
+      "ref": "pb_khung1_denim_ripped",
+      "url": "https://i.ibb.co/Hf2QXz3H/pb-khung1-denim-ripped.png",
+      "diff": 1.5
+    },
+    "khung_hello_kitty_hong_pastel": {
+      "src": "imgbb",
+      "ref": "pb_khung1_hello_kitty_hong_pastel",
+      "url": "https://i.ibb.co/212LnDY4/pb-khung1-hello-kitty-hong-pastel.png",
+      "diff": 1.6
+    },
+    "pb_khung1_camera_iphone": {
+      "src": "imgbb",
+      "ref": "pb_khung1_Camera_iPhone",
+      "url": "https://i.ibb.co/Kj3FFqYX/pb-khung1-Camera-i-Phone.png",
+      "diff": 1.9
+    },
+    "5d7e1a2b31cecca43aeb44a9fd280b4d_photoroom": {
+      "src": "imgbb",
+      "ref": "pb_khung1_kho_do_danh",
+      "url": "https://i.ibb.co/YB9Y74jR/pb-khung1-kho-do-danh.png",
+      "diff": 2.8
+    },
+    "pb_khung3_fruit": {
+      "src": "imgbb",
+      "ref": "pb_khung3_fruit",
+      "url": "https://i.ibb.co/t6CJPR5/pb-khung3-fruit.png",
+      "diff": 30.7
+    },
+    "pb_khung1_sao_nen_trang": {
+      "src": "imgbb",
+      "ref": "pb_khung1_sao_nen_trang",
+      "url": "https://i.ibb.co/mV2d5jjn/pb-khung1-sao-nen-trang.png",
+      "diff": 35.6
+    },
+    "pb_khung1_faker": {
+      "src": "imgbb",
+      "ref": "pb_khung1_faker",
+      "url": "https://i.ibb.co/PGMqg3QP/pb-khung1-faker.png",
+      "diff": 36.9
+    },
+    "pb_khung1_spotifypc": {
+      "src": "imgbb",
+      "ref": "pb_khung1_spotifypc",
+      "url": "https://i.ibb.co/JR6bpNTx/pb-khung1-spotify-PC.png",
+      "diff": 10.7
+    },
+    "trend_ios_lockscreen": {
+      "src": "upscale",
+      "ref": "trend_ios_lockscreen.png"
+    },
+    "trend_breaking_news": {
+      "src": "upscale",
+      "ref": "trend_breaking_news.png"
+    },
+    "trend_rpg_stats_card": {
+      "src": "upscale",
+      "ref": "trend_rpg_stats_card.png"
+    },
+    "trend_fragile_vip_stamp": {
+      "src": "upscale",
+      "ref": "trend_fragile_vip_stamp.png"
+    },
+    "pb_instant_4cut": {
+      "src": "upscale",
+      "ref": "pb_instant_4cut.png"
+    },
+    "trend_receipt": {
+      "src": "upscale",
+      "ref": "trend_receipt.png"
+    },
+    "trend_wanted": {
+      "src": "upscale",
+      "ref": "trend_wanted.png"
+    },
+    "trend_spotify_glass": {
+      "src": "upscale",
+      "ref": "trend_spotify_glass.png"
+    },
+    "trend_vogue_cover": {
+      "src": "upscale",
+      "ref": "trend_vogue_cover.png"
+    },
+    "pb_cosmic_besties": {
+      "src": "upscale",
+      "ref": "pb_cosmic_besties.png"
+    },
+    "pb_sweet_day": {
+      "src": "upscale",
+      "ref": "pb_sweet_day.png"
+    },
+    "pb_sunny_mood": {
+      "src": "upscale",
+      "ref": "pb_sunny_mood.png"
+    },
+    "single_cute_cosmic_astronaut_cat_frame": {
+      "src": "upscale",
+      "ref": "single_cute_cosmic_astronaut_cat_frame.png"
+    },
+    "single_cyber_tech_productivity_desk_frame": {
+      "src": "upscale",
+      "ref": "single_cyber_tech_productivity_desk_frame.png"
+    },
+    "single_kawaii_pastel_underwater_frame": {
+      "src": "upscale",
+      "ref": "single_kawaii_pastel_underwater_frame.png"
+    },
+    "single_lavender_celestial_cat_frame": {
+      "src": "upscale",
+      "ref": "single_lavender_celestial_cat_frame.png"
+    },
+    "single_ornate_kitsune_moonlit_festival_frame": {
+      "src": "upscale",
+      "ref": "single_ornate_kitsune_moonlit_festival_frame.png"
+    },
+    "single_ornate_red_and_gold_kitsune_frame": {
+      "src": "upscale",
+      "ref": "single_ornate_red_and_gold_kitsune_frame.png"
+    },
+    "single_pastel_good_vibes_scrapbook_frame": {
+      "src": "upscale",
+      "ref": "single_pastel_good_vibes_scrapbook_frame.png"
+    },
+    "single_pastel_kawaii_bunny_and_cat_frame": {
+      "src": "upscale",
+      "ref": "single_pastel_kawaii_bunny_and_cat_frame.png"
+    },
+    "single_pastel_sakura_bunny_frame": {
+      "src": "upscale",
+      "ref": "single_pastel_sakura_bunny_frame.png"
+    },
+    "single_vintage_study_watercolor_frame": {
+      "src": "upscale",
+      "ref": "single_vintage_study_watercolor_frame.png"
+    },
+    "multi_01_photoism_noir_den_trang": {
+      "src": "upscale",
+      "ref": "multi_01_photoism_noir_den_trang.png"
+    },
+    "multi_02_digicam_y2k_2000s": {
+      "src": "upscale",
+      "ref": "multi_02_digicam_y2k_2000s.png"
+    },
+    "multi_03_strawberry_milk_kawaii": {
+      "src": "upscale",
+      "ref": "multi_03_strawberry_milk_kawaii.png"
+    },
+    "multi_04_dreamy_angel_wings": {
+      "src": "upscale",
+      "ref": "multi_04_dreamy_angel_wings.png"
+    },
+    "multi_05_cat_cafe_cozy": {
+      "src": "upscale",
+      "ref": "multi_05_cat_cafe_cozy.png"
+    },
+    "multi_06_neon_cyber_tokyo": {
+      "src": "upscale",
+      "ref": "multi_06_neon_cyber_tokyo.png"
+    },
+    "multi_07_butter_yellow_daisy": {
+      "src": "upscale",
+      "ref": "multi_07_butter_yellow_daisy.png"
+    },
+    "multi_17_matcha_latte": {
+      "src": "upscale",
+      "ref": "multi_17_matcha_latte.png"
+    },
+    "multi_18_y2k_chrome_cyber": {
+      "src": "upscale",
+      "ref": "multi_18_y2k_chrome_cyber.png"
+    },
+    "multi_19_coquette_ballet": {
+      "src": "upscale",
+      "ref": "multi_19_coquette_ballet.png"
+    },
+    "multi_20_capybara_chill": {
+      "src": "upscale",
+      "ref": "multi_20_capybara_chill.png"
+    },
+    "multi_21_tra_sua_boba": {
+      "src": "upscale",
+      "ref": "multi_21_tra_sua_boba.png"
+    },
+    "multi_22_korea_film_scrapbook": {
+      "src": "upscale",
+      "ref": "multi_22_korea_film_scrapbook.png"
+    },
+    "multi_glossy_chinese_new_year_collage_frame": {
+      "src": "upscale",
+      "ref": "multi_glossy_chinese_new_year_collage_frame.png"
+    },
+    "multi_hoguom": {
+      "src": "upscale",
+      "ref": "multi_hoguom.png"
+    },
+    "multi_ha_coi_heritage_travel_poster": {
+      "src": "upscale",
+      "ref": "multi_ha_coi_heritage_travel_poster.png"
+    },
+    "multi_hai_phong_vintage_travel_poster": {
+      "src": "upscale",
+      "ref": "multi_hai_phong_vintage_travel_poster.png"
+    },
+    "multi_kawaii_pink_four_photo_frame": {
+      "src": "upscale",
+      "ref": "multi_kawaii_pink_four_photo_frame.png"
+    },
+    "multi_lavender_moonlight_kawaii_photo_frame": {
+      "src": "upscale",
+      "ref": "multi_lavender_moonlight_kawaii_photo_frame.png"
+    },
+    "multi_monochrome_music_player_collage_template": {
+      "src": "upscale",
+      "ref": "multi_monochrome_music_player_collage_template.png"
+    },
+    "multi_nem_chua_thanh_hoa_special_edition": {
+      "src": "upscale",
+      "ref": "multi_nem_chua_thanh_hoa_special_edition.png"
+    },
+    "multi_ninh_binh_vintage_travel_poster": {
+      "src": "upscale",
+      "ref": "multi_ninh_binh_vintage_travel_poster.png"
+    },
+    "multi_nostalgic_green_scrapbook_collage": {
+      "src": "upscale",
+      "ref": "multi_nostalgic_green_scrapbook_collage.png"
+    },
+    "multi_nostalgic_memories_travel_scrapbook": {
+      "src": "upscale",
+      "ref": "multi_nostalgic_memories_travel_scrapbook.png"
+    },
+    "multi_quangninh": {
+      "src": "upscale",
+      "ref": "multi_quangninh.png"
+    },
+    "multi_vintage_music_collage_with_film_details": {
+      "src": "upscale",
+      "ref": "multi_vintage_music_collage_with_film_details.png"
+    },
+    "multi_vintage_mong_cai_travel_poster": {
+      "src": "upscale",
+      "ref": "multi_vintage_mong_cai_travel_poster.png"
+    },
+    "pb_ech_xanh": {
+      "src": "upscale",
+      "ref": "pb_ech_xanh.png"
+    },
+    "pb_galaxy": {
+      "src": "upscale",
+      "ref": "pb_galaxy.png"
+    },
+    "pb_meo_dang_yeu_4cut": {
+      "src": "upscale",
+      "ref": "pb_meo_dang_yeu_4cut.png"
+    },
+    "pb_photobooth_hello_kitty": {
+      "src": "upscale",
+      "ref": "pb_photobooth_hello_kitty.png"
+    },
+    "pb_shinchan_4cut": {
+      "src": "upscale",
+      "ref": "pb_shinchan_4cut.png"
+    },
+    "pb_strawberry": {
+      "src": "upscale",
+      "ref": "pb_strawberry.png"
+    },
+    "pb_supperman_4cut": {
+      "src": "upscale",
+      "ref": "pb_supperman_4cut.png"
+    },
+    "pb_trung_bac_thao": {
+      "src": "upscale",
+      "ref": "pb_trung_bac_thao.png"
+    },
+    "pb_vien_hello_kitty": {
+      "src": "upscale",
+      "ref": "pb_vien_hello_kitty.png"
+    },
+    "pb_vintage": {
+      "src": "upscale",
+      "ref": "pb_vintage.png"
+    },
+    "pb_ha_noi": {
+      "src": "upscale",
+      "ref": "pb_ha_noi.png"
+    },
+    "pb_da_nang": {
+      "src": "upscale",
+      "ref": "pb_da_nang.png"
+    },
+    "pb_hai_phong": {
+      "src": "upscale",
+      "ref": "pb_hai_phong.png"
+    },
+    "pb_can_tho": {
+      "src": "upscale",
+      "ref": "pb_can_tho.png"
+    },
+    "pb_hue": {
+      "src": "upscale",
+      "ref": "pb_hue.png"
+    },
+    "pb_quang_ninh": {
+      "src": "upscale",
+      "ref": "pb_quang_ninh.png"
+    },
+    "pb_hai_duong": {
+      "src": "upscale",
+      "ref": "pb_hai_duong.png"
+    },
+    "pb_thanh_hoa": {
+      "src": "upscale",
+      "ref": "pb_thanh_hoa.png"
+    },
+    "pb_nghe_an": {
+      "src": "upscale",
+      "ref": "pb_nghe_an.png"
+    },
+    "frame_ba_khi": {
+      "src": "upscale",
+      "ref": "frame_ba_khi.png"
+    },
+    "khung_doraemon_shinchan_kitty": {
+      "src": "upscale",
+      "ref": "khung_doraemon_shinchan_kitty.png"
+    },
+    "khung_nh_vu_ng_m_ng_nh_n_b_c": {
+      "src": "upscale",
+      "ref": "khung_nh_vu_ng_m_ng_nh_n_b_c.png"
+    },
+    "pb_tp_hcm": {
+      "src": "upscale",
+      "ref": "pb_tp_hcm.png"
+    },
+    "pb_da_lat": {
+      "src": "upscale",
+      "ref": "pb_da_lat.png"
+    },
+    "pb_nha_trang": {
+      "src": "upscale",
+      "ref": "pb_nha_trang.png"
+    },
+    "pb_vung_tau": {
+      "src": "upscale",
+      "ref": "pb_vung_tau.png"
+    },
+    "pb_phu_quoc": {
+      "src": "upscale",
+      "ref": "pb_phu_quoc.png"
+    },
+    "pb_sapa_lao_cai": {
+      "src": "upscale",
+      "ref": "pb_sapa_lao_cai.png"
+    },
+    "pb_hoi_an": {
+      "src": "upscale",
+      "ref": "pb_hoi_an.png"
+    },
+    "pb_binh_duong": {
+      "src": "upscale",
+      "ref": "pb_binh_duong.png"
+    },
+    "pb_dong_nai": {
+      "src": "upscale",
+      "ref": "pb_dong_nai.png"
+    },
+    "pb_bac_ninh": {
+      "src": "upscale",
+      "ref": "pb_bac_ninh.png"
+    },
+    "pb_nam_dinh": {
+      "src": "upscale",
+      "ref": "pb_nam_dinh.png"
+    },
+    "pb_thai_binh": {
+      "src": "upscale",
+      "ref": "pb_thai_binh.png"
+    },
+    "pb_quang_tri": {
+      "src": "upscale",
+      "ref": "pb_quang_tri.png"
+    },
+    "photobooth_pair_match": {
+      "src": "upscale",
+      "ref": "photobooth_pair_match.png"
+    },
+    "photobooth_custom_srv_0f1dce0e45e9": {
+      "src": "upscale",
+      "ref": "photobooth_custom_srv_0f1dce0e45e9.png"
+    },
+    "photobooth_custom_srv_3565f9429160": {
+      "src": "upscale",
+      "ref": "photobooth_custom_srv_3565f9429160.png"
+    },
+    "photobooth_custom_srv_662f6620a7a2": {
+      "src": "upscale",
+      "ref": "photobooth_custom_srv_662f6620a7a2.png"
+    },
+    "photobooth_custom_srv_fa9b66774ea1": {
+      "src": "upscale",
+      "ref": "photobooth_custom_srv_fa9b66774ea1.png"
+    },
+    "photobooth_custom_srv_f3dfda534fcd": {
+      "src": "upscale",
+      "ref": "photobooth_custom_srv_f3dfda534fcd.png"
+    },
+    "photobooth_custom_srv_904f794fc982": {
+      "src": "upscale",
+      "ref": "photobooth_custom_srv_904f794fc982.png"
+    },
+    "photobooth_custom_srv_28429f9d5dd8": {
+      "src": "upscale",
+      "ref": "photobooth_custom_srv_28429f9d5dd8.png"
+    },
+    "photobooth_custom_srv_7cc850d22a1a": {
+      "src": "upscale",
+      "ref": "photobooth_custom_srv_7cc850d22a1a.png"
+    },
+    "pb_4cut_vintage_flower": {
+      "src": "upscale",
+      "ref": "pb_4cut_vintage_flower.png"
+    },
+    "pb_4cut_red_bow_vintage": {
+      "src": "upscale",
+      "ref": "pb_4cut_red_bow_vintage.png"
+    },
+    "pb_4cut_cute_pink_bow": {
+      "src": "upscale",
+      "ref": "pb_4cut_cute_pink_bow.png"
+    },
+    "pb_xmas_merry_christmas_duo": {
+      "src": "upscale",
+      "ref": "pb_xmas_merry_christmas_duo.png"
+    },
+    "pb_4cut_tet_clipboard": {
+      "src": "upscale",
+      "ref": "pb_4cut_tet_clipboard.png"
+    },
+    "pb_xmas_classic": {
+      "src": "upscale",
+      "ref": "pb_xmas_classic.png"
+    },
+    "pb_gingerbread_house": {
+      "src": "upscale",
+      "ref": "pb_gingerbread_house.png"
+    },
+    "pb_xmas_polaroid": {
+      "src": "upscale",
+      "ref": "pb_xmas_polaroid.png"
+    },
+    "pb_4cut_tet": {
+      "src": "upscale",
+      "ref": "pb_4cut_tet.png"
+    },
+    "pb_4cut_kawaii_xmas_2": {
+      "src": "upscale",
+      "ref": "pb_4cut_kawaii_xmas_2.png"
+    },
+    "frame_tet_1": {
+      "src": "upscale",
+      "ref": "frame_tet_1.png"
+    },
+    "frame_tet_2": {
+      "src": "upscale",
+      "ref": "frame_tet_2.png"
+    },
+    "frame_tet_3": {
+      "src": "upscale",
+      "ref": "frame_tet_3.png"
+    },
+    "frame_tet_4": {
+      "src": "upscale",
+      "ref": "frame_tet_4.png"
+    },
+    "frame_tet_5": {
+      "src": "upscale",
+      "ref": "frame_tet_5.png"
+    },
+    "frame_tet_6": {
+      "src": "upscale",
+      "ref": "frame_tet_6.png"
+    },
+    "frame_denim_ripped": {
+      "src": "upscale",
+      "ref": "frame_denim_ripped.png"
+    },
+    "frame_film_ripped": {
+      "src": "upscale",
+      "ref": "frame_film_ripped.png"
+    },
+    "frame_paper_zine": {
+      "src": "upscale",
+      "ref": "frame_paper_zine.png"
+    },
+    "frame_y2k_silver": {
+      "src": "upscale",
+      "ref": "frame_y2k_silver.png"
+    },
+    "frame_red_curtain_editorial": {
+      "src": "upscale",
+      "ref": "frame_red_curtain_editorial.png"
+    },
+    "frame_pink_ribbon_classic": {
+      "src": "upscale",
+      "ref": "frame_pink_ribbon_classic.png"
+    },
+    "pb_xmas_cozy_cottage": {
+      "src": "upscale",
+      "ref": "pb_xmas_cozy_cottage.png"
+    },
+    "frame_uet_vnu": {
+      "src": "upscale",
+      "ref": "frame_uet_vnu.png"
+    },
+    "frame_fptu_cat": {
+      "src": "upscale",
+      "ref": "frame_fptu_cat.png"
+    },
+    "frame_hust_cyber": {
+      "src": "upscale",
+      "ref": "frame_hust_cyber.png"
+    },
+    "frame_neu_blue": {
+      "src": "upscale",
+      "ref": "frame_neu_blue.png"
+    },
+    "frame_dav_diplomacy": {
+      "src": "upscale",
+      "ref": "frame_dav_diplomacy.png"
+    },
+    "frame_gold_vip": {
+      "src": "upscale",
+      "ref": "frame_gold_vip.png"
+    },
+    "frame_magical_jewel_heart": {
+      "src": "upscale",
+      "ref": "frame_magical_jewel_heart.png"
+    },
+    "frame_ribbon_pearl": {
+      "src": "upscale",
+      "ref": "frame_ribbon_pearl.png"
+    },
+    "frame_b6e4_vip": {
+      "src": "upscale",
+      "ref": "frame_b6e4_vip.png"
+    },
+    "frame_y2k_silver_holo": {
+      "src": "upscale",
+      "ref": "frame_y2k_silver_holo.png"
+    },
+    "frame_film_nostalgia": {
+      "src": "upscale",
+      "ref": "frame_film_nostalgia.png"
+    },
+    "frame_zine_ripped": {
+      "src": "upscale",
+      "ref": "frame_zine_ripped.png"
+    },
+    "frame_zine_red_black": {
+      "src": "upscale",
+      "ref": "frame_zine_red_black.png"
+    },
+    "frame_festive_christmas_gold": {
+      "src": "upscale",
+      "ref": "frame_festive_christmas_gold.png"
+    },
+    "frame_lunar_new_year_tet": {
+      "src": "upscale",
+      "ref": "frame_lunar_new_year_tet.png"
+    },
+    "frame_halloween_pumpkin": {
+      "src": "upscale",
+      "ref": "frame_halloween_pumpkin.png"
+    },
+    "frame_midautumn_moon": {
+      "src": "upscale",
+      "ref": "frame_midautumn_moon.png"
+    },
+    "frame_sweet_valentine": {
+      "src": "upscale",
+      "ref": "frame_sweet_valentine.png"
+    },
+    "frame_vietnamese_women": {
+      "src": "upscale",
+      "ref": "frame_vietnamese_women.png"
+    },
+    "frame_vietnamese_teachers": {
+      "src": "upscale",
+      "ref": "frame_vietnamese_teachers.png"
+    },
+    "frame_cyber_spider": {
+      "src": "upscale",
+      "ref": "frame_cyber_spider.png"
+    },
+    "photobooth_denim_b_n_trong_su_t": {
+      "src": "upscale",
+      "ref": "photobooth_denim_b_n_trong_su_t.png"
+    },
+    "photobooth_locket_palette": {
+      "src": "upscale",
+      "ref": "photobooth_locket_palette.png"
+    },
+    "photobooth_locket_photo_grid": {
+      "src": "upscale",
+      "ref": "photobooth_locket_photo_grid.png"
+    },
+    "photobooth_lidi_checker": {
+      "src": "upscale",
+      "ref": "photobooth_lidi_checker.png"
+    },
+    "photobooth_lidi_polkadot": {
+      "src": "upscale",
+      "ref": "photobooth_lidi_polkadot.png"
+    },
+    "photobooth_lidi_grid4": {
+      "src": "upscale",
+      "ref": "photobooth_lidi_grid4.png"
+    },
+    "photobooth_lidi_classic": {
+      "src": "upscale",
+      "ref": "photobooth_lidi_classic.png"
+    },
+    "photobooth_cute_cinnamoroll": {
+      "src": "upscale",
+      "ref": "photobooth_cute_cinnamoroll.png"
+    },
+    "photobooth_cute_mymelody": {
+      "src": "upscale",
+      "ref": "photobooth_cute_mymelody.png"
+    },
+    "khung_nh_hello_kitty_pastel_retro": {
+      "src": "upscale",
+      "ref": "khung_nh_hello_kitty_pastel_retro.png"
+    },
+    "khung_nh_g_u_pastel_ng_t_ng_o": {
+      "src": "upscale",
+      "ref": "khung_nh_g_u_pastel_ng_t_ng_o.png"
+    },
+    "khung_photobooth_c_n_con_ti_m_b_nh": {
+      "src": "upscale",
+      "ref": "khung_photobooth_c_n_con_ti_m_b_nh.png"
+    },
+    "khung_photobooth_kh_ng_long_v_ng": {
+      "src": "upscale",
+      "ref": "khung_photobooth_kh_ng_long_v_ng.png"
+    },
+    "khung_v_ng_b_n_n_t_ch_p_tr_n": {
+      "src": "upscale",
+      "ref": "khung_v_ng_b_n_n_t_ch_p_tr_n.png"
+    },
+    "photobooth_lidi_filmstrip": {
+      "src": "upscale",
+      "ref": "photobooth_lidi_filmstrip.png"
+    },
+    "photobooth_lidi_duet": {
+      "src": "upscale",
+      "ref": "photobooth_lidi_duet.png"
+    },
+    "photobooth_wedding_forever": {
+      "src": "upscale",
+      "ref": "photobooth_wedding_forever.png"
+    },
+    "photobooth_lidi_newspaper": {
+      "src": "upscale",
+      "ref": "photobooth_lidi_newspaper.png"
+    },
+    "photobooth_custom_srv_79ba1b553b3a": {
+      "src": "upscale",
+      "ref": "photobooth_custom_srv_79ba1b553b3a.png"
+    },
+    "photobooth_lidi_memories": {
+      "src": "upscale",
+      "ref": "photobooth_lidi_memories.png"
+    },
+    "photobooth_lidi_polaroid": {
+      "src": "upscale",
+      "ref": "photobooth_lidi_polaroid.png"
+    },
+    "photobooth_lidi_y2k": {
+      "src": "upscale",
+      "ref": "photobooth_lidi_y2k.png"
+    },
+    "photoboot": {
+      "src": "upscale",
+      "ref": "photoboot.png"
+    },
+    "photobooth_custom_srv_782b280b389a": {
+      "src": "upscale",
+      "ref": "photobooth_custom_srv_782b280b389a.png"
+    },
+    "image_0": {
+      "src": "upscale",
+      "ref": "image_0.png"
+    },
+    "thu_trong_tuan": {
+      "src": "upscale",
+      "ref": "thu_trong_tuan.png"
+    },
+    "hai_d_ng_ch_tr_ng_ti_ng_vi_t": {
+      "src": "upscale",
+      "ref": "hai_d_ng_ch_tr_ng_ti_ng_vi_t.png"
+    },
+    "m_nh_x_u_vl_tr_n_n_n_trong_su_t": {
+      "src": "upscale",
+      "ref": "m_nh_x_u_vl_tr_n_n_n_trong_su_t.png"
+    },
+    "em_y_u_anh_ch_tr_ng_trong_su_t": {
+      "src": "upscale",
+      "ref": "em_y_u_anh_ch_tr_ng_trong_su_t.png"
+    },
+    "s_ng_basic_ch_tr_ng_n_n_trong_su_t": {
+      "src": "upscale",
+      "ref": "s_ng_basic_ch_tr_ng_n_n_trong_su_t.png"
+    },
+    "ch_tr_ng_hai_ngh_a_tuy_t_v_i": {
+      "src": "upscale",
+      "ref": "ch_tr_ng_hai_ngh_a_tuy_t_v_i.png"
+    },
+    "ch_tr_ng_c_th_n_vui_t_nh": {
+      "src": "upscale",
+      "ref": "ch_tr_ng_c_th_n_vui_t_nh.png"
+    },
+    "ki_u_ch_tr_ng_c_th_n": {
+      "src": "upscale",
+      "ref": "ki_u_ch_tr_ng_c_th_n.png"
+    },
+    "ch_tr_ng_h_g_ch_ng_tr_n_n_n_trong": {
+      "src": "upscale",
+      "ref": "ch_tr_ng_h_g_ch_ng_tr_n_n_n_trong.png"
+    },
+    "ch_tr_ng_boi_n_i_lo_n": {
+      "src": "upscale",
+      "ref": "ch_tr_ng_boi_n_i_lo_n.png"
+    },
+    "ch_tr_ng_g_n_i_lo_n": {
+      "src": "upscale",
+      "ref": "ch_tr_ng_g_n_i_lo_n.png"
+    },
+    "b_nth_n_tr_ng_tr_n_n_n_trong_su_t": {
+      "src": "upscale",
+      "ref": "b_nth_n_tr_ng_tr_n_n_n_trong_su_t.png"
+    },
+    "nh_n_d_n_ch_tr_ng_t_i_n": {
+      "src": "upscale",
+      "ref": "nh_n_d_n_ch_tr_ng_t_i_n.png"
+    },
+    "ch_tr_ng_ti_ng_vi_t_n_n_trong_su_t": {
+      "src": "upscale",
+      "ref": "ch_tr_ng_ti_ng_vi_t_n_n_trong_su_t.png"
+    },
+    "ch_tr_ng_t_i_b_ngu": {
+      "src": "upscale",
+      "ref": "ch_tr_ng_t_i_b_ngu.png"
+    },
+    "sticker_ch_tay_t_i_xinh_l_i_b_n": {
+      "src": "upscale",
+      "ref": "sticker_ch_tay_t_i_xinh_l_i_b_n.png"
+    },
+    "m_i_tuy_t_tr_ng_b_ng_tuy_t_r_i": {
+      "src": "upscale",
+      "ref": "m_i_tuy_t_tr_ng_b_ng_tuy_t_r_i.png"
+    },
+    "54d28a3d148a37d781638bc05ff818cb_photoroom": {
+      "src": "upscale",
+      "ref": "54d28a3d148a37d781638bc05ff818cb_photoroom.png"
+    },
+    "rose_flower": {
+      "src": "upscale",
+      "ref": "rose_flower.png"
+    },
+    "shrek_ogre": {
+      "src": "upscale",
+      "ref": "shrek_ogre.png"
+    },
+    "superhero_cape": {
+      "src": "upscale",
+      "ref": "superhero_cape.png"
+    },
+    "spooky_ghost": {
+      "src": "upscale",
+      "ref": "spooky_ghost.png"
+    },
+    "pirate_hat": {
+      "src": "upscale",
+      "ref": "pirate_hat.png"
+    },
+    "volcano_lava": {
+      "src": "upscale",
+      "ref": "volcano_lava.png"
+    },
+    "rain_storm": {
+      "src": "upscale",
+      "ref": "rain_storm.png"
+    },
+    "fortnite_llama": {
+      "src": "upscale",
+      "ref": "fortnite_llama.png"
+    },
+    "watercolor_art": {
+      "src": "upscale",
+      "ref": "watercolor_art.png"
+    },
+    "golden_hour": {
+      "src": "upscale",
+      "ref": "golden_hour.png"
+    },
+    "jungle_leaf": {
+      "src": "upscale",
+      "ref": "jungle_leaf.png"
+    },
+    "cute_zombie": {
+      "src": "upscale",
+      "ref": "cute_zombie.png"
+    },
+    "stk_new_year_2026": {
+      "src": "upscale",
+      "ref": "stk_new_year_2026.png"
+    },
+    "harry_potter": {
+      "src": "upscale",
+      "ref": "harry_potter.png"
+    },
+    "minecraft": {
+      "src": "upscale",
+      "ref": "minecraft.png"
+    },
+    "fire_flame": {
+      "src": "upscale",
+      "ref": "fire_flame.png"
+    },
+    "giant_spider": {
+      "src": "upscale",
+      "ref": "giant_spider.png"
+    },
+    "ocean_underwater": {
+      "src": "upscale",
+      "ref": "ocean_underwater.png"
+    },
+    "ufo_alien": {
+      "src": "upscale",
+      "ref": "ufo_alien.png"
+    }
+  }
+}

@@ -219,6 +219,37 @@ check('policy: frameBase raw GitHub', P.policy.frameBase === 'https://raw.github
   P.policy.frameBase);
 check('config: no LAN IP / local server URL in stash-config.yaml', !/192\.168\.|127\.0\.0\.1|:\/\/localhost/.test(src));
 
+// ------------------------------------------------------------- HD frames (v8)
+const hdDir = path.join(filterDir, 'hd');
+const hdFiles = fs.existsSync(hdDir) ? fs.readdirSync(hdDir).filter(f => /\.png$/i.test(f)) : [];
+const hdBad = [];
+let hdMaxBytes = 0, hdTotalBytes = 0;
+for (const r of P.keptFilters) {
+  const file = String(r[6]).split('?')[0];
+  const p = path.join(hdDir, file);
+  if (!fs.existsSync(p)) { hdBad.push(file + ':missing'); continue; }
+  const hdr = Buffer.alloc(24);
+  const fd = fs.openSync(p, 'r');
+  fs.readSync(fd, hdr, 0, 24, 0);
+  fs.closeSync(fd);
+  const w = hdr.readUInt32BE(16), h = hdr.readUInt32BE(20);
+  const sz = fs.statSync(p).size;
+  if (hdr[0] !== 137 || hdr[1] !== 80 || w !== 1024 || h !== 1024) hdBad.push(file + ':' + w + 'x' + h);
+  if (sz > 700000) hdBad.push(file + ':size' + sz);
+  hdTotalBytes += sz;
+  if (sz > hdMaxBytes) hdMaxBytes = sz;
+}
+const hdKeepSet = new Set(P.keptFilters.map(r => String(r[6]).split('?')[0]));
+const hdOrphans = hdFiles.filter(f => !hdKeepSet.has(f));
+check('assets: hd/ has 414 kept frames @1024x1024 PNG <= 700000B', hdBad.length === 0 && hdFiles.length === 414 && hdOrphans.length === 0,
+  hdBad.slice(0, 6).join(', ') || (hdFiles.length + ' files, ' + (hdTotalBytes / 1048576).toFixed(1) + 'MB, max ' + hdMaxBytes + (hdOrphans.length ? ', orphans ' + hdOrphans.slice(0, 4).join(', ') : '')));
+const hdMap = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'hd-map.json'), 'utf8'));
+const hdMapIds = Object.keys(hdMap.frames);
+const hdMapMissing = P.keptFilters.filter(r => !hdMap.frames[r[0]]).map(r => r[0]);
+const hdMapExtra = hdMapIds.filter(id => !P.keptIds.has(id));
+check('assets: hd-map covers 414 kept ids + tools/gen-hd.js present', hdMapIds.length === 414 && hdMapMissing.length === 0 && hdMapExtra.length === 0 && fs.existsSync(path.join(ROOT, 'tools', 'gen-hd.js')),
+  hdMapMissing.slice(0, 6).join(', ') || (hdMapIds.length + ' mapped'));
+
 // ------------------------------------------------------------- built scripts
 const rcSrc = fs.existsSync(path.join(ROOT, 'locket-rc.js')) ? fs.readFileSync(path.join(ROOT, 'locket-rc.js'), 'utf8') : '';
 check('locket-rc.js: camera_filter_config embedded', rcSrc.indexOf('camera_filter_config') !== -1 && rcSrc.indexOf('remoteFilters') !== -1);
@@ -236,11 +267,18 @@ check('locket-rc.js: 4 dropped groups absent', leakedGroup.length === 0, leakedG
 const leakedIds = P.droppedFilters.filter(r => rcSrc.indexOf('"' + r[0] + '"') !== -1).map(r => r[0]);
 check('locket-rc.js: 106 dropped filter ids absent', leakedIds.length === 0, leakedIds.slice(0, 8).join(', ') || 'ok');
 const filterSrc = fs.existsSync(path.join(ROOT, 'locket-filter.js')) ? fs.readFileSync(path.join(ROOT, 'locket-filter.js'), 'utf8') : '';
-check('locket-filter.js: v7 offline (raw frames + codecs + mock/burn/strip)',
+check('locket-filter.js: v8 hd offline (raw frames + codecs + mock/burn/strip)',
   filterSrc.indexOf(P.policy.frameBase) !== -1 && filterSrc.indexOf('var UPNG =') !== -1 &&
   filterSrc.indexOf('function decode(jpegData') !== -1 && filterSrc.indexOf('function encode(imgData') !== -1 &&
   filterSrc.indexOf("locketJSON(photoURL, 0, 0, 'mock')") !== -1 &&
+  filterSrc.indexOf('"frameCacheMax":700000') !== -1 &&
   filterSrc.indexOf("S, S, 'burned'") !== -1 && filterSrc.indexOf("S, S, 'strip'") !== -1);
+const lfCatM = filterSrc.match(/var CAT = (\{[^\n]*\});/);
+let lfCat = null;
+try { lfCat = lfCatM ? JSON.parse(lfCatM[1]) : null; } catch (e) { lfCat = null; }
+const lfNonHd = lfCat ? Object.keys(lfCat).filter(id => String(lfCat[id][0]).indexOf('hd/') !== 0) : ['parse-fail'];
+check('locket-filter.js: CAT points every frame at hd/ 1024px assets', lfNonHd.length === 0 && lfCat && Object.keys(lfCat).length === 414,
+  lfNonHd.slice(0, 6).join(', ') || 'ok');
 check('locket-filter.js: no LAN / server POST / signature leftovers',
   !/192\.168\.|127\.0\.0\.1|localhost|X-Lalla-Filter-Sig|\$httpClient\.post|Buffer\.from/.test(filterSrc));
 const needNames = ['locket_region', 'locket_filter_req', 'locket_filter_resp', 'locket_api'];

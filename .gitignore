@@ -5,3 +5,4 @@ server/*.log
 _*.js
 .DS_Store
 Thumbs.db
+.hd-cache/

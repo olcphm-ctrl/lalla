@@ -1,7 +1,8 @@
-// gen-filter.js — builds ../locket-filter.js v7 (offline on-device compositor).
+// gen-filter.js — builds ../locket-filter.js v8 (offline on-device compositor, HD frames).
 // Usage: node tools/gen-filter.js
 //   Sources: tools/templates/locket-filter.js.tpl, tools/vendor/*, tools/policy.js,
-//            src/catalog.json, src/geo.json, server/geo.js (pure rect math)
+//            src/catalog.json, src/geo.json, server/geo.js (pure rect math),
+//            assets/filters/hd/ (1024x1024 PNG frames from tools/gen-hd.js)
 //   Output : ../locket-filter.js — zero LAN/server dependency; frames fetched from
 //            raw.githubusercontent.com and composited with bundled JS codecs.
 'use strict';
@@ -15,13 +16,17 @@ const CATALOG = P.catalog;
 const GEO = P.geo;
 const geoMod = require(path.join(ROOT, 'server', 'geo.js'));
 
+const HD_DIR = path.join(ROOT, 'assets', 'filters', 'hd');
+const HD_SET = new Set(fs.existsSync(HD_DIR) ? fs.readdirSync(HD_DIR).filter(f => /\.png$/i.test(f)) : []);
+
 const CFG = {
-  version: 7,
+  version: 8,
   frameBase: P.policy.frameBase,
   size: 1024,
   quality: 80,
   minQuality: 62,
   maxJpegBytes: 280000,
+  frameCacheMax: 700000,
   thumbSide: 720,
   thumbQuality: 72,
   sessionTtlMin: 60,
@@ -35,6 +40,7 @@ function buildCatalog() {
   const cat = {};
   let singles = 0;
   let multis = 0;
+  let hdUsed = 0;
   const slotsDist = {};
   const noRects = [];
   for (const rec of P.keptFilters) {
@@ -49,8 +55,10 @@ function buildCatalog() {
       : geoMod.fallbackRects(layout, declared);
     const rects = geoMod.sanitizeRects(rectsIn, declared);
     const slots = rects.length;
-    const file = String(rec[6] || '').split('?')[0];
-    if (!file) throw new Error('missing frame file for ' + id);
+    const baseFile = String(rec[6] || '').split('?')[0];
+    if (!baseFile) throw new Error('missing frame file for ' + id);
+    const file = HD_SET.has(baseFile) ? 'hd/' + baseFile : baseFile;
+    if (file !== baseFile) hdUsed++;
     const colorA = rec[4] || '#FBCFE8';
     const colorB = rec[5] || '#BFDBFE';
     if (slots <= 1) {
@@ -64,7 +72,7 @@ function buildCatalog() {
       slotsDist[slots] = (slotsDist[slots] || 0) + 1;
     }
   }
-  return { cat, singles, multis, slotsDist, noRects };
+  return { cat, singles, multis, hdUsed, slotsDist, noRects };
 }
 
 function buildDropped() {
@@ -101,7 +109,7 @@ function buildCodec() {
 
 function main() {
   const template = fs.readFileSync(path.join(ROOT, 'tools', 'templates', 'locket-filter.js.tpl'), 'utf8');
-  const { cat, singles, multis, slotsDist, noRects } = buildCatalog();
+  const { cat, singles, multis, hdUsed, slotsDist, noRects } = buildCatalog();
   const dropped = buildDropped();
   const catalogJson = JSON.stringify(cat);
   const droppedJson = JSON.stringify(dropped);
@@ -134,7 +142,7 @@ function main() {
   const sha = crypto.createHash('sha256').update(fs.readFileSync(outPath)).digest('hex');
   console.log('locket-filter.js v' + CFG.version + '  ' + Buffer.byteLength(out, 'utf8') + ' bytes  sha256 ' + sha);
   console.log('filters ' + P.keptFilters.length + ' (single ' + singles + ', multi ' + multis + ')' +
-    ' slots ' + JSON.stringify(slotsDist) + ' dropped ' + Object.keys(dropped).length);
+    ' slots ' + JSON.stringify(slotsDist) + ' dropped ' + Object.keys(dropped).length + ' hd ' + hdUsed + '/' + P.keptFilters.length);
   console.log('catalog json ' + catalogJson.length + ' bytes, dropped json ' + droppedJson.length +
     ' bytes, codec ' + codec.length + ' bytes, frameBase ' + CFG.frameBase);
   if (noRects.length) console.log('multi without geo.rects (fallback used): ' + noRects.length + ' -> ' + noRects.slice(0, 10).join(', '));

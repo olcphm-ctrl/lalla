@@ -5,7 +5,7 @@
 .DESCRIPTION
     Clones the repo into a throwaway directory, copies every local artifact
     (scripts, stash-config.yaml, src/*.json, server/*, tools/*,
-    tools/vendor/*, tools/templates/*, assets/filters/*.png - never
+    tools/vendor/*, tools/templates/*, assets/filters/*.png, assets/filters/hd/*.png - never
     server/node_modules, README.md), commits, pushes with a PAT passed via
     http.extraHeader (never written to .git/config), then re-downloads the
     pushed files and compares SHA-256 against local bytes.
@@ -53,20 +53,23 @@ $toolsDir = Join-Path $root 'tools'
 $vendorDir = Join-Path $toolsDir 'vendor'
 $templatesDir = Join-Path $toolsDir 'templates'
 $assetsDir = Join-Path $root 'assets\filters'
+$hdDir = Join-Path $assetsDir 'hd'
 
 if (-not (Test-Path $srcDir)) { throw "missing dir: $srcDir" }
 if (-not (Test-Path $toolsDir)) { throw "missing dir: $toolsDir" }
 if (-not (Test-Path $vendorDir)) { throw "missing dir: $vendorDir" }
 if (-not (Test-Path $templatesDir)) { throw "missing dir: $templatesDir" }
 if (-not (Test-Path $assetsDir)) { throw "missing dir: $assetsDir" }
+if (-not (Test-Path $hdDir)) { throw "missing dir: $hdDir" }
 
 $srcFiles = @(Get-ChildItem $srcDir -File | Sort-Object Name | ForEach-Object { 'src/' + $_.Name })
 $toolsFiles = @(Get-ChildItem $toolsDir -File | Sort-Object Name | ForEach-Object { 'tools/' + $_.Name })
 $vendorFiles = @(Get-ChildItem $vendorDir -File | Sort-Object Name | ForEach-Object { 'tools/vendor/' + $_.Name })
 $templateFiles = @(Get-ChildItem $templatesDir -File | Sort-Object Name | ForEach-Object { 'tools/templates/' + $_.Name })
 $assetFiles = @(Get-ChildItem $assetsDir -File -Filter '*.png' | Sort-Object Name | ForEach-Object { 'assets/filters/' + $_.Name })
+$hdFiles = @(Get-ChildItem $hdDir -File -Filter '*.png' | Sort-Object Name | ForEach-Object { 'assets/filters/hd/' + $_.Name })
 
-$files = @($rootFiles) + $srcFiles + $serverFiles + $toolsFiles + $vendorFiles + $templateFiles + $assetFiles
+$files = @($rootFiles) + $srcFiles + $serverFiles + $toolsFiles + $vendorFiles + $templateFiles + $assetFiles + $hdFiles
 
 # ---------------------------------------------------------------- git helper
 # Native stderr is not an exception. Capture it as text, keep $LASTEXITCODE explicit.
@@ -109,8 +112,8 @@ foreach ($f in $files) {
     $localHash[$f] = $h
     Write-Host ("  {0,-32} {1,8} bytes  {2}" -f $f, (Get-Item $p).Length, $h.Substring(0, 16))
 }
-Write-Host ("  total: {0} files (`$root={1}, src={2}, server={3}, tools={4}, vendor={5}, templates={6}, assets={7})" -f `
-    $files.Count, $rootFiles.Count, $srcFiles.Count, $serverFiles.Count, $toolsFiles.Count, $vendorFiles.Count, $templateFiles.Count, $assetFiles.Count)
+Write-Host ("  total: {0} files (`$root={1}, src={2}, server={3}, tools={4}, vendor={5}, templates={6}, assets={7}, hd={8})" -f `
+    $files.Count, $rootFiles.Count, $srcFiles.Count, $serverFiles.Count, $toolsFiles.Count, $vendorFiles.Count, $templateFiles.Count, $assetFiles.Count, $hdFiles.Count)
 
 # ---------------------------------------------------------------- clone
 $work = Join-Path $env:TEMP ('lalla-deploy-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -176,8 +179,9 @@ try {
                 Write-Host ("  assets/filters/*.png: {0} files" -f @($stagedPaths | Where-Object { $_ -match '^assets/filters/' }).Count)
             }
             else {
-                $msg = "locket v7.0: photobooth ghep khung tren dien thoai (offline, bo 4 nhom filter -> 414 filter / 16 nhom)`n`n" +
-                       "locket-filter.js: v7 offline compositor (jpeg-js + pako + UPNG, frame raw GitHub, `$persistentStore sess/thumb cache)`n" +
+                $msg = "locket v8.0: khung HD 1024px (hd/*.png) cho 414 filter, offline`n`n" +
+                       "locket-filter.js: v8 (hd/ 1024px frames, frameCacheMax 700000, fast 1:1 composite, `$persistentStore sess/thumb/frame cache)`n" +
+                       "assets/filters/hd: 414 PNG 1024x1024 (215 native HD + 199 upscale lanczos+unsharp, tools/gen-hd.js)`n" +
                        "locket-rc.js: 414 filter / 16 nhom / 414 picker (bo Photobooth Idol, Bia Tap Chi, Mau Pro LUT, Filter Mau & Retro)`n" +
                        "stash-config.yaml: 14 scripts, 30 mitm hosts, Locket rules before googleapis`n" +
                        "src/filter-policy.json + tools/policy.js: dropGroups + frameBase dung chung`n" +
