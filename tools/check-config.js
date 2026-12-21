@@ -72,15 +72,16 @@ for (let i = 0; i < scriptBlock.length; i++) {
   const l = scriptBlock[i];
   const m = l.match(/^\s*- match:\s*'(.*)'\s*$/);
   if (!m) continue;
-  const item = { match: m[1], name: null, type: null, requireBody: null };
+  const item = { match: m[1], name: null, type: null, requireBody: null, timeout: null };
   for (let j = i + 1; j < scriptBlock.length; j++) {
     const n = scriptBlock[j];
     if (/^\s*- match:/.test(n)) break;
-    const kv = n.match(/^\s*(name|type|require-body):\s*(\S+)\s*$/);
+    const kv = n.match(/^\s*(name|type|require-body|timeout):\s*(\S+)\s*$/);
     if (kv) {
       if (kv[1] === 'name') item.name = kv[2];
       if (kv[1] === 'type') item.type = kv[2];
       if (kv[1] === 'require-body') item.requireBody = kv[2] === 'true';
+      if (kv[1] === 'timeout') item.timeout = Number(kv[2]);
     }
   }
   scripts.push(item);
@@ -275,14 +276,18 @@ check('locket-rc.js: 4 dropped groups absent', leakedGroup.length === 0, leakedG
 const leakedIds = P.droppedFilters.filter(r => rcSrc.indexOf('"' + r[0] + '"') !== -1).map(r => r[0]);
 check('locket-rc.js: 106 dropped filter ids absent', leakedIds.length === 0, leakedIds.slice(0, 8).join(', ') || 'ok');
 const filterSrc = fs.existsSync(path.join(ROOT, 'locket-filter.js')) ? fs.readFileSync(path.join(ROOT, 'locket-filter.js'), 'utf8') : '';
-check('locket-filter.js: v10 hd offline (raw frames + codecs + mock/burn/strip)',
+check('locket-filter.js: v11 lite offline (raw frames + codecs + mock/burn/strip)',
   filterSrc.indexOf(P.policy.frameBase) !== -1 && filterSrc.indexOf('var UPNG =') !== -1 &&
   filterSrc.indexOf('function decode(jpegData') !== -1 && filterSrc.indexOf('function encode(imgData') !== -1 &&
-  filterSrc.indexOf("locketJSON(photoURL, 0, 0, 'mock')") !== -1 &&
-  filterSrc.indexOf('"version":10') !== -1 && filterSrc.indexOf('"quality":88') !== -1 &&
-  filterSrc.indexOf('"minQuality":74') !== -1 && filterSrc.indexOf('"maxJpegBytes":380000') !== -1 &&
-  filterSrc.indexOf('"frameCacheMax":700000') !== -1 && filterSrc.indexOf('"thumbQuality":80') !== -1 &&
-  filterSrc.indexOf("S, S, 'burned'") !== -1 && filterSrc.indexOf("S, S, 'strip'") !== -1);
+  filterSrc.indexOf("locketJSON(photoURL, 0, 0, 'mock', why ? { why: why } : null)") !== -1 &&
+  filterSrc.indexOf('"version":11') !== -1 && filterSrc.indexOf('"quality":84') !== -1 &&
+  filterSrc.indexOf('"minQuality":70') !== -1 && filterSrc.indexOf('"maxJpegBytes":320000') !== -1 &&
+  filterSrc.indexOf('"frameCacheMax":700000') !== -1 && filterSrc.indexOf('"thumbSide":512') !== -1 &&
+  filterSrc.indexOf('"thumbQuality":70') !== -1 && filterSrc.indexOf('"frameTimeoutSec":12') !== -1 &&
+  filterSrc.indexOf('"scriptBudgetSec":45') !== -1 &&
+  filterSrc.indexOf("S, S, 'burned'") !== -1 && filterSrc.indexOf("S, S, 'strip'") !== -1 &&
+  filterSrc.indexOf('drawRegionOriented') !== -1 && filterSrc.indexOf('makeSlotThumb') !== -1 &&
+  filterSrc.indexOf('var inner = { outputUrl: url, output_url: url };') !== -1);
 const lfCatM = filterSrc.match(/var CAT = (\{[^\n]*\});/);
 let lfCat = null;
 try { lfCat = lfCatM ? JSON.parse(lfCatM[1]) : null; } catch (e) { lfCat = null; }
@@ -294,9 +299,11 @@ check('locket-filter.js: no LAN / server POST / signature leftovers',
 const needNames = ['locket_region', 'locket_filter_req', 'locket_filter_resp', 'locket_api'];
 const scriptNames = new Set(scripts.map(s => s.name));
 const missingScripts = needNames.filter(n => !scriptNames.has(n));
-check('http.script: v10 Locket scripts present', missingScripts.length === 0, missingScripts.join(', ') || needNames.join(', '));
+check('http.script: Locket scripts present', missingScripts.length === 0, missingScripts.join(', ') || needNames.join(', '));
 const filterReq = scripts.find(s => s.name === 'locket_filter_req');
+const filterResp = scripts.find(s => s.name === 'locket_filter_resp');
 check('http.script: locket_filter_req require-body true', !!(filterReq && filterReq.requireBody), filterReq ? String(filterReq.requireBody) : 'missing');
+check('http.script: locket_filter_req/resp timeout 60 (v11: budget 45 < 60)', filterReq && filterResp && filterReq.timeout === 60 && filterResp.timeout === 60, (filterReq && filterReq.timeout) + ' / ' + (filterResp && filterResp.timeout));
 
 // --------------------------------------------------------------------- rules
 const ruleBlock = blockAfter('rules', 0) || [];

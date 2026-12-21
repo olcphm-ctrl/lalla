@@ -1,7 +1,7 @@
-# Stash config — bộ locket-*.js v10.0 (Gold ổn định + photobooth ghép khung ngay trên điện thoại)
-# v10.0: locket-filter.js tải khung PNG HD 1024x1024 từ raw.githubusercontent.com/assets/filters/hd/ (khung mềm
-# được upscale bằng waifu2x-ncnn-vulkan cunet noise 1 — giữ nét gốc, không vẽ lại), xuất JPEG quality 88;
-# picker/preview trong app cũng dùng ảnh HD.
+# Stash config — bộ locket-*.js v11.0 (Gold ổn định + photobooth ghép khung ngay trên điện thoại)
+# v11.0: locket-filter.js nhẹ hơn cho máy yếu (không copy xoay EXIF, thumb cắt từ canvas, JPEG q84,
+# 4 bản outputUrl thay vì 10 → body ~1MB), timeout script 30s -> 60s. Khung PNG HD 1024x1024 vẫn tải từ
+# raw.githubusercontent.com/assets/filters/hd/ (waifu2x-ncnn-vulkan cunet noise 1 cho khung mềm), picker HD.
 # rồi ghép bằng codec JS chạy trong Stash — KHÔNG cần PC, KHÔNG cần server LAN, KHÔNG cần chung WiFi với máy tính.
 # Bỏ 4 nhóm filter (Photobooth Idol, Bìa Tạp Chí & Check-in, Màu Pro LUT, Filter Màu & Retro)
 # -> còn 414 filter / 16 nhóm. Script lấy từ raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/<tên>.js
@@ -172,19 +172,20 @@ http:
       timeout: 15
 
     # Request + Response: filter/photobooth -> điện thoại tự ghép khung (frame raw GitHub, lỗi -> mock)
+    # timeout 60s (v11: máy yếu cần thêm thời gian; script tự trả mock ở 45s trước khi Stash cắt)
     - match: '^https?:\/\/(?:[a-z0-9-]+\.)*(?:locketcamera\.com|locket\.camera|cloudfunctions\.net)\/(?:generateFilteredImage|applyFilter)'
       name: locket_filter_req
       type: request
       require-body: true
       binary-mode: false
-      timeout: 30
+      timeout: 60
 
     - match: '^https?:\/\/(?:[a-z0-9-]+\.)*(?:locketcamera\.com|locket\.camera|cloudfunctions\.net)\/(?:generateFilteredImage|applyFilter)'
       name: locket_filter_resp
       type: response
       require-body: true
       binary-mode: false
-      timeout: 30
+      timeout: 60
 
     # Response: RevenueCat subscriber -> Gold vĩnh viễn (5 product, 6 entitlement)
     - match: '^https?:\/\/(?:api\.revenuecat\.com|api\.rc-backup\.com|rev\.cat)\/.+\/(?:receipts|subscribers)(?:[\/?].*)?$'

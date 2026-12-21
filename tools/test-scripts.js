@@ -1,4 +1,4 @@
-// test-scripts.js — chạy toàn bộ script trong VM giả lập Stash, kiểm tra payload v10.0
+// test-scripts.js — chạy toàn bộ script trong VM giả lập Stash, kiểm tra payload v11.0
 // Usage: node tools/test-scripts.js
 'use strict';
 const fs = require('fs');
@@ -320,7 +320,7 @@ async function runFilterSuite() {
   check('filter: frameBase = raw GitHub assets', frameBase === policyJson.frameBase && frameBase === 'https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/assets/filters/', frameBase);
   check('filter: no LAN / signature / Buffer.from leftovers', !src.includes('192.168.1.7') && !src.includes('X-Lalla-Filter-Sig') && !src.includes('Buffer.from') && !src.includes('$httpClient.post'));
   check('filter: codecs bundled (jpeg-js + pako + UPNG)', src.includes('The input is not a PNG file') && src.includes('maxResolutionInMP') && src.includes('function decode(jpegData') && src.includes('function encode(imgData'));
-  check('filter: offline config values', FCFG.version === 10 && FCFG.size === 1024 && FCFG.quality === 88 && FCFG.minQuality === 74 && FCFG.maxJpegBytes === 380000 && FCFG.frameCacheMax === 700000 && FCFG.thumbSide === 720 && FCFG.thumbQuality === 80 && FCFG.sessionTtlMin === 60 && FCFG.photoTimeoutSec === 10 && FCFG.frameTimeoutSec === 8 && FCFG.scriptBudgetSec === 27 && FCFG.maxPhotoMP === 32, JSON.stringify(FCFG));
+  check('filter: offline config values (v11 lite)', FCFG.version === 11 && FCFG.size === 1024 && FCFG.quality === 84 && FCFG.minQuality === 70 && FCFG.maxJpegBytes === 320000 && FCFG.frameCacheMax === 700000 && FCFG.thumbSide === 512 && FCFG.thumbQuality === 70 && FCFG.sessionTtlMin === 60 && FCFG.photoTimeoutSec === 10 && FCFG.frameTimeoutSec === 12 && FCFG.scriptBudgetSec === 45 && FCFG.maxPhotoMP === 32, JSON.stringify(FCFG));
 
   const catIds = Object.keys(CAT);
   const dropIds = Object.keys(DROPPED);
@@ -490,6 +490,7 @@ async function runFilterSuite() {
     return new Promise((resolve, reject) => {
       let settled = false;
       let safety = null;
+      let frameAttempt = 0;
       function finish(v) {
         if (settled) return;
         settled = true;
@@ -518,6 +519,7 @@ async function runFilterSuite() {
             const later = fn => setTimeout(fn, 0);
             if (opts.url.indexOf(frameBase) === 0) {
               if (options.hangFrame) return;
+              if (options.failFrameOnce && frameAttempt++ === 0) { later(() => cb('timeout', null, null)); return; }
               if (options.failFrame) { later(() => cb(typeof options.failFrame === 'string' ? options.failFrame : 'timeout', null, null)); return; }
               if (options.frameStatus) { later(() => cb(null, { status: options.frameStatus }, null)); return; }
               if (options.frameBytes) { const b = options.frameBytes; later(() => cb(null, { status: 200 }, new Uint8Array(b))); return; }
@@ -576,13 +578,16 @@ async function runFilterSuite() {
   check('filter req: single burn -> synthetic 200 json + no-store', d1 && d1.response && d1.response.status === 200 && /application\/json/.test(d1.response.headers['Content-Type'] || '') && /no-store/.test(d1.response.headers['Cache-Control'] || ''), d1 && d1.response && d1.response.status);
   const url1 = b1.result && b1.result.outputUrl;
   const copies = [
-    b1.result.outputUrl, b1.result.output_url, b1.result.url, b1.result.imageUrl, b1.result.image_url,
-    b1.result.data.outputUrl, b1.result.data.output_url, b1.result.data.url, b1.result.data.imageUrl, b1.result.data.image_url
+    b1.result.outputUrl, b1.result.output_url,
+    b1.result.data.outputUrl, b1.result.data.output_url
   ];
-  check('filter req: single body shape + 10 url copies + gold flags', b1.ok === true && b1.frame === 'burned' && b1.width === 1024 && b1.height === 1024 && typeof url1 === 'string' && url1.indexOf('data:image/jpeg;base64,') === 0 && copies.every(u => u === url1) && b1.result.status === 200 && b1.result.is_gold === true && b1.result.is_locked === false && b1.result.unlocked === true && b1.result.requires_gold === false && b1.result.requires_subscription === false && b1.error === undefined && d1.response.body.length < 5600000, 'body=' + d1.response.body.length + 'B');
+  check('filter req: single body shape + 4 url copies (no url/imageUrl) + gold flags', b1.ok === true && b1.frame === 'burned' && b1.width === 1024 && b1.height === 1024 && typeof url1 === 'string' && url1.indexOf('data:image/jpeg;base64,') === 0 && copies.every(u => u === url1) &&
+    b1.result.url === undefined && b1.result.imageUrl === undefined && b1.result.image_url === undefined &&
+    b1.result.data.url === undefined && b1.result.data.imageUrl === undefined && b1.result.data.image_url === undefined &&
+    b1.why === undefined && b1.result.status === 200 && b1.result.is_gold === true && b1.result.is_locked === false && b1.result.unlocked === true && b1.result.requires_gold === false && b1.result.requires_subscription === false && b1.error === undefined && d1.response.body.length < 1500000, 'body=' + d1.response.body.length + 'B');
   const callUrls1 = r1.calls.map(c => c.url).sort();
   const expUrls1 = [quadUrl, frameBase + singleMeta[0]].sort();
-  check('filter req: fetches photo + frame (binary-mode, timeouts 10/8)', r1.calls.length === 2 && JSON.stringify(callUrls1) === JSON.stringify(expUrls1) && r1.calls.every(c => c.binaryMode === true) && r1.calls.find(c => c.url === quadUrl).timeout === 10 && r1.calls.find(c => c.url.indexOf('/assets/filters/') !== -1).timeout === 8);
+  check('filter req: fetches photo + frame (binary-mode, timeouts 10/12)', r1.calls.length === 2 && JSON.stringify(callUrls1) === JSON.stringify(expUrls1) && r1.calls.every(c => c.binaryMode === true) && r1.calls.find(c => c.url === quadUrl).timeout === 10 && r1.calls.find(c => c.url.indexOf('/assets/filters/') !== -1).timeout === 12);
   const out1 = decodeJpeg(b64Bytes(url1));
   check('filter req: output decodes 1024x1024 JPEG', out1.width === 1024 && out1.height === 1024, out1.width + 'x' + out1.height);
   function quadExpectedAt(ox, oy) {
@@ -631,35 +636,68 @@ async function runFilterSuite() {
   check('filter req: 2nd run hits frame cache (1 http call) + renders red', r2.calls.length === 1 && r2.calls[0].url === PHOTO_BASE + 'red.jpg' && b2.frame === 'burned' && (() => { const o = decodeJpeg(b64Bytes(b2.result.outputUrl)); const p = px(o, 512, 800).slice(0, 3); return frameTransparentAt(singleFrame, 512, 800, S) && colorDist(p, QUAD.red) <= 35; })());
 
   // ---------------------------------------------------- 3) EXIF orientation
-  function orient6FromRgba(srcRgba, sw, sh) {
-    const dw = sh, dh = sw;
-    const out = new Uint8Array(dw * dh * 4);
-    for (let y = 0; y < dh; y++) {
-      for (let x = 0; x < dw; x++) {
-        const sx = y, sy = sh - 1 - x;
-        const si = (sy * sw + sx) * 4, di = (y * dw + x) * 4;
+  // Oriented image per EXIF: oriented(ox,oy) = raw(sx,sy); o>=5 swaps width/height.
+  function orientRgba(srcRgba, sw, sh, o) {
+    const swap = o >= 5;
+    const ow = swap ? sh : sw, oh = swap ? sw : sh;
+    const out = new Uint8Array(ow * oh * 4);
+    for (let y = 0; y < oh; y++) {
+      for (let x = 0; x < ow; x++) {
+        let sx, sy;
+        switch (o) {
+          case 2: sx = sw - 1 - x; sy = y; break;
+          case 3: sx = sw - 1 - x; sy = sh - 1 - y; break;
+          case 4: sx = x; sy = sh - 1 - y; break;
+          case 5: sx = y; sy = x; break;
+          case 6: sx = y; sy = sh - 1 - x; break;
+          case 7: sx = sw - 1 - y; sy = sh - 1 - x; break;
+          case 8: sx = sw - 1 - y; sy = x; break;
+          default: sx = x; sy = y;
+        }
+        const si = (sy * sw + sx) * 4, di = (y * ow + x) * 4;
         out[di] = srcRgba[si]; out[di + 1] = srcRgba[si + 1]; out[di + 2] = srcRgba[si + 2]; out[di + 3] = 255;
       }
     }
-    return out;
+    return { data: out, width: ow, height: oh };
   }
-  const exif6A = encodeJpeg(quadRgba, 480, 360, { exif: exifTiffOrientation(6), quality: 95 });
-  const exif6B = encodeJpeg(orient6FromRgba(quadRgba, 480, 360), 360, 480, { quality: 95 });
-  const exA = await runFilter({ body: { imageUrl: PHOTO_BASE + 'exif-a.jpg', filterId: singleId }, photoBytes: exif6A });
-  const exB = await runFilter({ body: { imageUrl: PHOTO_BASE + 'exif-b.jpg', filterId: singleId }, photoBytes: exif6B });
-  const outExA = decodeJpeg(b64Bytes(JSON.parse(exA.done.response.body).result.outputUrl));
-  const outExB = decodeJpeg(b64Bytes(JSON.parse(exB.done.response.body).result.outputUrl));
-  let exSum = 0, exN = 0, exMax = 0;
+  const exifResults = [];
+  for (const o of [2, 3, 4, 5, 6, 7, 8]) {
+    const tagged = encodeJpeg(quadRgba, 480, 360, { exif: exifTiffOrientation(o), quality: 95 });
+    const ref = orientRgba(quadRgba, 480, 360, o);
+    const refJpg = encodeJpeg(ref.data, ref.width, ref.height, { quality: 95 });
+    const exA = await runFilter({ body: { imageUrl: PHOTO_BASE + 'exif-tag-' + o + '.jpg', filterId: singleId }, photoBytes: tagged });
+    const exB = await runFilter({ body: { imageUrl: PHOTO_BASE + 'exif-ref-' + o + '.jpg', filterId: singleId }, photoBytes: refJpg });
+    const bA = JSON.parse(exA.done.response.body), bB = JSON.parse(exB.done.response.body);
+    if (bA.frame !== 'burned' || bB.frame !== 'burned') { exifResults.push({ o, ok: false, detail: 'frame ' + bA.frame + '/' + bB.frame + ' why ' + (bA.why || '-') + '/' + (bB.why || '-') }); continue; }
+    const outExA = decodeJpeg(b64Bytes(bA.result.outputUrl));
+    const outExB = decodeJpeg(b64Bytes(bB.result.outputUrl));
+    let exSum = 0, exN = 0, exMax = 0;
+    for (let y = 64; y < 1024 - 64; y += 48) {
+      for (let x = 64; x < 1024 - 64; x += 48) {
+        if (!frameTransparentAt(singleFrame, x, y, S)) continue;
+        const a = px(outExA, x, y), b = px(outExB, x, y);
+        const d = Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
+        exSum += d; exN++; if (d > exMax) exMax = d;
+      }
+    }
+    const exMean = exN ? exSum / exN : 999;
+    exifResults.push({ o, ok: exN >= 40 && exMean <= 14 && exMax <= 55, detail: 'o' + o + ':n' + exN + ',mean' + exMean.toFixed(1) + ',max' + exMax });
+  }
+  check('filter req: EXIF orientation 2..8 rotates/mirrors photo before cover', exifResults.every(r => r.ok), exifResults.map(r => r.detail).join(' '));
+  // non-rotated EXIF 1 baseline: tagged=1 must equal raw
+  const exif1Tagged = encodeJpeg(quadRgba, 480, 360, { exif: exifTiffOrientation(1), quality: 95 });
+  const ex1 = await runFilter({ body: { imageUrl: PHOTO_BASE + 'exif-tag-1.jpg', filterId: singleId }, photoBytes: exif1Tagged });
+  const bEx1 = JSON.parse(ex1.done.response.body);
+  const outEx1 = decodeJpeg(b64Bytes(bEx1.result.outputUrl));
+  let ex1Sum = 0, ex1N = 0;
   for (let y = 64; y < 1024 - 64; y += 48) {
     for (let x = 64; x < 1024 - 64; x += 48) {
       if (!frameTransparentAt(singleFrame, x, y, S)) continue;
-      const a = px(outExA, x, y), b = px(outExB, x, y);
-      const d = Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
-      exSum += d; exN++; if (d > exMax) exMax = d;
+      const a = px(outEx1, x, y), b = px(out1, x, y);
+      ex1Sum += Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])); ex1N++;
     }
   }
-  const exMean = exN ? exSum / exN : 999;
-  check('filter req: EXIF orientation 6 rotates photo before cover', exN >= 40 && exMean <= 14 && exMax <= 55, 'n=' + exN + ' mean=' + exMean.toFixed(1) + ' max=' + exMax);
+  check('filter req: EXIF orientation 1 matches unrotated burn', bEx1.frame === 'burned' && ex1N >= 40 && ex1Sum / ex1N <= 6, 'n=' + ex1N + ' mean=' + (ex1Sum / Math.max(1, ex1N)).toFixed(1));
 
   // ------------------------------------------------------- 4) strip 4 slots
   const stripId = 'pb_instant_4cut';
@@ -687,7 +725,7 @@ async function runFilterSuite() {
     stripBodies.map(b => b.complete).join(',') === 'false,false,false,true,false' &&
     stripBodies.every(b => b.result.outputUrl === b.result.data.outputUrl && b.result.outputUrl.indexOf('data:image/jpeg;base64,') === 0),
     stripBodies.map(b => b.photos + '/' + b.slots + (b.complete ? 'C' : '')).join(' '));
-  check('strip: 4-slot response bodies stay under 5.6 MB', stripRuns.every(r => r.done.response.body.length <= 5600000), stripRuns.map(r => r.done.response.body.length).join(','));
+  check('strip: 4-slot response bodies trimmed to the 4-copy v11 shape (<1.5 MB)', stripRuns.every(r => r.done.response.body.length <= 1500000), stripRuns.map(r => r.done.response.body.length).join(','));
   check('strip: first shot fetches photo+frame, later shots photo only (cache)', stripRuns[0].calls.length === 2 && stripRuns.slice(1).every((r, i) => r.calls.length === 1 && r.calls[0].url === stripUrls[i + 1]), stripRuns.map(r => r.calls.length).join(','));
   const stripOut = stripBodies.map(b => decodeJpeg(b64Bytes(b.result.outputUrl)));
   check('strip: every rendered strip is 1024x1024', stripOut.every(o => o.width === 1024 && o.height === 1024));
@@ -713,6 +751,19 @@ async function runFilterSuite() {
   let meta5 = null;
   try { meta5 = JSON.parse(stripSnaps[4][metaKeys4[0]]); } catch (e) { meta5 = null; }
   check('strip: 5th shot starts a fresh session for same auth', metaKeys4.length === 1 && meta5 && meta5.u.length === 1 && meta5.u[0] === stripUrls[4]);
+
+  // thumb = slot pixels cropped from the 1024 canvas (v11: no full-photo resample)
+  const thumb1Img = decodeJpeg(thumb0Bytes);
+  const thumb1Max = Math.max(thumb1Img.width, thumb1Img.height);
+  const thumb1Px = px(thumb1Img, Math.floor(thumb1Img.width / 2), Math.floor(thumb1Img.height / 2)).slice(0, 3);
+  check('strip: thumb cut from slot canvas (<=512, tiny, red slot pixels)', thumb1Max <= 512 && thumb1Max >= 150 && thumb0Bytes.length < 30000 && colorDist(thumb1Px, QUAD.red) <= 45, thumb1Img.width + 'x' + thumb1Img.height + ' ' + thumb0Bytes.length + 'B center=' + thumb1Px.join(','));
+  const bigStore = new Map();
+  const bigId = 'pb_khung2_polaroid_vintage';
+  await runFilter({ body: { imageUrl: PHOTO_BASE + 'big-1.jpg', filterId: bigId }, headers: { Authorization: 'Bearer tok-big' }, photoBytes: PHOTO_RED, store: bigStore });
+  const bigThumbKey = [...bigStore.keys()].find(k => k.indexOf('lf7p:') === 0);
+  const bigThumbBytes = bigThumbKey ? new Uint8Array(Buffer.from(bigStore.get(bigThumbKey), 'base64')) : new Uint8Array(0);
+  const bigThumb = bigThumbBytes.length ? decodeJpeg(bigThumbBytes) : { width: 0, height: 0 };
+  check('strip: large-slot thumb downscales to 512 max side', bigThumbBytes.length > 100 && bigThumbBytes.length < 40000 && Math.max(bigThumb.width, bigThumb.height) <= 512 && Math.max(bigThumb.width, bigThumb.height) >= 500, bigThumb.width + 'x' + bigThumb.height + ' ' + bigThumbBytes.length + 'B');
 
   // ---------------------------------------------------- 5) duplicate URL
   const dupStore = new Map();
@@ -787,8 +838,8 @@ async function runFilterSuite() {
   const dropUrl = PHOTO_BASE + 'drop.jpg';
   const routeDrop = await runFilter({ body: { imageUrl: dropUrl, filterId: 'pb_cortis_ot5_real' } });
   const rbDrop = routeDrop.done && routeDrop.done.response ? JSON.parse(routeDrop.done.response.body) : null;
-  const dropCopies = rbDrop ? [rbDrop.result.outputUrl, rbDrop.result.output_url, rbDrop.result.url, rbDrop.result.imageUrl, rbDrop.result.image_url, rbDrop.result.data.outputUrl, rbDrop.result.data.output_url, rbDrop.result.data.url, rbDrop.result.data.imageUrl, rbDrop.result.data.image_url] : [];
-  check('routing: dropped id -> mock 200 original photo, zero fetch', routeDrop.calls.length === 0 && routeDrop.done.response.status === 200 && rbDrop && rbDrop.ok === true && rbDrop.frame === 'mock' && rbDrop.width === 0 && rbDrop.height === 0 && dropCopies.length === 10 && dropCopies.every(u => u === dropUrl) && rbDrop.result.status === 200 && rbDrop.result.is_gold === true && rbDrop.result.is_locked === false && rbDrop.result.requires_gold === false && rbDrop.result.requires_subscription === false && rbDrop.result.unlocked === true, 'copies=' + dropCopies.length);
+  const dropCopies = rbDrop ? [rbDrop.result.outputUrl, rbDrop.result.output_url, rbDrop.result.data.outputUrl, rbDrop.result.data.output_url] : [];
+  check('routing: dropped id -> mock 200 original photo, zero fetch, 4 copies + why=dropped', routeDrop.calls.length === 0 && routeDrop.done.response.status === 200 && rbDrop && rbDrop.ok === true && rbDrop.frame === 'mock' && rbDrop.width === 0 && rbDrop.height === 0 && dropCopies.length === 4 && dropCopies.every(u => u === dropUrl) && rbDrop.result.url === undefined && rbDrop.result.imageUrl === undefined && rbDrop.result.data.url === undefined && rbDrop.why === 'dropped' && rbDrop.result.status === 200 && rbDrop.result.is_gold === true && rbDrop.result.is_locked === false && rbDrop.result.requires_gold === false && rbDrop.result.requires_subscription === false && rbDrop.result.unlocked === true, 'copies=' + dropCopies.length + ' why=' + (rbDrop && rbDrop.why));
   const routeDrop2 = await runFilter({ body: { imageUrl: PHOTO_BASE + 'drop2.jpg', filterId: 'lens_korean_soft_glow' } });
   check('routing: dropped LUT/color filter -> mock 200', routeDrop2.calls.length === 0 && routeDrop2.done.response.status === 200 && JSON.parse(routeDrop2.done.response.body).frame === 'mock');
   for (const overlayId of ['khung_test_frame', 'photobooth_brand_new_4cut', 'b1s_locketvip_unknown', 'sticker_b_nh_lu_n']) {
@@ -810,21 +861,31 @@ async function runFilterSuite() {
   const rFailB = await runFilter({ body: { imageUrl: failBUrl, filterId: singleId }, photoMap: { [failBUrl]: { status: 500 } } });
   check('failure: photo HTTP 500 -> mock 200 (2 attempts)', JSON.parse(rFailB.done.response.body).frame === 'mock' && rFailB.calls.filter(c => c.url === failBUrl).length === 2);
   const rFailF = await runFilter({ body: { imageUrl: PHOTO_BASE + 'fail-f.jpg', filterId: singleId }, photoBytes: PHOTO_RED, failFrame: 'timeout' });
-  check('failure: frame fetch error -> mock 200, no photo retry', JSON.parse(rFailF.done.response.body).frame === 'mock' && rFailF.calls.filter(c => c.url.indexOf('/assets/filters/') !== -1).length === 1 && rFailF.calls.filter(c => c.url.indexOf('fail-f.jpg') !== -1).length === 1);
+  const bFailF = JSON.parse(rFailF.done.response.body);
+  check('failure: frame fetch error retries once (2 calls) -> mock 200 + why', bFailF.frame === 'mock' && bFailF.why === 'net timeout' && rFailF.calls.filter(c => c.url.indexOf('/assets/filters/') !== -1).length === 2 && rFailF.calls.filter(c => c.url.indexOf('fail-f.jpg') !== -1).length === 1, 'why=' + bFailF.why);
+  const retryUrl = PHOTO_BASE + 'frame-retry-ok.jpg';
+  const rRetryF = await runFilter({ body: { imageUrl: retryUrl, filterId: singleId }, photoBytes: PHOTO_RED, failFrameOnce: true });
+  const bRetryF = JSON.parse(rRetryF.done.response.body);
+  check('failure: frame first attempt fails, retry succeeds -> burned', bRetryF.frame === 'burned' && bRetryF.result.outputUrl.indexOf('data:image/jpeg;base64,') === 0 && rRetryF.calls.filter(c => c.url.indexOf('/assets/filters/') !== -1).length === 2 && rRetryF.calls.filter(c => c.url === retryUrl).length === 1 && bRetryF.why === undefined);
   const rFailF404 = await runFilter({ body: { imageUrl: PHOTO_BASE + 'fail-f404.jpg', filterId: singleId }, photoBytes: PHOTO_RED, frameStatus: 404 });
-  check('failure: frame HTTP 404 -> mock 200', JSON.parse(rFailF404.done.response.body).frame === 'mock');
+  const bFailF404 = JSON.parse(rFailF404.done.response.body);
+  check('failure: frame HTTP 404 -> retried then mock 200 + why=http 404', bFailF404.frame === 'mock' && bFailF404.why === 'http 404' && rFailF404.calls.filter(c => c.url.indexOf('/assets/filters/') !== -1).length === 2, 'why=' + bFailF404.why);
   const badFrameStore = new Map();
   const rBadFrame = await runFilter({ body: { imageUrl: PHOTO_BASE + 'bad-frame.jpg', filterId: singleId }, photoBytes: PHOTO_RED, frameBytes: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), store: badFrameStore });
-  check('failure: non-PNG frame bytes -> mock 200 and not cached', JSON.parse(rBadFrame.done.response.body).frame === 'mock' && ![...badFrameStore.keys()].some(k => k.indexOf('lf10f:') === 0 && badFrameStore.get(k)));
+  const bBadFrame = JSON.parse(rBadFrame.done.response.body);
+  check('failure: non-PNG frame bytes -> retried, mock 200 + why, not cached', bBadFrame.frame === 'mock' && bBadFrame.why === 'frame not png' && rBadFrame.calls.filter(c => c.url.indexOf('/assets/filters/') !== -1).length === 2 && ![...badFrameStore.keys()].some(k => k.indexOf('lf10f:') === 0 && badFrameStore.get(k)), 'why=' + bBadFrame.why);
   const gifBytes = new Uint8Array(32);
   gifBytes[0] = 0x47; gifBytes[1] = 0x49; gifBytes[2] = 0x46; gifBytes[3] = 0x38; gifBytes[4] = 0x39; gifBytes[5] = 0x61;
   const rBadPhoto = await runFilter({ body: { imageUrl: PHOTO_BASE + 'gif.jpg', filterId: singleId }, photoBytes: gifBytes });
-  check('failure: unsupported image bytes -> mock 200', JSON.parse(rBadPhoto.done.response.body).frame === 'mock' && rBadPhoto.done.response.status === 200);
-  const srcFast = src.replace('"scriptBudgetSec":27', '"scriptBudgetSec":0.05');
+  const bBadPhoto = JSON.parse(rBadPhoto.done.response.body);
+  check('failure: unsupported image bytes -> mock 200 + why', bBadPhoto.frame === 'mock' && bBadPhoto.why === 'unsupported image format' && rBadPhoto.done.response.status === 200, 'why=' + bBadPhoto.why);
+  const rFailAWhy = JSON.parse(rFailA.done.response.body).why;
+  check('failure: photo timeout mock carries why=net timeout', rFailAWhy === 'net timeout', 'why=' + rFailAWhy);
+  const srcFast = src.replace('"scriptBudgetSec":45', '"scriptBudgetSec":0.05');
   const wdT0 = Date.now();
   const rWd = await runFilter({ src: srcFast, body: { imageUrl: PHOTO_BASE + 'hang.jpg', filterId: singleId }, hangPhoto: true });
   const bWd = JSON.parse(rWd.done.response.body);
-  check('failure: 27s watchdog path -> synthetic mock 200 promptly', srcFast !== src && rWd.done.response.status === 200 && bWd.frame === 'mock' && bWd.result.outputUrl === PHOTO_BASE + 'hang.jpg' && Date.now() - wdT0 < 5000 && rWd.calls.length >= 1, (Date.now() - wdT0) + 'ms');
+  check('failure: 45s watchdog path -> synthetic mock 200 promptly + why=watchdog', srcFast !== src && rWd.done.response.status === 200 && bWd.frame === 'mock' && bWd.why === 'watchdog' && bWd.result.outputUrl === PHOTO_BASE + 'hang.jpg' && Date.now() - wdT0 < 5000 && rWd.calls.length >= 1, (Date.now() - wdT0) + 'ms why=' + bWd.why);
 
   // -------------------------------------------------- 11) response cleaner
   const respRun = (body, status) => runFilter({ request: { url: 'https://api.locketcamera.com/generateFilteredImage' }, response: { status: status || 200, body: body } });

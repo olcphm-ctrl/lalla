@@ -1,10 +1,12 @@
-// gen-filter.js — builds ../locket-filter.js v10 (offline on-device compositor, HD frames).
+// gen-filter.js — builds ../locket-filter.js v11 (offline on-device compositor, HD frames, lite path).
 // Usage: node tools/gen-filter.js
 //   Sources: tools/templates/locket-filter.js.tpl, tools/vendor/*, tools/policy.js,
 //            src/catalog.json, src/geo.json, server/geo.js (pure rect math),
 //            assets/filters/hd/ (1024x1024 PNG frames from tools/gen-hd.js, waifu2x cunet for soft sources)
 //   Output : ../locket-filter.js — zero LAN/server dependency; frames fetched from
 //            raw.githubusercontent.com and composited with bundled JS codecs.
+//   v11: fewer CPU/RAM peaks (in-place EXIF sampling, slot-cropped thumb 512 q70, no 2nd RGBA copy),
+//        JPEG q84 cap 320000B, 4 outputUrl copies, frame retry, scriptBudgetSec 45 + config timeout 60.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -20,19 +22,19 @@ const HD_DIR = path.join(ROOT, 'assets', 'filters', 'hd');
 const HD_SET = new Set(fs.existsSync(HD_DIR) ? fs.readdirSync(HD_DIR).filter(f => /\.png$/i.test(f)) : []);
 
 const CFG = {
-  version: 10,
+  version: 11,
   frameBase: P.policy.frameBase,
   size: 1024,
-  quality: 88,
-  minQuality: 74,
-  maxJpegBytes: 380000,
+  quality: 84,
+  minQuality: 70,
+  maxJpegBytes: 320000,
   frameCacheMax: 700000,
-  thumbSide: 720,
-  thumbQuality: 80,
+  thumbSide: 512,
+  thumbQuality: 70,
   sessionTtlMin: 60,
   photoTimeoutSec: 10,
-  frameTimeoutSec: 8,
-  scriptBudgetSec: 27,
+  frameTimeoutSec: 12,
+  scriptBudgetSec: 45,
   maxPhotoMP: 32,
 };
 
