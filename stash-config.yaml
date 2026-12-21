@@ -1,6 +1,7 @@
-# Stash config — bộ locket-*.js v11.0 (Gold ổn định + photobooth ghép khung ngay trên điện thoại)
-# v11.0: locket-filter.js nhẹ hơn cho máy yếu (không copy xoay EXIF, thumb cắt từ canvas, JPEG q84,
-# 4 bản outputUrl thay vì 10 → body ~1MB), timeout script 30s -> 60s. Khung PNG HD 1024x1024 vẫn tải từ
+# Stash config — bộ locket-*.js v11.1 (Gold ổn định + photobooth ghép khung ngay trên điện thoại)
+# v11.1: trả lại 10 bản URL trong response (v11.0 cắt còn 4 làm app báo "couldn't apply filter").
+# v11.0: locket-filter.js nhẹ hơn cho máy yếu (không copy xoay EXIF, thumb cắt từ canvas, JPEG q84),
+# timeout script 30s -> 60s. Khung PNG HD 1024x1024 vẫn tải từ
 # raw.githubusercontent.com/assets/filters/hd/ (waifu2x-ncnn-vulkan cunet noise 1 cho khung mềm), picker HD.
 # rồi ghép bằng codec JS chạy trong Stash — KHÔNG cần PC, KHÔNG cần server LAN, KHÔNG cần chung WiFi với máy tính.
 # Bỏ 4 nhóm filter (Photobooth Idol, Bìa Tạp Chí & Check-in, Màu Pro LUT, Filter Màu & Retro)

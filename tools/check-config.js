@@ -276,7 +276,7 @@ check('locket-rc.js: 4 dropped groups absent', leakedGroup.length === 0, leakedG
 const leakedIds = P.droppedFilters.filter(r => rcSrc.indexOf('"' + r[0] + '"') !== -1).map(r => r[0]);
 check('locket-rc.js: 106 dropped filter ids absent', leakedIds.length === 0, leakedIds.slice(0, 8).join(', ') || 'ok');
 const filterSrc = fs.existsSync(path.join(ROOT, 'locket-filter.js')) ? fs.readFileSync(path.join(ROOT, 'locket-filter.js'), 'utf8') : '';
-check('locket-filter.js: v11 lite offline (raw frames + codecs + mock/burn/strip)',
+check('locket-filter.js: v11.1 lite offline (raw frames + codecs + mock/burn/strip + 10 url copies)',
   filterSrc.indexOf(P.policy.frameBase) !== -1 && filterSrc.indexOf('var UPNG =') !== -1 &&
   filterSrc.indexOf('function decode(jpegData') !== -1 && filterSrc.indexOf('function encode(imgData') !== -1 &&
   filterSrc.indexOf("locketJSON(photoURL, 0, 0, 'mock', why ? { why: why } : null)") !== -1 &&
@@ -287,7 +287,8 @@ check('locket-filter.js: v11 lite offline (raw frames + codecs + mock/burn/strip
   filterSrc.indexOf('"scriptBudgetSec":45') !== -1 &&
   filterSrc.indexOf("S, S, 'burned'") !== -1 && filterSrc.indexOf("S, S, 'strip'") !== -1 &&
   filterSrc.indexOf('drawRegionOriented') !== -1 && filterSrc.indexOf('makeSlotThumb') !== -1 &&
-  filterSrc.indexOf('var inner = { outputUrl: url, output_url: url };') !== -1);
+  filterSrc.indexOf('var inner = { outputUrl: url, output_url: url, url: url, imageUrl: url, image_url: url };') !== -1 &&
+  filterSrc.indexOf('outputUrl: url, output_url: url, url: url, imageUrl: url, image_url: url, status: 200,') !== -1);
 const lfCatM = filterSrc.match(/var CAT = (\{[^\n]*\});/);
 let lfCat = null;
 try { lfCat = lfCatM ? JSON.parse(lfCatM[1]) : null; } catch (e) { lfCat = null; }

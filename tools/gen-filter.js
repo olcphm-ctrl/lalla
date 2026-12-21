@@ -1,12 +1,12 @@
-// gen-filter.js — builds ../locket-filter.js v11 (offline on-device compositor, HD frames, lite path).
+// gen-filter.js — builds ../locket-filter.js v11.1 (offline on-device compositor, HD frames, lite path).
 // Usage: node tools/gen-filter.js
 //   Sources: tools/templates/locket-filter.js.tpl, tools/vendor/*, tools/policy.js,
 //            src/catalog.json, src/geo.json, server/geo.js (pure rect math),
 //            assets/filters/hd/ (1024x1024 PNG frames from tools/gen-hd.js, waifu2x cunet for soft sources)
 //   Output : ../locket-filter.js — zero LAN/server dependency; frames fetched from
 //            raw.githubusercontent.com and composited with bundled JS codecs.
-//   v11: fewer CPU/RAM peaks (in-place EXIF sampling, slot-cropped thumb 512 q70, no 2nd RGBA copy),
-//        JPEG q84 cap 320000B, 4 outputUrl copies, frame retry, scriptBudgetSec 45 + config timeout 60.
+//   v11.1: 10 URL copies (v11's 4-copy trim broke the app). v11: fewer CPU/RAM peaks (in-place EXIF
+//        sampling, slot-cropped thumb 512 q70), JPEG q84 cap 320000B, frame retry, budget 45 / timeout 60.
 'use strict';
 const fs = require('fs');
 const path = require('path');
