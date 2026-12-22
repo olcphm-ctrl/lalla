@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>FullScreen</key>
+      <true/>
+      <key>Icon</key>
+      <data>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</data>
+      <key>IsRemovable</key>
+      <true/>
+      <key>Label</key>
+      <string>Lalla</string>
+      <key>PayloadDescription</key>
+      <string>Lalla Photobooth</string>
+      <key>PayloadDisplayName</key>
+      <string>Lalla Photobooth</string>
+      <key>PayloadIdentifier</key>
+      <string>com.lalla.photobooth.webclip</string>
+      <key>PayloadType</key>
+      <string>com.apple.webClip.managed</string>
+      <key>PayloadUUID</key>
+      <string>e62cbe81-c427-5bf3-8c81-d4e5ffc02745</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>URL</key>
+      <string>https://olcphm-ctrl.github.io/lalla/</string>
+    </dict>
+  </array>
+  <key>PayloadDescription</key>
+  <string>Thêm nút Lalla Photobooth ra màn hình chính. Không cần cài app, không cần chứng chỉ.</string>
+  <key>PayloadDisplayName</key>
+  <string>Lalla Photobooth</string>
+  <key>PayloadIdentifier</key>
+  <string>com.lalla.photobooth.profile</string>
+  <key>PayloadOrganization</key>
+  <string>Lalla</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>dc79db0a-63b6-5574-87f2-42b1b7c724ae</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>

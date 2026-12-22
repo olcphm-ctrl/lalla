@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lalla">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#ffe4ef">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Lalla Photobooth</title>
+<style>
+:root{
+  --pink:#ff5c9d; --ink:#231a22; --mute:#8a7a86;
+  --bg0:#ffe9f2; --bg1:#fff7fb; --card:#ffffff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  color:var(--ink);background:linear-gradient(180deg,var(--bg0),var(--bg1) 38%);
+  min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overscroll-behavior-y:none;
+}
+.screen{display:flex;flex-direction:column;min-height:100dvh;max-width:560px;margin:0 auto;padding:14px 14px 18px}
+[hidden]{display:none !important}
+h1{font-size:21px;margin:6px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.search{width:100%;border:0;border-radius:14px;padding:12px 14px;font-size:16px;background:#fff;
+  box-shadow:0 1px 0 #f3d5e2,0 6px 18px -12px #d885ac;outline:none}
+.search::placeholder{color:#bfa9b6}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 10px;scrollbar-width:none;margin:0 -2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:0;border-radius:999px;background:#fff;color:#6b5764;padding:8px 14px;font-size:13px;font-weight:600;
+  box-shadow:0 1px 0 #f0d3e0;white-space:nowrap}
+.chip.on{background:var(--pink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding-bottom:28px}
+.cell{border:0;padding:0;background:#fff;border-radius:14px;overflow:hidden;position:relative;display:block;
+  box-shadow:0 1px 0 #f0d3e0,0 10px 22px -18px #b0447a;text-align:left;cursor:pointer}
+.cell img{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:
+  repeating-conic-gradient(#fdf1f6 0% 25%, #fff 0% 50%) 50%/16px 16px}
+.cell b{display:block;font-size:10.5px;font-weight:600;color:#6b5764;padding:5px 7px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .n{position:absolute;top:6px;right:6px;background:#0009;color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:2px 6px}
+.bar{display:flex;align-items:center;gap:10px;padding:2px 0 10px}
+.bar .t{flex:1;min-width:0}
+.bar .t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t span{font-size:12px;color:var(--mute)}
+.icon{border:0;background:#fff;border-radius:999px;width:38px;height:38px;display:grid;place-items:center;font-size:17px;
+  box-shadow:0 1px 0 #f0d3e0;color:#6b5764;cursor:pointer}
+.stageWrap{position:relative;width:100%;border-radius:20px;overflow:hidden;background:#fff;
+  box-shadow:0 14px 40px -24px #b0447a}
+#stage{width:100%;aspect-ratio:1;display:block}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+#flash.on{opacity:.92;transition:none}
+#count{position:absolute;inset:0;display:none;place-items:center;font-size:22vw;font-weight:800;color:#fff;
+  text-shadow:0 4px 24px #ff5c9d;pointer-events:none}
+#count.on{display:grid}
+.ctrls{display:flex;align-items:center;justify-content:center;gap:26px;padding:18px 0 4px}
+.shutter{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:var(--pink);cursor:pointer;
+  box-shadow:0 10px 26px -10px #d02469;font-size:27px;line-height:1}
+.shutter:active{transform:scale(.94)}
+.shutter:disabled{opacity:.45}
+.small{width:52px;height:52px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 0 #f0d3e0;font-size:20px;cursor:pointer;color:#6b5764}
+.hint{text-align:center;color:var(--mute);font-size:12.5px;margin-top:2px}
+#result{width:100%;aspect-ratio:1;display:block;border-radius:20px;box-shadow:0 14px 40px -24px #b0447a;background:#fff}
+.actions{display:grid;gap:10px;padding:16px 0 0}
+.btn{border:0;border-radius:15px;padding:15px;font-size:16px;font-weight:700;cursor:pointer}
+.btn.p{background:var(--pink);color:#fff;box-shadow:0 12px 28px -14px #d02469}
+.btn.s{background:#fff;color:#6b5764;box-shadow:0 1px 0 #f0d3e0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#231a22;color:#fff;font-size:13px;
+  padding:10px 16px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:88vw;text-align:center}
+#toast.on{opacity:.95;transform:translate(-50%,0)}
+#video{position:fixed;left:-10px;top:-10px;width:2px;height:2px;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+
+<section class="screen" id="pick">
+  <h1>Lalla Photobooth</h1>
+  <p class="sub">Chọn khung → chụp → lưu ảnh. Không cần cài gì thêm.</p>
+  <input class="search" id="q" type="search" placeholder="Tìm khung… (vd: 4cut, hello kitty, tết)" autocomplete="off" enterkeyhint="search">
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="screen" id="shot" hidden>
+  <div class="bar">
+    <button class="icon" id="back" aria-label="Quay lại">‹</button>
+    <div class="t"><b id="fname"></b><span id="fmeta"></span></div>
+    <button class="icon" id="flip" aria-label="Đổi camera">⇄</button>
+  </div>
+  <div class="stageWrap">
+    <canvas id="stage" width="1024" height="1024"></canvas>
+    <div id="flash"></div>
+    <div id="count"></div>
+  </div>
+  <div class="ctrls">
+    <button class="small" id="lib" aria-label="Chọn ảnh có sẵn">🖼</button>
+    <button class="shutter" id="shoot" aria-label="Chụp">📸</button>
+    <button class="small" id="retake" aria-label="Chụp lại">↺</button>
+  </div>
+  <p class="hint" id="hint"></p>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+</section>
+
+<section class="screen" id="done" hidden>
+  <h1>Xong!</h1>
+  <p class="sub">Lưu ảnh về Photos rồi đăng Locket thôi.</p>
+  <img id="result" alt="Ảnh photobooth">
+  <div class="actions">
+    <button class="btn p" id="save">Lưu ảnh</button>
+    <div class="row2">
+      <button class="btn s" id="again">Chụp lại</button>
+      <button class="btn s" id="change">Đổi khung</button>
+    </div>
+  </div>
+</section>
+
+<video id="video" playsinline muted autoplay></video>
+<div id="toast"></div>
+
+<script src="catalog.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.LALLA;
+  if (!L) { document.body.textContent = 'Thiếu catalog.js'; return; }
+
+  var W = 1024, BUCKET = 1200;
+  var $ = function (id) { return document.getElementById(id); };
+  var items = L.items, item = null, frameImg = null, shots = [], busy = false;
+  var facing = 'user', mirror = true, stream = null, resultCanvas = null;
+  var video = $('video'), stage = $('stage'), sg = stage.getContext('2d');
+  var frameCache = new Map();
+
+  // ---------------------------------------------------------------- geometry
+  function rect(i) {
+    var r = item.r, b = i * 4;
+    var x = Math.max(0, Math.round(r[b] * W / BUCKET));
+    var y = Math.max(0, Math.round(r[b + 1] * W / BUCKET));
+    var x1 = Math.min(W, Math.round((r[b] + r[b + 2]) * W / BUCKET));
+    var y1 = Math.min(W, Math.round((r[b + 1] + r[b + 3]) * W / BUCKET));
+    return { x: x, y: y, w: Math.max(1, x1 - x), h: Math.max(1, y1 - y) };
+  }
+  function bleed(r) {
+    var px = Math.max(1, Math.floor(r.w * 3 / 100)), py = Math.max(1, Math.floor(r.h * 3 / 100));
+    var bx = Math.max(0, r.x - px), by = Math.max(0, r.y - py);
+    var bw = Math.min(W, r.x + r.w + px) - bx, bh = Math.min(W, r.y + r.h + py) - by;
+    return { x: bx, y: by, w: Math.max(1, bw), h: Math.max(1, bh) };
+  }
+  function cover(g, src, sw, sh, dx, dy, dw, dh, flip) {
+    if (!sw || !sh) return;
+    var sr = sw / sh, dr = dw / dh, cw, ch;
+    if (sr > dr) { ch = sh; cw = sh * dr; } else { cw = sw; ch = sw / dr; }
+    var sx = (sw - cw) / 2, sy = (sh - ch) / 2;
+    if (flip) {
+      g.save(); g.translate(dx + dw, dy); g.scale(-1, 1);
+      g.drawImage(src, sx, sy, cw, ch, 0, 0, dw, dh);
+      g.restore();
+    } else {
+      g.drawImage(src, sx, sy, cw, ch, dx, dy, dw, dh);
+    }
+  }
+
+  // ---------------------------------------------------------------- assets
+  function frameUrl(file, i) {
+    if (i === 0) return L.base.jsd + file;
+    return L.base.raw + file;
+  }
+  function loadFrame(file) {
+    if (frameCache.has(file)) return frameCache.get(file);
+    var p = new Promise(function (resolve) {
+      var n = 0;
+      function attempt() {
+        var img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function () { resolve(img); };
+        img.onerror = function () { n++; if (n < 2) attempt(); else resolve(null); };
+        img.src = frameUrl(file, n);
+      }
+      attempt();
+    });
+    frameCache.set(file, p);
+    return p;
+  }
+
+  // ---------------------------------------------------------------- screens
+  function show(id) {
+    ['pick', 'shot', 'done'].forEach(function (s) { $(s).hidden = (s !== id); });
+    window.scrollTo(0, 0);
+  }
+  var toastTimer = 0;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2600);
+  }
+
+  // ---------------------------------------------------------------- picker
+  var activeCat = 'Tất cả', query = '';
+  function renderChips() {
+    var box = $('chips'); box.textContent = '';
+    ['Tất cả'].concat(L.cats).forEach(function (c) {
+      var b = document.createElement('button');
+      b.className = 'chip' + (c === activeCat ? ' on' : '');
+      b.textContent = c;
+      b.onclick = function () { activeCat = c; renderChips(); renderGrid(); };
+      box.appendChild(b);
+    });
+  }
+  function filtered() {
+    var q = query.trim().toLowerCase();
+    return items.filter(function (it) {
+      if (activeCat !== 'Tất cả' && it.c !== activeCat) return false;
+      if (!q) return true;
+      return it.t.toLowerCase().indexOf(q) >= 0 || it.id.toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function renderGrid() {
+    var g = $('grid'); g.textContent = '';
+    var list = filtered();
+    var frag = document.createDocumentFragment();
+    list.forEach(function (it) {
+      var b = document.createElement('button');
+      b.className = 'cell';
+      var img = document.createElement('img');
+      img.loading = 'lazy'; img.decoding = 'async'; img.alt = it.t;
+      img.src = L.base.jsd + it.f;
+      var cap = document.createElement('b'); cap.textContent = it.t;
+      b.appendChild(img); b.appendChild(cap);
+      if (it.n > 1) { var n = document.createElement('i'); n.className = 'n'; n.textContent = it.n; b.appendChild(n); }
+      b.onclick = function () { openFrame(it); };
+      frag.appendChild(b);
+    });
+    g.appendChild(frag);
+    if (!list.length) { var p = document.createElement('p'); p.className = 'sub'; p.textContent = 'Không thấy khung này.'; g.appendChild(p); }
+  }
+  $('q').addEventListener('input', function () { query = this.value; renderGrid(); });
+
+  // ---------------------------------------------------------------- camera
+  function stopCamera() {
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    video.srcObject = null;
+  }
+  async function startCamera() {
+    stopCamera();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast('Máy không mở được camera — thử nút 🖼 chọn ảnh có sẵn.'); return;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: facing, width: { ideal: 1440 }, height: { ideal: 1440 } }
+      });
+      video.srcObject = stream;
+      await video.play();
+    } catch (e) {
+      toast('Không mở được camera (' + (e && e.name || 'lỗi') + ') — dùng 🖼 để chọn ảnh.');
+    }
+  }
+  $('flip').onclick = function () {
+    facing = facing === 'user' ? 'environment' : 'user';
+    mirror = facing === 'user';
+    startCamera();
+  };
+
+  // ---------------------------------------------------------------- open frame
+  async function openFrame(it) {
+    item = it; shots = []; busy = false; frameImg = null;
+    $('fname').textContent = it.t;
+    $('fmeta').textContent = it.n > 1 ? (it.n + ' tấm · 3 giây mỗi tấm') : '1 tấm · chụp xong là có ảnh';
+    $('hint').textContent = it.n > 1 ? 'Bấm 📸 rồi tạo dáng — máy chụp ' + it.n + ' tấm liên tiếp.'
+                                     : 'Bấm 📸 để chụp.';
+    show('shot');
+    drawIdle();
+    frameImg = await loadFrame(it.f);
+    if (item !== it) return;   // user already backed out
+    startCamera();
+  }
+  function drawIdle() {
+    sg.fillStyle = '#fff'; sg.fillRect(0, 0, W, W);
+    if (frameImg) sg.drawImage(frameImg, 0, 0, W, W);
+  }
+
+  // ---------------------------------------------------------------- preview
+  function drawPreview() {
+    if (!item || !video.videoWidth) return;
+    sg.fillStyle = '#fff'; sg.fillRect(0, 0, W, W);
+    if (item.n <= 1) {
+      cover(sg, video, video.videoWidth, video.videoHeight, 0, 0, W, W, mirror);
+    } else {
+      for (var i = 0; i < shots.length && i < item.n; i++) {
+        var b = bleed(rect(i));
+        cover(sg, shots[i], shots[i].width, shots[i].height, b.x, b.y, b.w, b.h, false);
+      }
+      if (shots.length < item.n) {
+        var nb = bleed(rect(shots.length));
+        cover(sg, video, video.videoWidth, video.videoHeight, nb.x, nb.y, nb.w, nb.h, mirror);
+      }
+    }
+    if (frameImg) sg.drawImage(frameImg, 0, 0, W, W);
+  }
+  function tick() {
+    if (!document.getElementById('shot').hidden && !busy) drawPreview();
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // ---------------------------------------------------------------- capture
+  function capture() {
+    var c = document.createElement('canvas');
+    c.width = video.videoWidth; c.height = video.videoHeight;
+    var g = c.getContext('2d');
+    if (mirror) { g.translate(c.width, 0); g.scale(-1, 1); }
+    g.drawImage(video, 0, 0);
+    return c;
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  var flashEl = $('flash'), countEl = $('count');
+  function flash() {
+    flashEl.classList.add('on');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { flashEl.classList.remove('on'); }); });
+  }
+  async function countdown(n) {
+    for (var i = n; i > 0; i--) { countEl.textContent = i; countEl.classList.add('on'); await sleep(700); }
+    countEl.classList.remove('on');
+  }
+
+  $('shoot').onclick = async function () {
+    if (busy || !item) return;
+    if (!video.videoWidth) { toast('Camera chưa sẵn sàng — đợi 1 giây rồi bấm lại.'); return; }
+    busy = true; $('shoot').disabled = true;
+    try {
+      if (item.n <= 1) {
+        await countdown(1);
+        shots = [capture()]; flash();
+        await sleep(180);
+      } else {
+        shots = [];
+        for (var i = 0; i < item.n; i++) {
+          drawPreview();
+          await countdown(3);
+          shots.push(capture()); flash();
+          await sleep(650);
+        }
+      }
+      finish();
+    } finally {
+      busy = false; $('shoot').disabled = false;
+    }
+  };
+  $('retake').onclick = function () { shots = []; };
+  $('back').onclick = function () { stopCamera(); show('pick'); };
+
+  // ---------------------------------------------------------------- compose
+  function compose() {
+    var c = document.createElement('canvas'); c.width = W; c.height = W;
+    var g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, W);
+    if (item.n <= 1) {
+      cover(g, shots[0], shots[0].width, shots[0].height, 0, 0, W, W, false);
+    } else {
+      for (var i = 0; i < item.n; i++) {
+        var b = bleed(rect(i));
+        cover(g, shots[i], shots[i].width, shots[i].height, b.x, b.y, b.w, b.h, false);
+      }
+    }
+    if (frameImg) g.drawImage(frameImg, 0, 0, W, W);
+    return c;
+  }
+  function finish() {
+    resultCanvas = compose();
+    $('result').src = resultCanvas.toDataURL('image/jpeg', 0.92);
+    stopCamera();
+    show('done');
+  }
+
+  // ---------------------------------------------------------------- gallery
+  $('lib').onclick = function () { $('file').click(); };
+  $('file').onchange = async function () {
+    var files = Array.prototype.slice.call(this.files || []);
+    this.value = '';
+    if (!files.length || !item) return;
+    try {
+      var pics = [];
+      for (var i = 0; i < files.length && i < item.n; i++) pics.push(await fileToCanvas(files[i]));
+      if (!pics.length) return;
+      shots = [];
+      for (var k = 0; k < item.n; k++) shots.push(pics[Math.min(k, pics.length - 1)]);
+      finish();
+    } catch (e) { toast('Không đọc được ảnh này.'); }
+  };
+  function fileToCanvas(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var c = document.createElement('canvas');
+        c.width = img.naturalWidth || 1024; c.height = img.naturalHeight || 1024;
+        c.getContext('2d').drawImage(img, 0, 0);
+        URL.revokeObjectURL(url); resolve(c);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+      img.src = url;
+    });
+  }
+
+  // ---------------------------------------------------------------- save
+  $('save').onclick = async function () {
+    if (!resultCanvas) return;
+    var blob = await new Promise(function (r) { resultCanvas.toBlob(r, 'image/jpeg', 0.92); });
+    if (!blob) { toast('Chưa tạo được ảnh.'); return; }
+    var file = new File([blob], 'lalla-photobooth.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Lalla Photobooth' }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'lalla-photobooth.jpg';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    toast('Đã lưu vào Tệp / Photos.');
+  };
+  $('again').onclick = function () { shots = []; show('shot'); startCamera(); };
+  $('change').onclick = function () { stopCamera(); show('pick'); };
+
+  // ---------------------------------------------------------------- boot
+  renderChips();
+  renderGrid();
+})();
+</script>
+</body>
+</html>
