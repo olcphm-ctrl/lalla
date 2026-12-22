@@ -275,6 +275,7 @@ h1{font-size:21px;margin:6px 0 2px;letter-spacing:-.02em}
     drawIdle();
     frameImg = await loadFrame(it.f);
     if (item !== it) return;   // user already backed out
+    drawIdle();
     startCamera();
   }
   function drawIdle() {
@@ -301,7 +302,9 @@ h1{font-size:21px;margin:6px 0 2px;letter-spacing:-.02em}
     if (frameImg) sg.drawImage(frameImg, 0, 0, W, W);
   }
   function tick() {
-    if (!document.getElementById('shot').hidden && !busy) drawPreview();
+    if (!document.getElementById('shot').hidden && !busy) {
+      if (video.videoWidth) drawPreview(); else drawIdle();
+    }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
