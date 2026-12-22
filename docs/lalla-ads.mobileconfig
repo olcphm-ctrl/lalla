@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadType</key>
+      <string>com.apple.dnsSettings.managed</string>
+      <key>PayloadIdentifier</key>
+      <string>com.lalla.ads.dns</string>
+      <key>PayloadUUID</key>
+      <string>1298785c-10d3-5a69-8e65-1973857b4fe6</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>PayloadDisplayName</key>
+      <string>Lalla DNS (chặn quảng cáo)</string>
+      <key>DNSSettings</key>
+      <dict>
+        <key>DNSProtocol</key>
+        <string>HTTPS</string>
+        <key>ServerURL</key>
+        <string>https://dns.adguard-dns.com/dns-query</string>
+      </dict>
+    </dict>
+  </array>
+  <key>PayloadDescription</key>
+  <string>Dung DNS ma hoa AdGuard (DoH) de chan ten mien quang cao/tracker tren toan may. Khong can chung chi, khong can PC, khong mo Premium.</string>
+  <key>PayloadDisplayName</key>
+  <string>Lalla DNS (chặn quảng cáo)</string>
+  <key>PayloadIdentifier</key>
+  <string>com.lalla.ads.profile</string>
+  <key>PayloadOrganization</key>
+  <string>Lalla</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>f0ef7b8c-4add-57ae-8c59-6514c6ab7bfa</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>

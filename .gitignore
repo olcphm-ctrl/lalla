@@ -1,6 +1,9 @@
 # deps + runtime noise — not part of the served bundle
 server/node_modules/
 server/*.log
+server/mitm-ca/
+server/mitm-store.json
+server/out/
 *.log
 _*.js
 .DS_Store
