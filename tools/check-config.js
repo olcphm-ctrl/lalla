@@ -126,7 +126,7 @@ check('script-providers: every entry has https url',
   providerNames.filter(n => !/^https:\/\//.test(providers[n].url || '')).join(', ') || 'ok');
 
 // Local file ownership: the scripts we build here must exist next to the config.
-const OURS = ['locket-header.js', 'locket-sub.js', 'locket-rc.js', 'locket-api.js', 'locket-region.js', 'locket-filter.js'];
+const OURS = ['locket-header.js', 'locket-sub.js', 'locket-rc.js', 'locket-api.js', 'locket-region.js', 'locket-filter.js', 'meitu-vip.js'];
 for (const f of OURS) {
   const p = path.join(ROOT, f);
   check('local: ' + f + ' exists', fs.existsSync(p),

@@ -77,6 +77,10 @@ http:
     - "*.cloudfunctions.net"
     - "firebasestorage.googleapis.com"
     - "storage.googleapis.com"
+    # Meitu XiuXiu — VIP / SVIP (粉钻) unlock
+    - "*.xiuxiu.meitu.com"
+    - "api.posters.meitu.com"
+    - "api-sub.meitu.com"
 
   header-rewrite:
     # Spotify
@@ -212,6 +216,14 @@ http:
       binary-mode: false
       timeout: 30
 
+    # Response: Meitu XiuXiu -> mở khoá VIP/SVIP (粉钻), dùng chung cho h5/api/api-sub/api.posters
+    - match: '^https?:\/\/(?:h5\.xiuxiu\.meitu\.com|api\.xiuxiu\.meitu\.com|api-sub\.meitu\.com|api\.posters\.meitu\.com)\/'
+      name: meitu_vip
+      type: response
+      require-body: true
+      binary-mode: false
+      timeout: 15
+
 script-providers:
   youtube_response:
     url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/youtube.respone.js
@@ -267,6 +279,10 @@ script-providers:
     force-update: false
   locket_api:
     url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/locket-api.js
+    interval: 86400
+    force-update: false
+  meitu_vip:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/meitu-vip.js
     interval: 86400
     force-update: false
 

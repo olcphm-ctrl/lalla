@@ -301,6 +301,94 @@ function run(src, ctx, timeout) {
   check('region: revenuecat matched', r6 && r6.headers && /country_code=US/.test(r6.url));
 }
 
+// ================================================================ meitu-vip.js
+{
+  const src = load('meitu-vip.js');
+  const FAR = 4092599349;
+  const baseData = () => ({
+    vip_type: 0, is_vip: false, valid_time: 100, in_valid_time: 100, is_expire: 1,
+    old_vip_type: 0, sub_type: 0, expire_days: 0, screen_name: 'nguoi_dung',
+    invalid_time: 100, free_trial: 0, is_valid_user: 0, id: '1', id_str: '1',
+    s: 0, renew: 0, vip_info: { is_vip: false, vip_type: 0 },
+    membership: { id: '0', level: 0 }
+  });
+  const payload = (extra) => JSON.stringify(Object.assign({ code: 0, msg: 'ok', data: baseData() }, extra || {}));
+  const call = (url, body) => run(src, {
+    $request: { url, headers: {} },
+    $response: { status: 200, body: body === undefined ? payload() : body, headers: {} }
+  });
+  const jsonOf = r => {
+    try { return JSON.parse(r.body); } catch (e) { return null; }
+  };
+  const API = 'https://api.xiuxiu.meitu.com/v1';
+
+  const rSkipHost = call('https://example.com/v1/vip/vip_show.json');
+  check('meitu: non-Meitu host passthrough {}', rSkipHost && Object.keys(rSkipHost).length === 0);
+  const rBad = call(API + '/vip/vip_show.json', '<html>oops');
+  check('meitu: invalid JSON passthrough {}', rBad && Object.keys(rBad).length === 0);
+  const rEmpty = call(API + '/vip/vip_show.json', '');
+  check('meitu: empty body passthrough {}', rEmpty && Object.keys(rEmpty).length === 0);
+
+  const rShow = call(API + '/vip/vip_show.json?ts=1');
+  const show = jsonOf(rShow);
+  check('meitu: vip_show 200 json headers', rShow.status === 200 && /application\/json/.test(rShow.headers['Content-Type'] || '') && /no-store/.test(rShow.headers['Cache-Control'] || ''));
+  check('meitu: vip_show SVIP record', show && show.code === 0 && show.msg === 'ok' && show.data.vip_type === 101 && show.data.valid_time === FAR && show.data.in_valid_time === FAR && show.data.is_expire === 0 && show.data.is_valid_user === 1 && show.data.sub_type === 3 && show.data.sub_name === '包年' && show.data.id === '666666666666666666' && show.data.renew === 2);
+  check('meitu: vip_show keeps real screen_name', show && show.data.screen_name === 'nguoi_dung');
+
+  const rSub = call(API + '/h5/vip/sub_detail.json');
+  const sub = jsonOf(rSub);
+  check('meitu: h5 sub_detail unlock fields', sub && sub.data.valid_time === 1642350722 && sub.data.invalid_time === FAR && sub.data.expire_days === -999 && sub.data.old_vip_type === 4 && sub.data.is_expire === 0 && sub.data.renew === 1 && sub.data.exchange_vip === 0);
+  check('meitu: sub_detail keeps real screen_name', sub && sub.data.screen_name === 'nguoi_dung');
+
+  const rSub2 = call('https://api-sub.meitu.com/v1/vip/sub_detail.json');
+  check('meitu: api-sub host sub_detail matched', jsonOf(rSub2) && jsonOf(rSub2).data.old_vip_type === 4);
+
+  const rCred = call(API + '/account/verify_credentials.json');
+  const cred = jsonOf(rCred);
+  check('meitu: verify_credentials vip_type 1 + free_trial', cred && cred.data.vip_type === 1 && cred.data.free_trial === 1 && cred.data.screen_name === 'nguoi_dung');
+
+  const newSubBody = JSON.stringify({ code: 0, data: Object.assign(baseData(), { materials: [1], prices: [2], new_version_rotograms: [3], extra: 'keep' }) });
+  const rNewSub = call(API + '/vip/new_sub_detail.json', newSubBody);
+  const ns = jsonOf(rNewSub);
+  check('meitu: new_sub_detail deletes shop arrays + sets SVIP', ns && !('materials' in ns.data) && !('prices' in ns.data) && !('new_version_rotograms' in ns.data) && ns.data.vip_type === 101 && ns.data.valid_time === FAR && ns.data.invalid_time === FAR && ns.data.valid_time === FAR && ns.data.old_vip_type === 4 && ns.data.is_expire === 0 && ns.data.vip_power_num === 999999 && ns.data.welfare_center_num === 999999 && ns.data.vip_sign_info.pay_channel === '苹果支付' && ns.data.vip_sign_info.next_withhold_date === '2099-09-09' && ns.data.hbp_vip.vip_type === undefined && ns.data.hbp_vip.valid_time === FAR && ns.data.xx_vip.valid_time === FAR && ns.data.extra === 'keep');
+
+  const navBody = JSON.stringify({ code: 0, data: Object.assign(baseData(), { rights: [1], navigation_card_list: [1], config_list: [1], pendant: { x: 1 }, avatar_url: 'https://img/a.png' }) });
+  const rNav = call(API + '/vip/vip_navigation.json', navBody);
+  const nav = jsonOf(rNav);
+  check('meitu: vip_navigation strips shop blocks + fills hbp/xx_vip', nav && !('rights' in nav.data) && !('navigation_card_list' in nav.data) && !('config_list' in nav.data) && !('pendant' in nav.data) && nav.data.vip_type === 101 && nav.data.display_vip_time === 1 && nav.data.hbp_vip.vip_type === 101 && nav.data.hbp_vip.screen_name === 'nguoi_dung' && nav.data.xx_vip.avatar_url === 'https://img/a.png' && nav.data.hbp_vip.valid_time === FAR);
+
+  const rGroup = call(API + '/user/vip_info_by_group.json');
+  const grp = jsonOf(rGroup);
+  check('meitu: vip_info_by_group active membership', grp && grp.data.use_vip === true && grp.data.is_vip === true && grp.data.sub_type === 3 && grp.data.invalid_time === '4092599349000' && grp.data.valid_time === '4092599349000' && grp.data.membership.level === 2 && grp.data.membership.level_name === '高级会员' && grp.data.active_sub_type_name === '续期');
+
+  const rEntrance = call(API + '/user/info_by_entrance.json');
+  const ent = jsonOf(rEntrance);
+  check('meitu: info_by_entrance vip_info + cutout rights', ent && ent.data.vip_info.use_vip === true && ent.data.vip_info.invalid_time === '4092599349000' && Array.isArray(ent.data.rights_info) && ent.data.rights_info[0].commodity_id === 'shejishi.cutout' && ent.data.rights_info[0].commodity_count === 9999999);
+
+  const rCenter = call(API + '/center/user_info.json');
+  check('meitu: center user_info is_vip + vip_end_time', jsonOf(rCenter) && jsonOf(rCenter).data.is_vip === true && jsonOf(rCenter).data.vip_end_time === FAR);
+
+  const homeBody = JSON.stringify({ code: 0, data: Object.assign(baseData(), { banner: { id: 1 }, feed: [1, 2] }) });
+  const rHome = call(API + '/home/home.json', homeBody);
+  check('meitu: home strips banner keeps feed', jsonOf(rHome) && !('banner' in jsonOf(rHome).data) && jsonOf(rHome).data.feed.length === 2);
+
+  const rPrompt = call(API + '/vip/prompt/query.json');
+  check('meitu: prompt/query 2099 copy', jsonOf(rPrompt) && /2099\/09\/09/.test(jsonOf(rPrompt).data.home_prompt) && /粉钻SVIP/.test(jsonOf(rPrompt).data.svip_bubble_text) && jsonOf(rPrompt).data.home_btn_prompt === '立即查看');
+
+  const rRights = call('https://api.posters.meitu.com/center/user_rights.json');
+  check('meitu: posters user_rights cutout 9999999', jsonOf(rRights) && jsonOf(rRights).data.cutout.num_left === 9999999);
+  const rConsume = call('https://api.posters.meitu.com/center/user_rights_consume.json');
+  check('meitu: posters user_rights_consume true', jsonOf(rConsume) && jsonOf(rConsume).data.consume_result === true);
+
+  const genBody = JSON.stringify({ code: 0, data: { is_vip: false, vip_type: 0, valid_time: 100, is_expire: 1, expire_days: 3, is_valid_user: 0, free_trial: 0, keep_me: 'x' } });
+  const rGen = call(API + '/newfeature/flags.json', genBody);
+  const gen = jsonOf(rGen);
+  check('meitu: unknown endpoint flips existing VIP fields only', gen && gen.data.is_vip === true && gen.data.vip_type === 101 && gen.data.valid_time === FAR && gen.data.is_expire === 0 && gen.data.expire_days === -66666 && gen.data.is_valid_user === 1 && gen.data.free_trial === 1 && gen.data.keep_me === 'x' && !('screen_name' in gen.data) && !('sub_type' in gen.data));
+
+  const rGen2 = call(API + '/newfeature/captions.json', JSON.stringify({ code: 0, data: { list: [{ text: 'hi' }], total: 1 } }));
+  check('meitu: unknown endpoint with no VIP fields passthrough {}', rGen2 && Object.keys(rGen2).length === 0);
+}
+
 // ============================================================= locket-filter.js
 // v7 offline compositor: pure-JS codecs + raw GitHub frame PNGs + $persistentStore strip.
 async function runFilterSuite() {
