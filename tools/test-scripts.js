@@ -380,6 +380,35 @@ function run(src, ctx, timeout) {
   const rConsume = call('https://api.posters.meitu.com/center/user_rights_consume.json');
   check('meitu: posters user_rights_consume true', jsonOf(rConsume) && jsonOf(rConsume).data.consume_result === true);
 
+  const showCurrentBody = JSON.stringify({
+    response: {
+      user: {
+        screen_name: 'nguoi_dung', birthday: '1999-01-01',
+        vip: { xiuxiu_vip: 0, list: [{ app_id: 7, icon: 'x.png', status: 0 }] }
+      }
+    }
+  });
+  const rCur = call('https://api.account.meitu.com/users/show_current.json', showCurrentBody);
+  const cur = jsonOf(rCur);
+  check('meitu: api.account show_current xiuxiu_vip=1 + app_id 18 svip', cur && cur.response.user.screen_name === 'nguoi_dung' && cur.response.user.vip.xiuxiu_vip === 1 && Array.isArray(cur.response.user.vip.list) && cur.response.user.vip.list.some(e => Number(e.app_id) === 18 && e.status === 1 && /svip\.png$/.test(e.icon)) && cur.response.user.vip.list.some(e => Number(e.app_id) === 7), cur ? JSON.stringify(cur.response.user.vip) : 'null');
+
+  const rCur2 = call('https://api.account.meitu.com/users/show_current.json', JSON.stringify({ response: { user: { screen_name: 'u' } } }));
+  check('meitu: show_current creates vip/list when missing', jsonOf(rCur2) && jsonOf(rCur2).response.user.vip.xiuxiu_vip === 1 && jsonOf(rCur2).response.user.vip.list.length === 1);
+
+  const rFree = call(API + '/vip/rights/free_info.json', JSON.stringify({ code: 0, data: { function_info: { ai_remove: { function_count: 1, limit_free_count: 0 }, matting: { function_count: 2 } } } }));
+  const free = jsonOf(rFree);
+  check('meitu: vip/rights/free_info quotas raised', free && free.data.function_info.ai_remove.function_count === 10000 && free.data.function_info.ai_remove.limit_free_count === 20000 && free.data.function_info.ai_remove.member_policy_free_limit === 40000 && free.data.function_info.matting.function_count === 10000 && free.data.function_info.matting.member_policy_period === 3);
+
+  const rPay = call(API + '/vip/rights/pay_info.json', JSON.stringify({ code: 0, data: { type: 2, type_desc: 'trial' } }));
+  check('meitu: vip/rights/pay_info type 0 VIP', jsonOf(rPay) && jsonOf(rPay).data.type === 0 && jsonOf(rPay).data.type_desc === 'VIP');
+
+  const rMatting = call('https://api.posters.meitu.com/matting/znxc.json', JSON.stringify({ code: 0, data: { num_left: 0, used_num: 5, nested: { free_num: 1, remain_num: 0, keep: 'x' } } }));
+  const mat = jsonOf(rMatting);
+  check('meitu: matting/znxc quota boosted', mat && mat.data.num_left === 9999999 && mat.data.used_num === 0 && mat.data.nested.free_num === 9999999 && mat.data.nested.remain_num === 9999999 && mat.data.nested.keep === 'x');
+
+  const rCurGeneric = call('https://api.xiuxiu.meitu.com/v1/account/extra.json', JSON.stringify({ code: 0, data: { user_vip: { xiuxiu_vip: 0 }, vip_status: 0, is_svip: false } }));
+  check('meitu: generic fallback handles camel/xiuxiu flags', jsonOf(rCurGeneric) && jsonOf(rCurGeneric).data.vip_status === 1 && jsonOf(rCurGeneric).data.is_svip === true);
+
   const genBody = JSON.stringify({ code: 0, data: { is_vip: false, vip_type: 0, valid_time: 100, is_expire: 1, expire_days: 3, is_valid_user: 0, free_trial: 0, keep_me: 'x' } });
   const rGen = call(API + '/newfeature/flags.json', genBody);
   const gen = jsonOf(rGen);

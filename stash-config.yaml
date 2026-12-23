@@ -79,6 +79,8 @@ http:
     - "storage.googleapis.com"
     # Meitu XiuXiu — VIP / SVIP (粉钻) unlock
     - "*.xiuxiu.meitu.com"
+    - "*.account.meitu.com"
+    - "api.account.meitu.com"
     - "api.posters.meitu.com"
     - "api-sub.meitu.com"
 
@@ -216,8 +218,8 @@ http:
       binary-mode: false
       timeout: 30
 
-    # Response: Meitu XiuXiu -> mở khoá VIP/SVIP (粉钻), dùng chung cho h5/api/api-sub/api.posters
-    - match: '^https?:\/\/(?:h5\.xiuxiu\.meitu\.com|api\.xiuxiu\.meitu\.com|api-sub\.meitu\.com|api\.posters\.meitu\.com)\/'
+    # Response: Meitu XiuXiu -> VIP/SVIP (粉钻) + account level (api.account.meitu.com)
+    - match: '^https?:\/\/(?:(?:[a-z0-9-]+\.)*xiuxiu\.meitu\.com|(?:[a-z0-9-]+\.)*account\.meitu\.com|api-sub\.meitu\.com|api\.posters\.meitu\.com)(?::\d+)?\/'
       name: meitu_vip
       type: response
       require-body: true

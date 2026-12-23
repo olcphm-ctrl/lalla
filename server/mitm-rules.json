@@ -33,6 +33,8 @@
     "firebasestorage.googleapis.com",
     "storage.googleapis.com",
     "*.xiuxiu.meitu.com",
+    "*.account.meitu.com",
+    "api.account.meitu.com",
     "api.posters.meitu.com",
     "api-sub.meitu.com"
   ],
@@ -245,7 +247,7 @@
     {
       "name": "meitu_vip",
       "type": "response",
-      "match": "^https?:\\/\\/(?:h5\\.xiuxiu\\.meitu\\.com|api\\.xiuxiu\\.meitu\\.com|api-sub\\.meitu\\.com|api\\.posters\\.meitu\\.com)\\/",
+      "match": "^https?:\\/\\/(?:(?:[a-z0-9-]+\\.)*xiuxiu\\.meitu\\.com|(?:[a-z0-9-]+\\.)*account\\.meitu\\.com|api-sub\\.meitu\\.com|api\\.posters\\.meitu\\.com)(?::\\d+)?\\/",
       "file": "meitu-vip.js",
       "requireBody": true,
       "binaryMode": false,
