@@ -1,0 +1,50 @@
+#!name=Locket + Spotify + YouTube + Meitu (lalla)
+#!desc=Chuyen tu stash-config.yaml v1.1 sang module Shadowrocket (loc quang cao, Locket Gold, Spotify/YouTube, SoundCloud, Meitu VIP). Bat HTTPS Decrypt + tin cay CA; script chay tren raw GitHub olcphm-ctrl/lalla.
+
+[Rule]
+AND,((PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP
+DOMAIN-SUFFIX,doubleclick.net,REJECT
+DOMAIN-SUFFIX,googlesyndication.com,REJECT
+DOMAIN-SUFFIX,googleadservices.com,REJECT
+DOMAIN-SUFFIX,adservice.google.com,REJECT
+DOMAIN,ads.youtube.com,REJECT
+DOMAIN,aet.spotify.com,REJECT
+
+[URL Rewrite]
+^https?:\/\/[\w.-]+\.googlevideo\.com\/initplayback - reject
+(^https?:\/\/[\w.-]+\.googlevideo\.com\/(?!dclk_video_ads).+?)&ctier=L(&.+?),ctier,(.+) $1$2$3 302
+^https?:\/\/[\w.-]+\.googlevideo\.com\/(?!(dclk_video_ads|videoplayback\?)).+&oad - reject-200
+^https?:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/(?:player\/)?ad_break - reject
+^https?:\/\/(www|s|m)\.youtube\.com\/api\/stats\/ads - reject-200
+^https?:\/\/(www|s|m)\.youtube\.com\/(pagead|ptracking|pcs\/activeview) - reject-200
+^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?adcontext - reject-200
+^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/pendragon - reject-dict
+^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:ads\/|ad-logic\/|[^?#]*\/ad-on-app-open|premium-marketing\/upsellOffer) - reject
+
+[Header Rewrite]
+http-request ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)(?:\?[^#]*)?$ header-del if-none-match
+http-request ^https?:\/\/api-mobile\.soundcloud\.com\/configuration\/ios header-del if-none-match
+http-request ^https?:\/\/(?:api\.revenuecat\.com|api\.rc-backup\.com|rev\.cat)\/.+\/(receipts|subscribers) header-del if-none-match
+http-request ^https?:\/\/(?:api\.revenuecat\.com|api\.rc-backup\.com|rev\.cat)\/.+\/(receipts|subscribers) header-del x-revenuecat-etag
+http-request ^https?:\/\/(?:firebaseremoteconfig\.googleapis\.com|firebaseremoteconfigrealtime\.googleapis\.com|firebaseremoteconfig\.google\.com|www\.remoteconfig\.googleapis\.com)\/.* header-del if-none-match
+http-request ^https?:\/\/(?:firebaseremoteconfig\.googleapis\.com|firebaseremoteconfigrealtime\.googleapis\.com|firebaseremoteconfig\.google\.com|www\.remoteconfig\.googleapis\.com)\/.* header-del x-goog-if-none-match
+
+[Script]
+youtube_response = type=http-response, pattern=^https?:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch|config|log_event), script-path=https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/youtube.respone.js, requires-body=true, binary-body-mode=true, max-size=-1, timeout=15
+spotify_gabo = type=http-request, pattern=^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/gabo-receiver-service, script-path=https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/spot-gabo.js, requires-body=false, max-size=-1, timeout=10
+spotify_no_search_ad = type=http-response, pattern=^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/browsita\/v\d+\/browse, script-path=https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/spot-NoSearchAd.js, requires-body=true, binary-body-mode=true, max-size=-1, timeout=10
+spotify_no_home_ad = type=http-response, pattern=^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/casita\/v\d+\/home\/, script-path=https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/spot-NoHomeAd.js, requires-body=true, binary-body-mode=true, max-size=-1, timeout=10
+spotify_no_scroll_ad = type=http-response, pattern=^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/scrollsita\/v\d+\/scroll\/spotify, script-path=https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/spot-NoScrollAd.js, requires-body=true, binary-body-mode=true, max-size=-1, timeout=10
+spotify_proto = type=http-response, pattern=^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/spotify-proto.js, requires-body=true, binary-body-mode=true, max-size=-1, timeout=15
+soundcloud_go = type=http-response, pattern=^https?:\/\/api-mobile\.soundcloud\.com\/configuration\/ios, script-path=https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/soundcloud.js, requires-body=true, max-size=-1, timeout=15
+revenuecat_request_header = type=http-request, pattern=^https?:\/\/(?:api\.(?:revenuecat\.com|rc-backup\.com)|rev\.cat|firebaseremoteconfig\.googleapis\.com|firebaseremoteconfigrealtime\.googleapis\.com|firebaseremoteconfig\.google\.com|www\.remoteconfig\.googleapis\.com|(?:api\.)?locketcamera\.com|locket\.camera|[a-z0-9.-]+\.cloudfunctions\.net|firebasestorage\.googleapis\.com|storage\.googleapis\.com)\/, script-path=https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/locket-header.js, requires-body=false, max-size=-1, timeout=30
+locket_region = type=http-request, pattern=^https?:\/\/(?:api\.(?:revenuecat\.com|rc-backup\.com)|rev\.cat|firebaseremoteconfig\.googleapis\.com|firebaseremoteconfigrealtime\.googleapis\.com|firebaseremoteconfig\.google\.com|www\.remoteconfig\.googleapis\.com|(?:api\.)?locketcamera\.com|locket\.camera|[a-z0-9.-]+\.cloudfunctions\.net|firebasestorage\.googleapis\.com|storage\.googleapis\.com)\/, script-path=https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/locket-region.js, requires-body=false, max-size=-1, timeout=15
+locket_filter_req = type=http-request, pattern=^https?:\/\/(?:[a-z0-9-]+\.)*(?:locketcamera\.com|locket\.camera|cloudfunctions\.net)\/(?:generateFilteredImage|applyFilter), script-path=https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/locket-filter.js, requires-body=true, max-size=-1, timeout=60
+locket_filter_resp = type=http-response, pattern=^https?:\/\/(?:[a-z0-9-]+\.)*(?:locketcamera\.com|locket\.camera|cloudfunctions\.net)\/(?:generateFilteredImage|applyFilter), script-path=https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/locket-filter.js, requires-body=true, max-size=-1, timeout=60
+revenuecat_response = type=http-response, pattern=^https?:\/\/(?:api\.revenuecat\.com|api\.rc-backup\.com|rev\.cat)\/.+\/(?:receipts|subscribers)(?:[\/?].*)?$, script-path=https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/locket-sub.js, requires-body=true, max-size=-1, timeout=30
+locket_rc = type=http-response, pattern=^https?:\/\/(?:firebaseremoteconfig\.googleapis\.com|firebaseremoteconfigrealtime\.googleapis\.com|firebaseremoteconfig\.google\.com|www\.remoteconfig\.googleapis\.com)\/v1\/projects\/locket-4252a\/, script-path=https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/locket-rc.js, requires-body=true, max-size=-1, timeout=30
+locket_api = type=http-response, pattern=^https?:\/\/(?:api\.locketcamera\.com|(?:[a-z0-9-]+\.)?locketcamera\.com|locket\.camera|(?:[a-z0-9-]+\.)?cloudfunctions\.net)\/(?!(?:generateFilteredImage|applyFilter)(?:[\/?]|$)), script-path=https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/locket-api.js, requires-body=true, max-size=-1, timeout=30
+meitu_vip = type=http-response, pattern=^https?:\/\/(?:(?:[a-z0-9-]+\.)*xiuxiu\.meitu\.com|(?:[a-z0-9-]+\.)*account\.meitu\.com|api-sub\.meitu\.com|api\.posters\.meitu\.com)(?::\d+)?\/, script-path=https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/meitu-vip.js, requires-body=true, max-size=-1, timeout=15
+
+[MITM]
+hostname = %APPEND% -redirector*.googlevideo.com, *.googlevideo.com, www.youtube.com, m.youtube.com, s.youtube.com, youtubei.googleapis.com, youtubei-att.googleapis.com, -accounts.spotify.com, -login5.spotify.com, -apresolve.spotify.com, spclient.wg.spotify.com, *.spclient.spotify.com, *-spclient.spotify.com, api.spotify.com, api-mobile.soundcloud.com, api.soundcloud.com, api-v2.soundcloud.com, api.revenuecat.com, api.rc-backup.com, rev.cat, firebaseremoteconfig.googleapis.com, firebaseremoteconfigrealtime.googleapis.com, firebaseremoteconfig.google.com, www.remoteconfig.googleapis.com, *.locketcamera.com, api.locketcamera.com, locket.camera, *.cloudfunctions.net, firebasestorage.googleapis.com, storage.googleapis.com, *.xiuxiu.meitu.com, *.account.meitu.com, api.account.meitu.com, api.posters.meitu.com, api-sub.meitu.com
