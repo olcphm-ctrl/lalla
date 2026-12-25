@@ -696,10 +696,12 @@ async function runFilterSuite() {
   const url1 = b1.result && b1.result.outputUrl;
   const copies = [
     b1.result.outputUrl, b1.result.output_url, b1.result.url, b1.result.imageUrl, b1.result.image_url,
-    b1.result.data.outputUrl, b1.result.data.output_url, b1.result.data.url, b1.result.data.imageUrl, b1.result.data.image_url
+    b1.result.data.outputUrl, b1.result.data.output_url, b1.result.data.url, b1.result.data.imageUrl, b1.result.data.image_url,
+    b1.data.outputUrl, b1.data.output_url, b1.data.url, b1.data.imageUrl, b1.data.image_url,
+    b1.data.data.outputUrl, b1.data.data.output_url, b1.data.data.url, b1.data.data.imageUrl, b1.data.data.image_url
   ];
-  check('filter req: single body shape + 10 url copies + gold flags', b1.ok === true && b1.frame === 'burned' && b1.width === 1024 && b1.height === 1024 && typeof url1 === 'string' && url1.indexOf('data:image/jpeg;base64,') === 0 && copies.length === 10 && copies.every(u => u === url1) &&
-    b1.why === undefined && b1.result.status === 200 && b1.result.is_gold === true && b1.result.is_locked === false && b1.result.unlocked === true && b1.result.requires_gold === false && b1.result.requires_subscription === false && b1.error === undefined && d1.response.body.length < 1500000, 'body=' + d1.response.body.length + 'B');
+  check('filter req: single body shape + 20 url copies (result, result.data, data, data.data) + gold flags', b1.ok === true && b1.frame === 'burned' && b1.width === 1024 && b1.height === 1024 && typeof url1 === 'string' && url1.indexOf('data:image/jpeg;base64,') === 0 && copies.length === 20 && copies.every(u => u === url1) &&
+    b1.why === undefined && b1.result.status === 200 && b1.result.data.status === 200 && b1.data.status === 200 && b1.data.data.status === 200 && b1.result.is_gold === true && b1.result.is_locked === false && b1.result.unlocked === true && b1.result.requires_gold === false && b1.result.requires_subscription === false && b1.error === undefined && d1.response.body.length < 1500000, 'body=' + d1.response.body.length + 'B');
   const callUrls1 = r1.calls.map(c => c.url).sort();
   const expUrls1 = [quadUrl, frameBase + singleMeta[0]].sort();
   check('filter req: fetches photo + frame (binary-mode, timeouts 10/12)', r1.calls.length === 2 && JSON.stringify(callUrls1) === JSON.stringify(expUrls1) && r1.calls.every(c => c.binaryMode === true) && r1.calls.find(c => c.url === quadUrl).timeout === 10 && r1.calls.find(c => c.url.indexOf('/assets/filters/') !== -1).timeout === 12);
@@ -840,7 +842,7 @@ async function runFilterSuite() {
     stripBodies.map(b => b.complete).join(',') === 'false,false,false,true,false' &&
     stripBodies.every(b => b.result.outputUrl === b.result.data.outputUrl && b.result.outputUrl.indexOf('data:image/jpeg;base64,') === 0),
     stripBodies.map(b => b.photos + '/' + b.slots + (b.complete ? 'C' : '')).join(' '));
-  check('strip: 4-slot response bodies <= 2.2 MB (10 url copies, q84; v10 was ~1.98 MB on 12MP)', stripRuns.every(r => r.done.response.body.length <= 2200000), stripRuns.map(r => r.done.response.body.length).join(','));
+  check('strip: 4-slot response bodies <= 3.6 MB (20 url copies, q84)', stripRuns.every(r => r.done.response.body.length <= 3600000), stripRuns.map(r => r.done.response.body.length).join(','));
   check('strip: first shot fetches photo+frame, later shots photo only (cache)', stripRuns[0].calls.length === 2 && stripRuns.slice(1).every((r, i) => r.calls.length === 1 && r.calls[0].url === stripUrls[i + 1]), stripRuns.map(r => r.calls.length).join(','));
   const stripOut = stripBodies.map(b => decodeJpeg(b64Bytes(b.result.outputUrl)));
   check('strip: every rendered strip is 1024x1024', stripOut.every(o => o.width === 1024 && o.height === 1024));
@@ -953,8 +955,13 @@ async function runFilterSuite() {
   const dropUrl = PHOTO_BASE + 'drop.jpg';
   const routeDrop = await runFilter({ body: { imageUrl: dropUrl, filterId: 'pb_cortis_ot5_real' } });
   const rbDrop = routeDrop.done && routeDrop.done.response ? JSON.parse(routeDrop.done.response.body) : null;
-  const dropCopies = rbDrop ? [rbDrop.result.outputUrl, rbDrop.result.output_url, rbDrop.result.url, rbDrop.result.imageUrl, rbDrop.result.image_url, rbDrop.result.data.outputUrl, rbDrop.result.data.output_url, rbDrop.result.data.url, rbDrop.result.data.imageUrl, rbDrop.result.data.image_url] : [];
-  check('routing: dropped id -> mock 200 original photo, zero fetch, 10 copies + why=dropped', routeDrop.calls.length === 0 && routeDrop.done.response.status === 200 && rbDrop && rbDrop.ok === true && rbDrop.frame === 'mock' && rbDrop.width === 0 && rbDrop.height === 0 && dropCopies.length === 10 && dropCopies.every(u => u === dropUrl) && rbDrop.why === 'dropped' && rbDrop.result.status === 200 && rbDrop.result.is_gold === true && rbDrop.result.is_locked === false && rbDrop.result.requires_gold === false && rbDrop.result.requires_subscription === false && rbDrop.result.unlocked === true, 'copies=' + dropCopies.length + ' why=' + (rbDrop && rbDrop.why));
+  const dropCopies = rbDrop ? [
+    rbDrop.result.outputUrl, rbDrop.result.output_url, rbDrop.result.url, rbDrop.result.imageUrl, rbDrop.result.image_url,
+    rbDrop.result.data.outputUrl, rbDrop.result.data.output_url, rbDrop.result.data.url, rbDrop.result.data.imageUrl, rbDrop.result.data.image_url,
+    rbDrop.data.outputUrl, rbDrop.data.output_url, rbDrop.data.url, rbDrop.data.imageUrl, rbDrop.data.image_url,
+    rbDrop.data.data.outputUrl, rbDrop.data.data.output_url, rbDrop.data.data.url, rbDrop.data.data.imageUrl, rbDrop.data.data.image_url
+  ] : [];
+  check('routing: dropped id -> mock 200 original photo, zero fetch, 20 copies + why=dropped', routeDrop.calls.length === 0 && routeDrop.done.response.status === 200 && rbDrop && rbDrop.ok === true && rbDrop.frame === 'mock' && rbDrop.width === 0 && rbDrop.height === 0 && dropCopies.length === 20 && dropCopies.every(u => u === dropUrl) && rbDrop.why === 'dropped' && rbDrop.result.status === 200 && rbDrop.result.data.status === 200 && rbDrop.data.status === 200 && rbDrop.data.data.status === 200 && rbDrop.result.is_gold === true && rbDrop.result.is_locked === false && rbDrop.result.requires_gold === false && rbDrop.result.requires_subscription === false && rbDrop.result.unlocked === true, 'copies=' + dropCopies.length + ' why=' + (rbDrop && rbDrop.why));
   const routeDrop2 = await runFilter({ body: { imageUrl: PHOTO_BASE + 'drop2.jpg', filterId: 'lens_korean_soft_glow' } });
   check('routing: dropped LUT/color filter -> mock 200', routeDrop2.calls.length === 0 && routeDrop2.done.response.status === 200 && JSON.parse(routeDrop2.done.response.body).frame === 'mock');
   for (const overlayId of ['khung_test_frame', 'photobooth_brand_new_4cut', 'b1s_locketvip_unknown', 'sticker_b_nh_lu_n']) {
