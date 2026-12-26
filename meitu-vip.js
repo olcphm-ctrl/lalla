@@ -1,9 +1,16 @@
 /**
- * meitu-vip.js  v1.1
+ * meitu-vip.js  v1.2
  * MeiTu XiuXiu (美图秀秀) — unlock VIP / SVIP (粉钻) in the app
  *
  * Hosts : *.xiuxiu.meitu.com, *.account.meitu.com (api.account.meitu.com),
  *         api-sub.meitu.com, api.posters.meitu.com
+ *
+ * v1.2: heals the account-gateway traffic throttle ("current user traffic is
+ * high") on api.account.meitu.com — /init.json, /common/check_device_login_pwd,
+ * /common/check_device_login_pwd_list. The msg is server-side (the IPA carries
+ * no such string); the envelope is rewritten to code 0 + a response object so
+ * the app continues the login flow. Other account paths heal only when traffic
+ * text is actually present in a msg field.
  *
  * Endpoint transforms are modeled on the community chxm1023/Rewrite mtxx.js map
  * (2023-08), the /v1/h5/vip/sub_detail.json + /v1/account/verify_credentials.json
@@ -144,6 +151,139 @@
             });
         }
         changed = true;
+    }
+
+    // ------------------------------------------- account-gateway traffic heal
+    // api.account.meitu.com answers /init.json and /common/check_device_login_pwd
+    // with "current user traffic is high" when the server-side throttle trips.
+    // The IPA carries no such string (server msg), so heal the envelope: code 0,
+    // error "", msg ok, response object present, validity flags flipped.
+    var TRAFFIC_RE = /\b(?:traffic|too\s+many|busy|frequent(?:ly)?|try\s+again|later|limit(?:ed)?|high)\b|频繁|人数|流量|高峰|繁忙|拥挤|稍后再试/i;
+    var MSG_KEYS = ['msg', 'message', 'error', 'error_msg', 'err_msg', 'errmsg', 'errorMsg', 'errMsg', 'error_message', 'errorMessage', 'toast', 'toast_msg', 'alert_msg', 'show_msg'];
+    var TRUTHY_FLAGS = ['valid', 'is_valid', 'isValid', 'device_login_pwd_valid', 'deviceLoginPwdValid', 'login_valid', 'loginValid', 'pwd_valid', 'pwdValid'];
+    var FALSY_FLAGS = ['limited', 'is_limited', 'isLimited', 'device_limited', 'deviceLimited', 'login_limited', 'loginLimited', 'need_verify', 'needVerify', 'need_phone', 'needPhone', 'need_captcha', 'needCaptcha', 'need_check', 'needCheck', 'verify_needed', 'verifyNeeded', 'is_risk', 'isRisk', 'blocked', 'is_blocked', 'isBlocked', 'forbidden', 'banned', 'risk'];
+
+    function isNonZeroCode(v) {
+        if (v === undefined || v === null || v === '') return false;
+        var n = Number(v);
+        if (!isNaN(n)) return n !== 0;
+        var s = String(v).toLowerCase();
+        return s !== 'ok' && s !== 'success';
+    }
+
+    function hasTrafficText(obj) {
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+        for (var i = 0; i < MSG_KEYS.length; i++) {
+            var v = obj[MSG_KEYS[i]];
+            if (typeof v === 'string' && TRAFFIC_RE.test(v)) return true;
+        }
+        return false;
+    }
+
+    function isGatePath(p) {
+        var q = (p || '').replace(/\.json$/i, '');
+        return /(?:^|\/)init$/.test(q) || /\/common\/check_device_login_pwd(?:_list)?$/.test(q);
+    }
+
+    function isPwdGatePath(p) {
+        var q = (p || '').replace(/\.json$/i, '');
+        return /\/common\/check_device_login_pwd(?:_list)?$/.test(q);
+    }
+
+    function isErrorKey(k) {
+        return k === 'error' || /err/i.test(k);
+    }
+
+    function cleanMessages(obj, gate) {
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+        var touched = false;
+        for (var i = 0; i < MSG_KEYS.length; i++) {
+            var k = MSG_KEYS[i];
+            var v = obj[k];
+            if (typeof v !== 'string' || v === '') continue;
+            if (isErrorKey(k)) {
+                obj[k] = '';
+                touched = true;
+            } else if (TRAFFIC_RE.test(v) || (gate && v !== 'ok' && v !== 'success')) {
+                obj[k] = 'ok';
+                touched = true;
+            }
+        }
+        return touched;
+    }
+
+    function flipFlags(obj) {
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+        var touched = false;
+        var keys = Object.keys(obj);
+        for (var i = 0; i < keys.length; i++) {
+            var k = keys[i];
+            var v = obj[k];
+            if (TRUTHY_FLAGS.indexOf(k) !== -1) {
+                if (typeof v === 'boolean' && v !== true) { obj[k] = true; touched = true; }
+                else if (typeof v === 'number' && v !== 1) { obj[k] = 1; touched = true; }
+            } else if (FALSY_FLAGS.indexOf(k) !== -1) {
+                if (typeof v === 'boolean' && v !== false) { obj[k] = false; touched = true; }
+                else if (typeof v === 'number' && v !== 0) { obj[k] = 0; touched = true; }
+            }
+        }
+        return touched;
+    }
+
+    function healAccountResponse(root, gate, pwdGate) {
+        var touched = false;
+        var meta = root.meta;
+        if (!meta || typeof meta !== 'object' || Array.isArray(meta)) {
+            meta = {};
+            root.meta = meta;
+            touched = true;
+        }
+        if (isNonZeroCode(meta.code) || meta.code === undefined) {
+            meta.code = (typeof meta.code === 'number' || meta.code === undefined) ? 0 : '0';
+            touched = true;
+        }
+        if (isNonZeroCode(meta.error_code)) { meta.error_code = typeof meta.error_code === 'number' ? 0 : '0'; touched = true; }
+        if (isNonZeroCode(meta.errorCode)) { meta.errorCode = typeof meta.errorCode === 'number' ? 0 : '0'; touched = true; }
+        var topCodeKeys = ['code', 'error_code', 'errorCode', 'err_code', 'errCode'];
+        for (var c = 0; c < topCodeKeys.length; c++) {
+            var ck = topCodeKeys[c];
+            if (Object.prototype.hasOwnProperty.call(root, ck) && isNonZeroCode(root[ck])) {
+                root[ck] = typeof root[ck] === 'number' ? 0 : '0';
+                touched = true;
+            }
+        }
+        if (cleanMessages(root, gate)) touched = true;
+        if (cleanMessages(meta, gate)) touched = true;
+        if (!root.response || typeof root.response !== 'object' || Array.isArray(root.response)) {
+            root.response = {};
+            touched = true;
+        }
+        if (cleanMessages(root.response, gate)) touched = true;
+        if (root.data && typeof root.data === 'object' && !Array.isArray(root.data)) {
+            if (cleanMessages(root.data, gate)) touched = true;
+        }
+        if (flipFlags(root)) touched = true;
+        if (flipFlags(root.response)) touched = true;
+        if (root.data && typeof root.data === 'object' && !Array.isArray(root.data) && flipFlags(root.data)) touched = true;
+        if (pwdGate && root.response.valid === undefined) {
+            root.response.valid = true;
+            touched = true;
+        }
+        return touched;
+    }
+
+    if (/(?:^|\.)account\.meitu\.com$/.test(host)) {
+        var gatePath = isGatePath(path);
+        var pwdGate = isPwdGatePath(path);
+        var envErr = isNonZeroCode(root.code) || isNonZeroCode(root.error_code) ||
+            isNonZeroCode(root.errorCode) || isNonZeroCode(root.err_code) ||
+            (root.meta && (isNonZeroCode(root.meta.code) || isNonZeroCode(root.meta.error_code) ||
+                isNonZeroCode(root.meta.errorCode) || isNonZeroCode(root.meta.err_code)));
+        var trafficHit = hasTrafficText(root) || hasTrafficText(root.meta) ||
+            hasTrafficText(root.response) || hasTrafficText(root.data);
+        if (trafficHit || (gatePath && envErr)) {
+            if (healAccountResponse(root, gatePath, pwdGate)) changed = true;
+        }
     }
 
     // ------------------------------------------------------------ known paths

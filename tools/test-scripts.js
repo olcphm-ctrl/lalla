@@ -395,6 +395,44 @@ function run(src, ctx, timeout) {
   const rCur2 = call('https://api.account.meitu.com/users/show_current.json', JSON.stringify({ response: { user: { screen_name: 'u' } } }));
   check('meitu: show_current creates vip/list when missing', jsonOf(rCur2) && jsonOf(rCur2).response.user.vip.xiuxiu_vip === 1 && jsonOf(rCur2).response.user.vip.list.length === 1);
 
+  // ---- account gateway traffic gate (api.account.meitu.com login flow)
+  const initTraffic = JSON.stringify({
+    meta: { code: 9001, msg: 'current user traffic is high', error: 'current user traffic is high', request_uri: '/init.json' },
+    response: { login_history: [{ uid: 1 }], silent_login_status: 1, need_phone: false, method_list: ['phone'], qr_code: 'q' }
+  });
+  const rInitHeal = call('https://api.account.meitu.com/init.json', initTraffic);
+  const initHeal = jsonOf(rInitHeal);
+  check('meitu: account init traffic error healed + fields kept', rInitHeal.status === 200 && /application\/json/.test(rInitHeal.headers['Content-Type'] || '') && initHeal && initHeal.meta.code === 0 && initHeal.meta.msg === 'ok' && initHeal.meta.error === '' && initHeal.meta.request_uri === '/init.json' && initHeal.response.silent_login_status === 1 && initHeal.response.login_history.length === 1 && initHeal.response.need_phone === false && initHeal.response.method_list.length === 1);
+
+  const rInitOk = call('https://api.account.meitu.com/init.json', JSON.stringify({ meta: { code: 0, msg: 'ok' }, response: { need_phone: true } }));
+  check('meitu: account init healthy passthrough {}', rInitOk && Object.keys(rInitOk).length === 0);
+
+  const rPwdTraffic = call('https://api.account.meitu.com/common/check_device_login_pwd', JSON.stringify({ meta: { code: 429, msg: 'too many requests', error: 'traffic' }, response: null }));
+  const pwdTraffic = jsonOf(rPwdTraffic);
+  check('meitu: check_device_login_pwd traffic healed + valid true', pwdTraffic && pwdTraffic.meta.code === 0 && pwdTraffic.meta.msg === 'ok' && pwdTraffic.meta.error === '' && pwdTraffic.response && typeof pwdTraffic.response === 'object' && pwdTraffic.response.valid === true);
+
+  const rPwdZh = call('https://api.account.meitu.com/common/check_device_login_pwd', JSON.stringify({ meta: { code: 0, msg: '当前用户流量过高，请稍后再试' }, response: { valid: false, limited: true, account_uid: 42 } }));
+  const pwdZh = jsonOf(rPwdZh);
+  check('meitu: check_device_login_pwd zh traffic healed + flags flipped + fields kept', pwdZh && pwdZh.meta.code === 0 && pwdZh.meta.msg === 'ok' && pwdZh.response.valid === true && pwdZh.response.limited === false && pwdZh.response.account_uid === 42);
+
+  const rPwdCode = call('https://api.account.meitu.com/common/check_device_login_pwd.json', JSON.stringify({ meta: { code: 1001, msg: 'login failed' } }));
+  const pwdCode = jsonOf(rPwdCode);
+  check('meitu: check_device_login_pwd gate heals any non-zero code', pwdCode && pwdCode.meta.code === 0 && pwdCode.meta.msg === 'ok' && pwdCode.response && pwdCode.response.valid === true);
+
+  const rPwdList = call('https://api.account.meitu.com/common/check_device_login_pwd_list', JSON.stringify({ response: { list: [] }, msg: 'current user traffic is high' }));
+  const pwdList = jsonOf(rPwdList);
+  check('meitu: check_device_login_pwd_list top-level traffic healed', pwdList && pwdList.meta.code === 0 && pwdList.msg === 'ok' && Array.isArray(pwdList.response.list) && pwdList.response.valid === true);
+
+  const rAccOther = call('https://api.account.meitu.com/common/verify_sms_code.json', JSON.stringify({ meta: { code: 1002, msg: 'verify code invalid' }, response: { retry: 1 } }));
+  check('meitu: account non-gate error untouched', rAccOther && Object.keys(rAccOther).length === 0);
+
+  const rAccOtherTraffic = call('https://api.account.meitu.com/common/verify_sms_code.json', JSON.stringify({ meta: { code: 429, msg: '操作频繁，请稍后再试' }, response: { valid: false } }));
+  const accOtherTraffic = jsonOf(rAccOtherTraffic);
+  check('meitu: account non-gate traffic healed', accOtherTraffic && accOtherTraffic.meta.code === 0 && accOtherTraffic.meta.msg === 'ok' && accOtherTraffic.response.valid === true);
+
+  const rAccZeroStr = call('https://api.account.meitu.com/common/check_device_login_pwd', JSON.stringify({ meta: { code: 0, msg: 'ok' }, error_code: '00000', response: { valid: true } }));
+  check('meitu: error_code 00000 + healthy pwd response passthrough {}', rAccZeroStr && Object.keys(rAccZeroStr).length === 0);
+
   const rFree = call(API + '/vip/rights/free_info.json', JSON.stringify({ code: 0, data: { function_info: { ai_remove: { function_count: 1, limit_free_count: 0 }, matting: { function_count: 2 } } } }));
   const free = jsonOf(rFree);
   check('meitu: vip/rights/free_info quotas raised', free && free.data.function_info.ai_remove.function_count === 10000 && free.data.function_info.ai_remove.limit_free_count === 20000 && free.data.function_info.ai_remove.member_policy_free_limit === 40000 && free.data.function_info.matting.function_count === 10000 && free.data.function_info.matting.member_policy_period === 3);

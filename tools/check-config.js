@@ -349,6 +349,14 @@ check('remini-vip.js: Oracle setup patch markers',
   reminiSrc.indexOf("'2099-09-09T09:09:09+00:00'") !== -1 &&
   reminiSrc.indexOf('__identity__') !== -1 &&
   reminiSrc.indexOf('oracle\\.bendingspoonsapps\\.com') !== -1);
+const meituSrc = fs.existsSync(path.join(ROOT, 'meitu-vip.js')) ? fs.readFileSync(path.join(ROOT, 'meitu-vip.js'), 'utf8') : '';
+check('meitu-vip.js: account-gateway traffic heal markers',
+  meituSrc.indexOf('TRAFFIC_RE') !== -1 &&
+  meituSrc.indexOf('healAccountResponse') !== -1 &&
+  meituSrc.indexOf('isGatePath') !== -1 &&
+  meituSrc.indexOf('/common/check_device_login_pwd') !== -1 &&
+  meituSrc.indexOf('root.response.valid = true') !== -1 &&
+  meituSrc.indexOf('current user traffic is high') !== -1);
 
 // --------------------------------------------------------------------- rules
 const ruleBlock = blockAfter('rules', 0) || [];
