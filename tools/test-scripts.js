@@ -418,6 +418,168 @@ function run(src, ctx, timeout) {
   check('meitu: unknown endpoint with no VIP fields passthrough {}', rGen2 && Object.keys(rGen2).length === 0);
 }
 
+// ================================================================ wink-vip.js
+{
+  const src = load('wink-vip.js');
+  const WAPI = 'https://api-winkcut.meitu.com';
+  const FAR = 4092599349;
+  const reqCall = (url, body) => run(src, { $request: { url, body, headers: {} } });
+  const respCall = (url, body) => run(src, {
+    $request: { url, headers: {} },
+    $response: { status: 200, body: typeof body === 'string' ? body : (body === undefined ? '' : JSON.stringify(body)), headers: {} }
+  });
+  const jreq = r => { try { return JSON.parse(r.response.body); } catch (e) { return null; } };
+  const jresp = r => { try { return JSON.parse(r.body); } catch (e) { return null; } };
+  const empty = r => !!r && Object.keys(r).length === 0;
+
+  // ---------------------------------------------------------- request phase
+  const rqSkip = reqCall('https://example.com/subscribe/func_limit_batch_consume');
+  check('wink req: non-Wink host passthrough {}', empty(rqSkip));
+  const rqIdle = reqCall(WAPI + '/v2/user/vip_info.json');
+  check('wink req: non-consume URL passthrough {}', empty(rqIdle));
+  const rqSub = reqCall(WAPI + '/subscribe/func_limit_batch_consume', '{"type":"consume"}');
+  const subMock = jreq(rqSub);
+  check('wink req: /subscribe consume -> mock 200 meta/response', rqSub && rqSub.response && rqSub.response.status === 200 && /application\/json/.test(rqSub.response.headers['Content-Type'] || '') && subMock && subMock.meta.code === 0 && subMock.meta.request_uri === WAPI + '/subscribe/func_limit_batch_consume' && subMock.response.limit_flag === 0 && subMock.response.total_num === 9999 && subMock.response.free_num === 9999 && subMock.response.use_num === 0 && subMock.response.can_share === 1 && subMock.response.status === 1);
+  const rqFunc = reqCall(WAPI + '/v2/function/user/consume.json', '{}');
+  const funcMock = jreq(rqFunc);
+  check('wink req: function/user/consume -> mock success', funcMock && funcMock.code === 0 && funcMock.success === true && funcMock.data.consume_status === 1 && funcMock.data.status === 1 && rqFunc.response.status === 200);
+  const rqRollback = reqCall(WAPI + '/subscribe/exclusive_func_limit_rollback', '');
+  check('wink req: rollback -> subscribe mock', jreq(rqRollback) && jreq(rqRollback).meta.code === 0 && jreq(rqRollback).response.free_num === 9999);
+  const rqVirtual = reqCall(WAPI + '/v1/virtual/account/record/consume.json', '');
+  check('wink req: virtual record consume -> generic mock consume_status', jreq(rqVirtual) && jreq(rqVirtual).data.consume_status === 1);
+  const rqBodyFlag = reqCall(WAPI + '/v2/transaction/create.json', '{"type":"consume"}');
+  check('wink req: type=consume body triggers generic mock', jreq(rqBodyFlag) && jreq(rqBodyFlag).success === true && jreq(rqBodyFlag).data.consume_status === 1);
+
+  // --------------------------------------------------------- response phase
+  check('wink resp: non-Wink host passthrough {}', empty(respCall('https://example.com/v2/user/vip_info.json', { code: 0, data: {} })));
+  check('wink resp: invalid JSON passthrough {}', empty(respCall(WAPI + '/v2/user/vip_info.json', '<html>oops')));
+  check('wink resp: empty body passthrough {}', empty(respCall(WAPI + '/v2/user/vip_info.json', '')));
+
+  const rPe = respCall(WAPI + '/subscribe/portrait_enhance_right_valid', { meta: { code: 1 }, response: {} });
+  const pe = jresp(rPe);
+  check('wink resp: portrait_enhance_right_valid quota 9999', rPe.status === 200 && /application\/json/.test(rPe.headers['Content-Type'] || '') && /no-store/.test(rPe.headers['Cache-Control'] || '') && pe && pe.meta.code === 0 && pe.response.single_purchase_valid === 1 && pe.response.is_valid === true && pe.response.have_permission === true && pe.response.share_limit_left_num === 9999 && pe.response.motivate_total_num === 9999 && pe.response.free_num === 9999 && pe.response.left_num === 9999);
+
+  const rMd = respCall(WAPI + '/subscribe/meidou_func_limit_valid', { meta: { code: 1 }, response: { need_recharge_coin: true } });
+  const md = jresp(rMd);
+  check('wink resp: meidou_func_limit_valid no recharge + 9999', md && md.response.need_recharge_coin === false && md.response.need_cost_free_num === 0 && md.response.coin_recharge_flag === 0 && md.response.photo_avail_left === 9999 && md.response.photo_right_left === 9999 && md.response.photo_current_free === 9999 && md.response.duration_avail_left === 9999 && md.response.local_generation === false);
+
+  const rSubGen = respCall(WAPI + '/subscribe/func_limit', { meta: { code: 1 }, response: { limit_flag: 1, free_num: 0, use_num: 5, left_num: 0, keep: 'x' } });
+  const sg = jresp(rSubGen);
+  check('wink resp: generic /subscribe quota patched', sg && sg.meta.code === 0 && sg.response.limit_flag === 0 && sg.response.free_num === 9999 && sg.response.total_num === 9999 && sg.response.use_num === 0 && sg.response.can_share === 1 && sg.response.preview_flag === 0 && sg.response.keep === 'x');
+
+  const rSubItems = respCall(WAPI + '/subscribe/func_limit_batch_query', { meta: { code: 1 }, response: { items: [{ free_num: 0, limit_flag: 1, keep: 1 }] } });
+  const si = jresp(rSubItems);
+  check('wink resp: batch_query items patched', si && si.response.items[0].free_num === 9999 && si.response.items[0].limit_flag === 0 && si.response.items[0].keep === 1);
+
+  const rBal = respCall(WAPI + '/v1/meidou/account/balance.json', { code: 1, data: { balance: 5, other: 'x' } });
+  const mb = jresp(rBal);
+  check('wink resp: meidou balance 99999 + keeps extra', mb && mb.code === 0 && mb.success === true && mb.data.balance === 99999 && mb.data.gift_balance === 99999 && mb.data.paid_balance === 99999 && mb.data.total_balance === 99999 && mb.data.other === 'x');
+
+  const rVbal = respCall(WAPI + '/v1/virtual/account/balance.json', { code: 0, data: { balance: 10, total_balance: 3, frozen: 5 } });
+  const vb = jresp(rVbal);
+  check('wink resp: virtual balance boosted, untouched keys kept', vb && vb.data.balance === 99999 && vb.data.total_balance === 99999 && vb.data.frozen === 5);
+
+  const rPop = respCall(WAPI + '/user_layer/vip_popup_product_brief.json', { code: 1, data: { popup: 1 } });
+  const pop = jresp(rPop);
+  check('wink resp: vip popup -> data null', pop && pop.code === 0 && pop.message === 'success' && pop.success === true && pop.data === null);
+
+  const rCheck = respCall(WAPI + '/v2/function/user/check.json', { code: 1, data: { is_free: false, free_count: 0, function_list: [{ free_count: 0, limit_val: 0, name: 'erase' }] } });
+  const chk = jresp(rCheck);
+  check('wink resp: function check free 999 + function_list', chk && chk.code === 0 && chk.error_code === '00000' && chk.data.is_free === true && chk.data.free_count === 999 && chk.data.right_count === 999 && chk.data.consume_count === 0 && chk.data.limit_val === 999 && chk.data.have_permission === true && chk.data.function_list[0].free_count === 999 && chk.data.function_list[0].limit_val === 999 && chk.data.function_list[0].name === 'erase');
+
+  const rStrat = respCall(WAPI + '/v2/function/strategy/free.json', { code: 1, data: { is_free: false } });
+  check('wink resp: strategy free patched', jresp(rStrat) && jresp(rStrat).data.is_free === true && jresp(rStrat).data.free_count === 999 && jresp(rStrat).data.have_permission === true);
+
+  const rProd = respCall(WAPI + '/v2/entrance/products_by_function.json', { data: { is_free: false, free_count: 0, products: [1] } });
+  const pr = jresp(rProd);
+  check('wink resp: products_by_function free 999 + keeps products', pr && pr.data.is_free === true && pr.data.free_count === 999 && pr.data.have_permission === true && pr.data.products.length === 1);
+
+  const rVip = respCall(WAPI + '/v2/user/vip_info.json', { code: 1, data: { is_vip: 0, vip_type: 0, vip_status: 0, expire_time: 100, nickname: 'u', vip_info: { is_vip: 0 } } });
+  const vp = jresp(rVip);
+  check('wink resp: vip_info VIP 2099 + nested vip_info + keeps nickname', vp && vp.code === 0 && vp.success === true && vp.data.is_vip === 1 && vp.data.vip_type === 1 && vp.data.vip_status === 1 && vp.data.status === 1 && vp.data.expire_time === FAR && vp.data.valid_time === FAR && vp.data.is_valid === true && vp.data.have_permission === true && vp.data.has_permission === true && Array.isArray(vp.data.rights) && vp.data.rights.indexOf('all') !== -1 && vp.data.nickname === 'u' && vp.data.vip_info.is_vip === 1);
+
+  const rVipG = respCall(WAPI + '/v2/user/vip_info_by_group.json', { code: 1, data: { is_vip: 0 } });
+  check('wink resp: vip_info_by_group VIP 2099', jresp(rVipG) && jresp(rVipG).data.is_vip === 1 && jresp(rVipG).data.expire_time === FAR);
+
+  const rCon = respCall(WAPI + '/v2/contract/sub/get_valid_contract.json', { code: 1, data: {} });
+  const con = jresp(rCon);
+  check('wink resp: valid contract array', con && con.code === 0 && Array.isArray(con.data) && con.data.length === 1 && con.data[0].contract_status === 1 && con.data[0].is_valid === true && con.data[0].period_type === 1 && con.data[0].status === 1 && con.data[0].product_id === 'com.meitu.wink.vip.year' && con.data[0].expire_time === FAR);
+
+  const rConAll = respCall(WAPI + '/v2/contract/sub/get_all_valid_contract.json', { code: 1, data: [] });
+  check('wink resp: all valid contract array', jresp(rConAll) && Array.isArray(jresp(rConAll).data) && jresp(rConAll).data.length === 1 && jresp(rConAll).data[0].product_id === 'com.meitu.wink.vip.year');
+
+  const rConGrp = respCall(WAPI + '/v2/contract/sub/valid_contract_by_group.json', { code: 1, data: { keep: 'x', status: 0 } });
+  const cg = jresp(rConGrp);
+  check('wink resp: valid_contract_by_group object patched + keeps fields', cg && cg.data.contract_status === 1 && cg.data.product_id === 'com.meitu.wink.vip.year' && cg.data.status === 1 && cg.data.keep === 'x');
+
+  const rPerm = respCall(WAPI + '/v2/transaction/permission_check.json', { data: { has_permission: false, status: 0, keep: 1 } });
+  const pm = jresp(rPerm);
+  check('wink resp: permission_check has_permission true + keeps fields', pm && pm.data.has_permission === true && pm.data.status === 1 && pm.data.keep === 1);
+
+  const rRights = respCall(WAPI + '/v2/user/rights_info.json', { code: 0, data: { vip_info: { is_vip: 0, expire_time: 100 }, rights_list: [{ free_count: 0, use_num: 3, item: 'ai_repair' }] } });
+  const rt = jresp(rRights);
+  check('wink resp: rights_info existing fields boosted', rt && rt.data.vip_info.is_vip === 1 && rt.data.vip_info.expire_time === FAR && rt.data.rights_list[0].free_count === 9999 && rt.data.rights_list[0].use_num === 0 && rt.data.rights_list[0].item === 'ai_repair');
+
+  const rRightsArr = respCall(WAPI + '/v2/user/rights_list.json', { code: 0, data: [{ free_num: 0, keep: 'y' }] });
+  check('wink resp: rights_list array items boosted', jresp(rRightsArr) && jresp(rRightsArr).data[0].free_num === 9999 && jresp(rRightsArr).data[0].keep === 'y');
+
+  const rEnt = respCall(WAPI + '/v2/user/info_by_entrance.json', { code: 0, data: { is_vip: 0, vip_info: { expire_time: 5, photo_avail_left: 0 } } });
+  check('wink resp: info_by_entrance nested vip boosted', jresp(rEnt) && jresp(rEnt).data.is_vip === 1 && jresp(rEnt).data.vip_info.expire_time === FAR && jresp(rEnt).data.vip_info.photo_avail_left === 9999);
+
+  const rUnknown = respCall(WAPI + '/v2/entrance/pop_ups.json', { code: 0, data: { list: [{ text: 'hi' }], total: 1 } });
+  check('wink resp: unknown endpoint with no VIP/quota fields passthrough {}', empty(rUnknown));
+}
+
+// ============================================================== remini-vip.js
+{
+  const src = load('remini-vip.js');
+  const RAPI = 'https://remini.oracle.bendingspoonsapps.com';
+  const PID = 'com.bigwinepot.nwdn.international.1y_p99_99_ft_pro';
+  const EXP = '2099-09-09T09:09:09+00:00';
+  const call = (url, body) => run(src, {
+    $request: { url, headers: {} },
+    $response: { status: 200, body: typeof body === 'string' ? body : (body === undefined ? '' : JSON.stringify(body)), headers: {} }
+  });
+  const j = r => { try { return JSON.parse(r.body); } catch (e) { return null; } };
+  const empty = r => !!r && Object.keys(r).length === 0;
+
+  check('remini: non-Remini oracle host passthrough {}', empty(call('https://focos.oracle.bendingspoonsapps.com/v2/users/setup', { me: { unique_id: 'u' }, settings: {} })));
+  check('remini: non-oracle host passthrough {}', empty(call('https://remini.ai/v2/users/setup', { me: { unique_id: 'u' }, settings: {} })));
+  check('remini: invalid JSON passthrough {}', empty(call(RAPI + '/v2/users/setup', '<html>oops')));
+  check('remini: empty body passthrough {}', empty(call(RAPI + '/v2/users/setup', '')));
+  check('remini: array body passthrough {}', empty(call(RAPI + '/v2/users/setup', '[1,2]')));
+  check('remini: verify payload without me/settings passthrough {}', empty(call(RAPI + '/v2/purchases/verify/apple', { valid_product_ids: [], invalid_product_ids: ['x'] })));
+
+  const rSetup = call(RAPI + '/v2/users/setup', {
+    me: { unique_id: 'u-1', identity_token: 'tok', purchased_products_ids: ['a'], keep: 1 },
+    settings: { __identity__: { expiration: '2020-01-01T00:00:00+00:00', user_id: 'x' }, theme: 'dark' },
+    extra: 'keep'
+  });
+  const s = j(rSetup);
+  check('remini: setup 200 json headers', rSetup.status === 200 && /application\/json/.test(rSetup.headers['Content-Type'] || '') && /no-store/.test(rSetup.headers['Cache-Control'] || ''));
+  check('remini: setup me.active_subscriptions_ids + bundle subscription', s && Array.isArray(s.me.active_subscriptions_ids) && s.me.active_subscriptions_ids.length === 1 && s.me.active_subscriptions_ids[0] === PID && Array.isArray(s.me.active_bundle_subscriptions) && s.me.active_bundle_subscriptions.length === 1 && s.me.active_bundle_subscriptions[0].expiry === EXP && s.me.active_bundle_subscriptions[0].product_id === PID && Array.isArray(s.me.active_bundle_subscriptions[0].features) && s.me.active_bundle_subscriptions[0].features.indexOf('unlock') !== -1);
+  check('remini: setup settings.__identity__.expiration 2099', s && s.settings && s.settings.__identity__ && s.settings.__identity__.expiration === EXP);
+  check('remini: setup keeps real account fields', s && s.me.unique_id === 'u-1' && s.me.identity_token === 'tok' && s.me.purchased_products_ids.length === 1 && s.me.keep === 1 && s.settings.__identity__.user_id === 'x' && s.settings.theme === 'dark' && s.extra === 'keep');
+
+  const rData = call(RAPI + '/v2/users/setup', { data: { me: { unique_id: 'u2' }, settings: {}, code: 0 } });
+  const d = j(rData);
+  check('remini: data-envelope setup patched', d && d.data.me.active_subscriptions_ids[0] === PID && d.data.settings.__identity__.expiration === EXP && d.data.me.unique_id === 'u2' && d.data.code === 0);
+
+  const rNoSettings = call(RAPI + '/v2/users/setup', { me: { unique_id: 'u3' } });
+  const ns = j(rNoSettings);
+  check('remini: missing settings/__identity__ created', ns && ns.me.active_subscriptions_ids[0] === PID && ns.settings && ns.settings.__identity__ && ns.settings.__identity__.expiration === EXP);
+
+  const rNoMe = call(RAPI + '/v2/users/setup', { settings: { __identity__: {} } });
+  const nm = j(rNoMe);
+  check('remini: missing me object created', nm && nm.me && nm.me.active_subscriptions_ids[0] === PID && nm.settings.__identity__.expiration === EXP);
+
+  const rAndroid = call('https://reminiandroid.oracle.bendingspoonsapps.com/v2/users/setup', { me: { unique_id: 'u4' }, settings: {} });
+  check('remini: reminiandroid oracle host patched', j(rAndroid) && j(rAndroid).me.active_subscriptions_ids[0] === PID);
+
+  const rVerify = call(RAPI + '/v2/purchases/verify', { me: { unique_id: 'u5' }, settings: { __identity__: { expiration: '2020-01-01T00:00:00+00:00' } } });
+  check('remini: purchases/verify with account payload patched', j(rVerify) && j(rVerify).me.active_subscriptions_ids[0] === PID && j(rVerify).settings.__identity__.expiration === EXP);
+}
+
 // ============================================================= locket-filter.js
 // v7 offline compositor: pure-JS codecs + raw GitHub frame PNGs + $persistentStore strip.
 async function runFilterSuite() {

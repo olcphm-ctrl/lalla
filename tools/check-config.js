@@ -126,7 +126,7 @@ check('script-providers: every entry has https url',
   providerNames.filter(n => !/^https:\/\//.test(providers[n].url || '')).join(', ') || 'ok');
 
 // Local file ownership: the scripts we build here must exist next to the config.
-const OURS = ['locket-header.js', 'locket-sub.js', 'locket-rc.js', 'locket-api.js', 'locket-region.js', 'locket-filter.js', 'meitu-vip.js'];
+const OURS = ['locket-header.js', 'locket-sub.js', 'locket-rc.js', 'locket-api.js', 'locket-region.js', 'locket-filter.js', 'meitu-vip.js', 'wink-vip.js', 'remini-vip.js'];
 for (const f of OURS) {
   const p = path.join(ROOT, f);
   check('local: ' + f + ' exists', fs.existsSync(p),
@@ -307,6 +307,48 @@ const filterReq = scripts.find(s => s.name === 'locket_filter_req');
 const filterResp = scripts.find(s => s.name === 'locket_filter_resp');
 check('http.script: locket_filter_req require-body true', !!(filterReq && filterReq.requireBody), filterReq ? String(filterReq.requireBody) : 'missing');
 check('http.script: locket_filter_req/resp timeout 60 (v11: budget 45 < 60)', filterReq && filterResp && filterReq.timeout === 60 && filterResp.timeout === 60, (filterReq && filterReq.timeout) + ' / ' + (filterResp && filterResp.timeout));
+
+// ------------------------------------------------------------ Wink + Remini
+const appScripts = ['wink_vip_req', 'wink_vip', 'remini_vip'];
+const missingApps = appScripts.filter(n => !scriptNames.has(n));
+check('http.script: Wink + Remini scripts present', missingApps.length === 0, missingApps.join(', ') || appScripts.join(', '));
+const winkReq = scripts.find(s => s.name === 'wink_vip_req');
+const winkResp = scripts.find(s => s.name === 'wink_vip');
+const reminiResp = scripts.find(s => s.name === 'remini_vip');
+check('http.script: wink_vip_req request, wink_vip/remini_vip response with require-body',
+  !!(winkReq && winkReq.type === 'request' && winkResp && winkResp.type === 'response' && winkResp.requireBody && reminiResp && reminiResp.type === 'response' && reminiResp.requireBody),
+  [winkReq && winkReq.type, winkResp && (winkResp.type + '/' + winkResp.requireBody), reminiResp && (reminiResp.type + '/' + reminiResp.requireBody)].join(' | '));
+check('http.script: Wink + Remini timeouts 15', [winkReq, winkResp, reminiResp].every(s => s && s.timeout === 15),
+  [winkReq, winkResp, reminiResp].map(s => s && s.timeout).join(' / '));
+const winkReqMatch = winkReq ? winkReq.match : '';
+check('http.script: wink_vip_req matches consume/rollback only',
+  /api-winkcut/.test(winkReqMatch) && /consume/.test(winkReqMatch) && /rollback/.test(winkReqMatch),
+  winkReqMatch);
+check('mitm: Wink host covered', hostMatchesMitm('api-winkcut.meitu.com'), mitmHosts.filter(h => /winkcut/.test(h)).join(', ') || 'missing');
+check('mitm: Remini Oracle host covered', hostMatchesMitm('oracle.bendingspoonsapps.com') && hostMatchesMitm('remini.oracle.bendingspoonsapps.com'), mitmHosts.filter(h => /bendingspoonsapps/.test(h)).join(', ') || 'missing');
+check('provider: wink_vip_req/wink_vip -> wink-vip.js', ['wink_vip_req', 'wink_vip'].every(n => providers[n] && /\/wink-vip\.js$/.test(providers[n].url || '')),
+  ['wink_vip_req', 'wink_vip'].map(n => providers[n] ? providers[n].url.split('/').pop() : 'missing').join(', '));
+check('provider: remini_vip -> remini-vip.js', !!(providers.remini_vip && /\/remini-vip\.js$/.test(providers.remini_vip.url || '')),
+  providers.remini_vip ? providers.remini_vip.url.split('/').pop() : 'missing');
+const winkSrc = fs.existsSync(path.join(ROOT, 'wink-vip.js')) ? fs.readFileSync(path.join(ROOT, 'wink-vip.js'), 'utf8') : '';
+check('wink-vip.js: consume block + VIP/quota markers',
+  winkSrc.indexOf("typeof $response === 'undefined'") !== -1 &&
+  winkSrc.indexOf('consume_status: 1') !== -1 &&
+  winkSrc.indexOf('/subscribe/portrait_enhance_right_valid') !== -1 &&
+  winkSrc.indexOf('/subscribe/meidou_func_limit_valid') !== -1 &&
+  winkSrc.indexOf('/v2/user/vip_info.json') !== -1 &&
+  winkSrc.indexOf('/v2/contract/sub/get_valid_contract.json') !== -1 &&
+  winkSrc.indexOf('/v2/transaction/permission_check.json') !== -1 &&
+  winkSrc.indexOf('/v1/meidou/account/balance.json') !== -1 &&
+  winkSrc.indexOf('is_vip = 1') !== -1 && winkSrc.indexOf('photo_avail_left: QUOTA') !== -1);
+const reminiSrc = fs.existsSync(path.join(ROOT, 'remini-vip.js')) ? fs.readFileSync(path.join(ROOT, 'remini-vip.js'), 'utf8') : '';
+check('remini-vip.js: Oracle setup patch markers',
+  reminiSrc.indexOf('com.bigwinepot.nwdn.international.1y_p99_99_ft_pro') !== -1 &&
+  reminiSrc.indexOf('active_subscriptions_ids') !== -1 &&
+  reminiSrc.indexOf('active_bundle_subscriptions') !== -1 &&
+  reminiSrc.indexOf("'2099-09-09T09:09:09+00:00'") !== -1 &&
+  reminiSrc.indexOf('__identity__') !== -1 &&
+  reminiSrc.indexOf('oracle\\.bendingspoonsapps\\.com') !== -1);
 
 // --------------------------------------------------------------------- rules
 const ruleBlock = blockAfter('rules', 0) || [];

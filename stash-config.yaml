@@ -83,6 +83,11 @@ http:
     - "api.account.meitu.com"
     - "api.posters.meitu.com"
     - "api-sub.meitu.com"
+    # Wink — VIP + quota (api-winkcut.meitu.com)
+    - "api-winkcut.meitu.com"
+    - "*.winkcut.meitu.com"
+    # Remini — Bending Spoons Oracle account setup
+    - "*.oracle.bendingspoonsapps.com"
 
   header-rewrite:
     # Spotify
@@ -226,6 +231,30 @@ http:
       binary-mode: false
       timeout: 15
 
+    # Request: Wink -> chặn consume/rollback (trả 200 giả, không trừ lượt làm nét)
+    - match: '^https?:\/\/api-winkcut\.meitu\.com\/.*(?:consume|rollback)'
+      name: wink_vip_req
+      type: request
+      require-body: true
+      binary-mode: false
+      timeout: 15
+
+    # Response: Wink -> VIP + quota vô hạn (vip_info, contract, subscribe, meidou)
+    - match: '^https?:\/\/api-winkcut\.meitu\.com\/'
+      name: wink_vip
+      type: response
+      require-body: true
+      binary-mode: false
+      timeout: 15
+
+    # Response: Remini -> Oracle setup premium 2099
+    - match: '^https?:\/\/[a-z0-9-]*remini[a-z0-9-]*\.oracle\.bendingspoonsapps\.com\/v\d+\/'
+      name: remini_vip
+      type: response
+      require-body: true
+      binary-mode: false
+      timeout: 15
+
 script-providers:
   youtube_response:
     url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/youtube.respone.js
@@ -285,6 +314,18 @@ script-providers:
     force-update: false
   meitu_vip:
     url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/meitu-vip.js
+    interval: 86400
+    force-update: false
+  wink_vip_req:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/wink-vip.js
+    interval: 86400
+    force-update: false
+  wink_vip:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/wink-vip.js
+    interval: 86400
+    force-update: false
+  remini_vip:
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/remini-vip.js
     interval: 86400
     force-update: false
 
