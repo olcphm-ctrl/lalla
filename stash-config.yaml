@@ -1,4 +1,6 @@
 # Stash config — bộ locket-*.js v11.1 (Gold ổn định + photobooth ghép khung ngay trên điện thoại)
+# v11.2: adblock domain set 161k domain (rule-providers locket_adblock, nguồn M-Abozaid/esp32-c3-adblock:
+#        StevenBlack base + Hagezi Light) -> RULE-SET,locket_adblock,REJECT. Sinh bởi node tools/gen-adblock.js.
 # v11.1: trả lại 10 bản URL trong response (v11.0 cắt còn 4 làm app báo "couldn't apply filter").
 # v11.0: locket-filter.js nhẹ hơn cho máy yếu (không copy xoay EXIF, thumb cắt từ canvas, JPEG q84),
 # timeout script 30s -> 60s. Khung PNG HD 1024x1024 vẫn tải từ
@@ -329,6 +331,18 @@ script-providers:
     interval: 86400
     force-update: false
 
+# Domain set chặn quảng cáo/tracker toàn máy — sinh bởi node tools/gen-adblock.js
+# từ đúng 2 nguồn của M-Abozaid/esp32-c3-adblock (StevenBlack hosts base + Hagezi Light),
+# mỗi dòng "+.domain" = chặn domain + mọi subdomain (cùng ngữ nghĩa ESP32 sinkhole).
+# Stash tải lần đầu, cache theo path, tự cập nhật mỗi 86400s (không cần reload config).
+rule-providers:
+  locket_adblock:
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/olcphm-ctrl/lalla/refs/heads/main/adblock-domains.txt
+    path: ./rules/locket_adblock.txt
+    interval: 86400
+
 rules:
   # Chặn toàn bộ QUIC (UDP 443) để ép 100% traffic YouTube/Spotify/Locket/SoundCloud về TCP/MITM
   - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
@@ -356,6 +370,11 @@ rules:
   - DOMAIN-SUFFIX,cloudfunctions.net,Locket
   - DOMAIN,firebasestorage.googleapis.com,Locket
   - DOMAIN,storage.googleapis.com,Locket
+
+  # Chặn quảng cáo/tracker toàn máy: domain set 161k domain (StevenBlack base + Hagezi Light,
+  # nguồn M-Abozaid/esp32-c3-adblock). Đặt SAU rule Locket để host MITM của Locket luôn vào group
+  # trước; list không chứa host MITM nào khác (chỉ tracker con: ads./analytics.spotify.com, v.v.).
+  - RULE-SET,locket_adblock,REJECT
 
   # SoundCloud
   - DOMAIN,api-mobile.soundcloud.com,SoundCloud

@@ -40,6 +40,7 @@ $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 # ------------------------------------------------------------- file inventory
 $rootFiles = @(
     'stash-config.yaml',
+    'adblock-domains.txt',
     'locket-header.js', 'locket-sub.js', 'locket-rc.js',
     'locket-api.js', 'locket-region.js', 'locket-filter.js'
 )

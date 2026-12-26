@@ -77,6 +77,7 @@ $tmp = Join-Path $env:TEMP ('lalla-verify-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $tmp | Out-Null
 $checks = @(
   'stash-config.yaml',
+  'adblock-domains.txt',
   'assets/filters/pb_cosmic_besties.png',
   'assets/filters/pb_instant_4cut.png',
   'assets/filters/hd/pb_instant_4cut.png',
@@ -85,6 +86,7 @@ $checks = @(
   'assets/filters/hd/pb_khung4_kuromi_no_tim.png',
   'tools/hd-map.json',
   'tools/gen-hd.js',
+  'tools/gen-adblock.js',
   'src/filter-policy.json',
   'tools/policy.js',
   'tools/templates/locket-filter.js.tpl',

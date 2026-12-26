@@ -45,7 +45,7 @@ const topKeys = lines.filter(l => l && indentOf(l) === 0 && /^[A-Za-z][\w-]*:/.t
 check('yaml: no tab characters', src.indexOf('\t') === -1);
 check('yaml: no CRLF', src.indexOf('\r') === -1, src.indexOf('\r') === -1 ? 'LF only' : 'CRLF found');
 const KNOWN = new Set(['mode', 'log-level', 'find-process-mode', 'allow-lan', 'ipv6', 'profile',
-  'proxy-groups', 'http', 'script-providers', 'rules', 'dns']);
+  'proxy-groups', 'http', 'script-providers', 'rule-providers', 'rules', 'dns']);
 const unknown = topKeys.filter(k => !KNOWN.has(k));
 check('yaml: top-level keys known', unknown.length === 0, unknown.join(', ') || topKeys.length + ' keys');
 
@@ -124,6 +124,41 @@ check('provider -> script: no orphan provider', orphanProvider.length === 0,
 check('script-providers: every entry has https url',
   providerNames.every(n => /^https:\/\/\S+$/.test(providers[n].url || '')),
   providerNames.filter(n => !/^https:\/\//.test(providers[n].url || '')).join(', ') || 'ok');
+
+// ------------------------------------------------------------ rule-providers
+const rpBlock = blockAfter('rule-providers', 0) || [];
+const ruleProviders = {};
+let rpCur = null;
+for (const l of rpBlock) {
+  if (!l.trim() || l.trimStart().startsWith('#')) continue;
+  const k = l.match(/^\s{2}([A-Za-z0-9_.-]+):\s*$/);
+  if (k) { rpCur = k[1]; ruleProviders[rpCur] = {}; continue; }
+  const kv = l.match(/^\s{4}(behavior|format|url|path|interval):\s*(\S+)\s*$/);
+  if (kv && rpCur) ruleProviders[rpCur][kv[1]] = kv[2].replace(/^["']|["']$/g, '');
+}
+check('rule-providers: locket_adblock present', Boolean(ruleProviders.locket_adblock));
+const rp = ruleProviders.locket_adblock || {};
+check('rule-providers: locket_adblock is domain/text', rp.behavior === 'domain' && rp.format === 'text',
+  (rp.behavior || '?') + '/' + (rp.format || '?'));
+check('rule-providers: locket_adblock url -> adblock-domains.txt',
+  /^https:\/\/\S+\.txt$/.test(rp.url || '') && (rp.url || '').split('/').pop() === 'adblock-domains.txt',
+  rp.url || 'missing');
+check('rule-providers: locket_adblock interval 86400', rp.interval === '86400', rp.interval || 'missing');
+check('rule-providers: locket_adblock static cache path', /^\.\/rules\/\S+\.txt$/.test(rp.path || ''), rp.path || 'missing');
+
+// adblock-domains.txt (sinh boi tools/gen-adblock.js) — domain set cua locket_adblock
+const adblockPath = path.join(ROOT, 'adblock-domains.txt');
+const adblockRaw = fs.existsSync(adblockPath) ? fs.readFileSync(adblockPath, 'utf8') : '';
+const adblockLines = adblockRaw.split('\n').filter(Boolean);
+const adblockBad = adblockLines.filter(l => !/^\+\.[a-z0-9_-]+(\.[a-z0-9_-]+)+$/.test(l));
+check('adblock-domains.txt: exists, >50k entries', adblockLines.length > 50000,
+  adblockLines.length + ' entries, ' + adblockRaw.length + ' bytes');
+check('adblock-domains.txt: every line is +.domain', adblockBad.length === 0,
+  adblockBad.length ? adblockBad.length + ' bad, e.g. ' + adblockBad[0].slice(0, 40) : 'ok');
+check('adblock-domains.txt: no duplicate lines', new Set(adblockLines).size === adblockLines.length,
+  (adblockLines.length - new Set(adblockLines).size) + ' dup');
+check('adblock-domains.txt: no bare MITM host blocked',
+  !adblockLines.some(l => /^\+\.[a-z0-9_-]+(\.[a-z0-9_-]+)*$/.test(l) && ['locketcamera.com', 'locket.camera', 'cloudfunctions.net', 'googleapis.com', 'googlevideo.com', 'youtube.com', 'ytimg.com', 'spotify.com', 'scdn.co', 'soundcloud.com', 'meitu.com', 'bendingspoonsapps.com'].some(s => l === '+.' + s)));
 
 // Local file ownership: the scripts we build here must exist next to the config.
 const OURS = ['locket-header.js', 'locket-sub.js', 'locket-rc.js', 'locket-api.js', 'locket-region.js', 'locket-filter.js', 'meitu-vip.js', 'wink-vip.js', 'remini-vip.js'];
@@ -389,6 +424,7 @@ const badTargets = rules
 check('rules: every target resolves to a group or builtin', badTargets.length === 0,
   badTargets.map(x => x.p + ' <- ' + x.r.slice(0, 50)).join(' | ') || 'ok');
 check('rules: final MATCH rule present', rules.some(r => /^MATCH,/.test(r)));
+check('rules: RULE-SET locket_adblock -> REJECT', rules.includes('RULE-SET,locket_adblock,REJECT'));
 check('rules: no duplicate rule strings', new Set(rules).size === rules.length,
   (rules.length - new Set(rules).size) + ' dup');
 
@@ -408,6 +444,19 @@ async function netChecks() {
         r.status + ' ' + body.length + ' bytes');
     } catch (e) {
       check('net: ' + n, false, 'fetch error: ' + e.message);
+    }
+  }
+  for (const n of Object.keys(ruleProviders)) {
+    const url = ruleProviders[n].url;
+    if (!url) continue;
+    try {
+      const r = await fetch(url, { headers: { 'User-Agent': 'check-config/1.0' } });
+      const body = await r.text();
+      const count = body.split('\n').filter(Boolean).length;
+      check('net rule-provider: ' + n, r.status === 200 && count > 50000,
+        r.status + ' ' + count + ' entries');
+    } catch (e) {
+      check('net rule-provider: ' + n, false, 'fetch error: ' + e.message);
     }
   }
 }
